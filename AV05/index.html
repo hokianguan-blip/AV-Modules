@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.05 Aircraft Basic Electrical Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.05</span>
+      <div><h1>Aircraft Basic Electrical Systems</h1><div class="sub">Avionics Module · 12 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.05 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.05) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.05';
+const MODULE_NAME = 'AV.05 Aircraft Basic Electrical Systems';
+const MODULE_HOURS = 12;
+const OUTCOMES = [
+  `Understand the role of basic electrical and electronic components used in aircraft systems.`,
+  `Identify the sources of electrical power used on aircraft and their general functions.`,
+  `Recognise the importance of correct handling of Electrostatic Discharge Sensitive (ESDS) devices.`,
+  `Understand proper storage requirements for electronic boxes installed on aircraft.`,
+  `Understand the purpose and basic layout of aircraft cockpit instrumentation.`
+];
+
+const SECTIONS = [
+  {id:'AV.05.01', title:`Aircraft Electrical and Electronic Components`,
+   lo:`Understand the types and functions of basic electrical and electronic components used in aircraft systems.`,
+   topics:[
+    {id:'5.1.01', title:`Aircraft Wire`, pts:[
+      `There are many different types of wire for special applications in aircraft electrical systems. The majority of aircraft wiring uses <b>MIL-W-22759</b> stranded copper wire, installed in accordance with <b>MIL-W-5086</b> standards.`,
+      `The construction shown in the notes: a tinned copper conductor, polyvinyl chloride (PVC) insulation and an extruded nylon jacket.`,
+      `Typical aircraft wire insulation is rated up to <b>600 V</b>, depending on the specific wire specification.`,
+      `A wire is a single <b>solid conductor</b>, or a <b>stranded conductor</b>, covered with an insulating material.`,
+      `Because of in-flight vibration and flexing, conductors in aircraft wiring are typically <b>stranded</b>, to minimise fatigue breakage. The majority of wiring in an aircraft electrical system uses stranded conductors.`]},
+    {id:'5.1.02', title:`Insulation`, pts:[
+      `Cable and wire insulation <b>prevents the current contacting other conductors</b>.`,
+      `It preserves the wire material against environmental threats, and resists electrical leakage.`,
+      `The figure in the notes labels the parts of a cable: the cable jacket, the wire insulation and the stripped wire.`]},
+    {id:'5.1.03', title:`Wire Gauge`, pts:[
+      `The <b>American Wire Gauge (AWG)</b> is used to indicate the size of electrical wire.`,
+      `The size of a wire is measured with a wire gauge like the one in the notes. The <b>width of the parallel slot</b> is the diameter of the wire.`,
+      `From the tool you can see that <b>the smaller the wire gauge number, the larger the wire</b>.`],
+     tip:`Smaller gauge number = thicker wire. AWG 10 is a bigger wire than AWG 22.`},
+    {id:'5.1.04', title:`Twisted Pair Wires`, pts:[
+      `Any time a wire carries electrical current, a <b>magnetic field</b> surrounds the wire. This field may interfere with sensitive aircraft instrumentation.`,
+      `Example: the tiny light that illuminates the card of a magnetic compass is powered by low-voltage DC, and the field from even this small current can deflect the compass.`,
+      `To minimise this field, a <b>two-conductor twisted wire</b> carries the current to and from the light.`,
+      `With twisted-pair wiring, the magnetic fields generated by each conductor largely <b>oppose each other</b>, significantly reducing electromagnetic interference.`]},
+    {id:'5.1.05', title:`Shielding and Shielded Wire`, pts:[
+      `Wires carrying alternating current radiate enough energy to interfere with some sensitive electronic circuits. Some sensitive control circuits can also be disturbed by stray electrical fields that are always present in the aircraft. To protect against these fields, wires may be <b>shielded</b>.`,
+      `The insulated wire is covered with a <b>braid of tinned copper or aluminium</b>, and this braid is often covered with an abrasion-resisting nylon outer cover.`,
+      `<b>AC or pulsating DC</b> has an especially bad effect on electronic equipment, because its conductors radiate electrical energy like a radio antenna. To prevent radio interference, wires carrying AC or pulsating DC are often shielded.`,
+      `The radiated energy from the conductor is received by the braided shielding and passed to the aircraft's ground, where it can cause no interference.`,
+      `Shield grounding may be <b>single-ended or multi-ended</b>, depending on signal frequency and system requirements, to prevent ground loops and minimise interference.`,
+      `The ground connection is made by attaching a ground lead to the shield with a <b>crimped-on connector</b>.`],
+     warn:`Never solder the ground lead to the shielding – there is a danger of overheating the insulation and causing it to break down.`},
+    {id:'5.1.06', title:`Coaxial Cable`, pts:[
+      `Antennas are connected to most radio receivers and transmitters with a special type of shielded wire called <b>coaxial cable</b> ("coax").`,
+      `It consists of a <b>central conductor</b> surrounded by an <b>insulator</b> and a <b>second conductor</b>.`,
+      `The figure in the notes labels the outside insulation, the copper mesh, the insulation and the copper wire.`,
+      `The spacing and concentricity of the two conductors are critical for the most efficient transfer of energy through the cable.`]},
+    {id:'5.1.07', title:`Wire Identification`, pts:[
+      `There is no standard system for wire identification among the manufacturers of general aviation aircraft. Most manufacturers put some form of identification mark about <b>every 12 to 15 inches</b> along the wires.`,
+      `The marking should identify the wire's type of circuit, its location within the circuit, and its wire size. Each manufacturer has a code letter for the type of circuit.`,
+      `Wires in flight instrumentation circuits are often identified with the letter <b>F</b>. The letter <b>N</b> is sometimes used to identify the circuit ground.`,
+      `<b>Example: F26D-22N</b> – F = flight instrumentation circuit; 26 = wire number 26 in that circuit; D = the fourth segment of this wire from the power source; 22 = a 22-gauge wire; N = it goes to ground.`,
+      `The numbers on the wire help troubleshooting, but <b>always check the service manual</b> for the correct meaning of the codes. Even within one manufacturer, code systems may vary between aircraft.`],
+     tip:`Try the Wire marking decoder in the Tools tab.`},
+    {id:'5.1.08', title:`Circuit Breaker`, pts:[
+      `Circuit breakers are used rather than fuses because they provide <b>overcurrent protection</b> and may be <b>reset</b> when permitted by approved procedures.`,
+      `Two basic types: those that operate on <b>heat</b>, and those opened by the pull of a <b>magnetic field</b>. Most aircraft breakers work on heat: when more current flows than the breaker is rated for, a <b>bimetallic strip</b> warps out of shape and snaps the contacts open, disconnecting the circuit.`,
+      `The <b>push-pull</b> circuit breaker has a small lip so it can be pulled to open the circuit. Normally the button is IN. If the breaker is overloaded, the button pops out. Many have a <b>white band</b> around the button, visible when the breaker has popped.`,
+      `A push-pull circuit breaker should be used to switch the circuit <b>only for maintenance purposes</b>.`,
+      `All aircraft circuit breakers must be <b>trip-free</b>: the contacts stay open as long as a short circuit exists, regardless of the position of the actuating control. This prevents the breaker being closed and held closed when a fault exists that could cause a fire.`,
+      `A breaker that opens shall only be reset in accordance with approved aircraft operating or maintenance procedures. If it popped from a transient condition, it stays closed and the system works normally. If it was opened by an actual fault, it will pop open again – <b>leave it open and find the cause</b> of the excessive current.`],
+     warn:`If a circuit breaker pops again after a reset, leave it open and find the cause.`},
+    {id:'5.1.09', title:`Fuse`, pts:[
+      `A fuse is an overcurrent protection device containing a calibrated fusible element that <b>melts when current exceeds its rated value</b>.`,
+      `It is placed in the circuit, usually at the busbar, so that all the current flowing to a circuit must pass through it. To restore the circuit, the blown fuse must be <b>replaced with a new one</b>.`,
+      `Two types of fuse are used in aircraft circuits: the <b>fast fuse</b> (regular glass tubular) and the <b>slow-blow</b> fuse.`,
+      `The fast fuse has a simple narrow strip of low-melting-point material that melts as soon as excessive current flows.`,
+      `A slow-blow (time-delay) fuse is designed to <b>withstand brief current surges</b>, but opens the circuit if an overcurrent condition persists beyond its rated time.`,
+      `Flight regulations require aircraft equipped with fuses to carry <b>at least 50% of any one type</b> of fuse installed. If one fuse of a type is installed, <b>one spare</b> of the same rating must be carried at all times.`],
+     tip:`Try the Fuse spares calculator in the Tools tab.`},
+    {id:'5.1.10', title:`Aircraft Lightings`, pts:[
+      `Lighting systems illuminate everything from cargo compartments to the pilot instrument panel. <b>Exterior lights</b> are required to ensure safe operation during night flights.`,
+      `Interior lights include instrument lights, overhead lights, step lights and reading lights. Exterior lights in the notes' figures include landing, taxi, runway turnoff, wing illumination, logo, position and anti-collision (beacon and strobe) lights.`,
+      `Lighting systems commonly use <b>incandescent</b>, <b>fluorescent</b> and <b>LED</b> sources.`,
+      `<b>Incandescent</b> lights use a small coil of wire, the filament, which glows white when current flows through it.`,
+      `<b>Fluorescent</b> lamps use an electrically excited gas to produce ultraviolet light, which makes a phosphor coating inside the tube emit visible light. They need a <b>ballast or inverter</b> and typically operate on converted AC power. They are much more efficient than incandescent lamps.`,
+      `<b>LED</b> lamps are increasingly used because of low power consumption, long service life and high reliability.`,
+      `Most lighting circuits are low maintenance. During routine inspections check the wire for chafing and hardware security, corrosion of components, and the general condition of the circuit. <b>Lamp replacement</b> is the most needed repair – the critical task is installing the <b>correct bulb</b>.`,
+      `<b>Avoid electric shock</b>, especially with high-intensity flashing lamps and strobe systems. They may operate at elevated voltages and store energy in capacitors, so they are a serious shock hazard if not properly de-energised. Always let the lighting circuit sit in the OFF position for approximately <b>five minutes</b> before any maintenance.`,
+      `Do not touch a new light bulb with bare hands – use <b>lint-free gloves</b>. Oil from the skin damages the bulb or reduces its life.`],
+     warn:`Strobe and high-intensity lamps can store energy in capacitors. Leave the circuit OFF for about five minutes before maintenance.`},
+    {id:'5.1.11', title:`Relay`, pts:[
+      `A major advantage of an electrical system is the ease with which components can be <b>remotely controlled</b>.`,
+      `With a relay, a very small switch can control a high current – for example, the current needed to operate an engine starter. Relays control high-current circuits using low-current control signals.`,
+      `A relay normally has a fixed soft-iron core with an <b>electromagnetic coil</b> wound around it. Movable contacts are <b>closed by the magnetic pull</b> of the core when the coil is energised, and <b>opened by a spring</b> when the coil is de-energised.`]},
+    {id:'5.1.12', title:`Switch`, pts:[
+      `A switch <b>opens or closes</b> an electrical circuit to control the flow of current to a component.`,
+      `Switches are rated for the voltage they can withstand and the current they can carry continuously. Contact damage most often occurs <b>during switching</b>, when current continues to flow across separating contacts and <b>arcing</b> occurs.`,
+      `A <b>derating factor</b> matches the switch to the type of load. As far as possible, install switches so that upward or forward movement of the control turns the switch on. For circuits in the right and left engines, the control should point to the engine that is affected.`],
+     groups:[
+      {h:`Guarded switch`, pts:[
+        `Certain circuits must be operated only in an emergency. Their switch is normally enclosed in a <b>cover</b> that must be lifted before the switch can be actuated.`,
+        `If operating the circuit by mistake could endanger a system, the cover may be safety-wired with a very light wire that can be broken if the switch must be used.`]},
+      {h:`Toggle and rocker switches`, pts:[
+        `Toggle switches (bat-like handle) have been popular, but have largely been replaced by <b>rocker-type switches</b>, which are easier to operate and make a more attractive panel.`,
+        `Rocker switches are also <b>safer</b> if the pilot or a passenger accidentally strikes a switch in rough air, a crash or a hard landing.`]},
+      {h:`Rotary switches`, pts:[
+        `Used when several conditions must be selected for a circuit. Made of <b>wafers</b> with contacts arranged radially around a central shaft and contact arm.`,
+        `Any number of wafers can be stacked on the shaft to control as many circuits as needed.`]}]},
+    {id:'5.1.13', title:`Transformer`, pts:[
+      `A transformer is a <b>passive</b> electrical device that transfers electrical energy from one circuit to another, or to multiple circuits.`,
+      `A varying current in one coil produces a varying magnetic flux in the transformer core, which induces a varying electromotive force across any other coils wound around the same core. Energy transfers between separate coils <b>without a metallic (conductive) connection</b>.`,
+      `Two coils (a <b>primary</b> and a <b>secondary</b>) are wound around a common core, but are not electrically connected. When AC flows in the primary, a voltage is induced in the secondary. Current flows only when a <b>load</b> is connected to the secondary.`,
+      `<b>Step-up:</b> more turns in the secondary than the primary. <b>Step-down:</b> fewer turns in the secondary. Step-down transformers reduce voltage, with a corresponding increase in available current.`,
+      `Secondary voltage = primary voltage × turns ratio.`,
+      `Example: 100 turns in the primary and 1,000 in the secondary is a turns ratio of 1:10. With 115 V across the primary, there is <b>1,150 V</b> across the secondary.`,
+      `In an ideal transformer (neglecting losses), the power in the secondary equals the power in the primary. In the notes' example, one ampere in the primary produces a flow of <b>100 milliamps</b> in the secondary.`],
+     tip:`Try the Transformer calculator in the Tools tab.`},
+    {id:'5.1.14', title:`Diodes and LEDs`, pts:[
+      `A diode is a two-terminal electronic component that conducts current <b>primarily in one direction</b>: low (ideally zero) resistance one way, and high (ideally infinite) resistance the other way.`,
+      `Its most common function is to pass current in the forward direction and block it in the reverse direction – an electronic version of a <b>check valve</b>.`,
+      `Diodes are used singly or in combination for AC–DC conversion, signal detection, regulation, clipping and other signal-processing functions.`,
+      `Diodes are commonly used as <b>rectifiers</b>. A single diode in an AC circuit passes only one half of the waveform, giving <b>half-wave rectified</b> current.`,
+      `A more complex circuit with multiple diodes, such as a <b>bridge rectifier</b> or a <b>centre-tapped transformer</b> arrangement, gives <b>full-wave rectified</b> current.`,
+      `A multi-diode bridge rectifier is used in automotive and aircraft <b>alternators</b> to convert AC output to DC for battery charging.`,
+      `<b>Light-Emitting Diode (LED):</b> a semiconductor light source that emits light when current flows through it. When an electron recombines with a hole in the junction, energy is released as a photon.`,
+      `LEDs are popular in the newer generation of digital display instruments. In a <b>seven-bar</b> digit display, a control device gives a forward bias to the segments needed to form the digit.`]}
+   ]},
+  {id:'AV.05.02', title:`Sources of Electrical Power`,
+   lo:`Understand the different sources of aircraft electrical power and their role in supplying electricity to aircraft systems.`,
+   topics:[
+    {id:'5.2.01', title:`Direct Current (DC)`, pts:[
+      `Direct current is current that flows in <b>one direction only</b>. DC circuits are found in every aircraft.`,
+      `<b>Conventional current</b> flows from positive to negative, while <b>electron flow</b> is from negative to positive.`,
+      `DC is non-varying in nature, such as from a battery or filtered power supply – sometimes called "pure DC", meaning no AC, noise, etc. is present.`]},
+    {id:'5.2.02', title:`DC Source in Aircraft: Batteries`, pts:[
+      `The most common way to generate DC is the <b>electrochemical cell</b>. A cell produces a charge when a chemical reaction takes place. Several cells connected together form a <b>battery</b>.`,
+      `On a B777 there are two equivalent sets of battery equipment, for <b>main battery power</b> and <b>APU battery power</b>. Each set has a <b>battery</b>, a <b>battery charger</b> and a <b>current sensor</b>.`,
+      `Most small private aircraft use <b>lead-acid</b> batteries. Most commercial and corporate aircraft use <b>nickel-cadmium (NiCd)</b> batteries. Other types, such as Valve-Regulated Lead-Acid (VRLA), are becoming available.`],
+     groups:[
+      {h:`Lead-acid`, pts:[
+        `A cell has a positive plate of <b>lead dioxide</b> and a negative plate of <b>sponge lead</b>, in an electrolyte of <b>sulfuric acid</b>.`,
+        `In some cases the electrolyte is held in silica gel or a glass thread mat, to make the battery spill-proof.`]},
+      {h:`Nickel-cadmium (NiCd)`, pts:[
+        `Widely used in commercial aircraft. <b>Nickel oxide hydroxide</b> positive plate, <b>cadmium</b> negative plate and an <b>alkaline</b> electrolyte.`,
+        `Robust, capable of high discharge rates, with internal ventilation for thermal control.`]},
+      {h:`Lithium-polymer (Li-Poly)`, pts:[
+        `Rechargeable cells with a cathode of combination material and a <b>graphite</b> anode. Used where <b>weight</b> is important.`,
+        `Lithium-based batteries are used in weight-critical aviation and aerospace applications, subject to strict certification and protection requirements.`]},
+      {h:`Dry-charged cell`, pts:[
+        `Supplied charged but <b>dry</b>, and activated by adding electrolyte before use.`]},
+      {h:`Purpose of aircraft batteries`, pts:[
+        `When AC is <b>not available</b>, the main battery: supplies power to the DC loads needed for ground operation; supplies power to all the components that deploy the <b>Ram Air Turbine (RAT)</b>; and supplies standby system power until the RAT generator starts to supply power.`]}],
+     warn:`The battery weighs approximately 48 kg. Be careful when moving it – injury to persons can occur.`},
+    {id:'5.2.03', title:`AC Generation in Aircraft`, pts:[
+      `The AC generation system supplies <b>115 VAC</b> power to the aircraft. Sub-systems: <b>Integrated Drive Generator (IDG)</b> power, <b>Auxiliary Power Unit (APU)</b> generator power, and <b>backup generator</b> power.`,
+      `The IDGs and APU generator supply <b>115 VAC, 400 Hz</b> power to the <b>left and right main AC buses</b>. The backup power systems supply 115 VAC, 400 Hz to the left, right, or both <b>transfer buses</b>.`,
+      `A typical B777 AC generation system has <b>five generators</b>: 2 × IDG, 2 × backup generator and 1 × APU generator.`],
+     tables:[{cap:`B777 AC generators (as given in the notes)`, head:[`Generator`,`Number`,`Where it attaches`,`Maximum output`], rows:[
+       [`Integrated Drive Generator (IDG)`,`2 – one on each engine`,`Aft face of the gearbox`,`120 kVA each`],
+       [`Backup generator`,`2 – one on each engine`,`Forward face of the gearbox`,`20 kVA each`],
+       [`APU generator`,`1`,`In the APU compartment, on the APU gearbox`,`120 kVA (see 5.2.06)`]]}]},
+    {id:'5.2.04', title:`Aircraft Inverter`, pts:[
+      `An inverter is an electrical device that changes <b>DC to AC</b>.`,
+      `Solid-state inverters have <b>no moving parts</b> and are used in a wide range of applications, including aircraft.`,
+      `Inverters are commonly used to supply AC power from DC sources such as batteries.`]},
+    {id:'5.2.05', title:`External Power Supply`, pts:[
+      `An external power supply gives the aircraft electrical power from a <b>ground source</b>: the hangar, or a <b>Ground Power Unit (GPU)</b>. The power energises: ground handling, ground service, and main AC.`,
+      `A GPU can be fixed or mobile, and connects to the aircraft electrical system on the ground to provide either <b>120 V AC or 28 V DC</b>. GPUs usually consist of a generator powered by a <b>diesel engine</b>.`,
+      `The GPU connector is configured to the aircraft external power receptacle. There are usually two cables in every GPU.`],
+     groups:[
+      {h:`Connecting the ground power plug`, pts:[
+        `Loosen the restraining straps and remove the hooks from their stow points.`,
+        `Always use the <b>primary receptacle</b>. If you need more power, you can also use the secondary receptacle.`,
+        `Put in the ground power plug. Put the correct hook around the power cord behind the plug and tighten the restraining strap.`,
+        `Turn on power at the power source.`]}]},
+    {id:'5.2.06', title:`Auxiliary Power Unit (APU)`, pts:[
+      `The APU generator is a <b>secondary source</b> of electrical power for aircraft systems.`,
+      `It can supply electrical power when the aircraft is <b>on the ground or in flight</b>.`,
+      `It can supply <b>120 kVA</b> of AC.`]},
+    {id:'5.2.07', title:`Emergency Power Unit (EPU)`, pts:[
+      `The EPU is a dedicated emergency system used on <b>certain military aircraft</b>, to provide essential <b>electrical and/or hydraulic power</b> if normal power is lost.`,
+      `It is designed to <b>activate automatically</b> in critical situations such as engine failure or a major electrical system malfunction.`,
+      `It keeps vital flight control, avionics and stability systems working, so the aircraft stays controllable and the pilot can recover or make an emergency landing. (The notes show the EPU of an F-16.)`]},
+    {id:'5.2.08', title:`Three-Phase Systems`, pts:[
+      `An aircraft AC generator commonly has <b>three outputs</b>, one for each phase, and a <b>common neutral</b>.`,
+      `High-demand aircraft systems use all three phases for more power than a single phase can give. For example, a high-demand motor may have <b>three sets of windings</b> to take advantage of all three phases.`]},
+    {id:'5.2.09', title:`Busbars and Their Protection`, pts:[
+      `Electrical power is supplied to the various loads in the aircraft through common points called <b>busbars</b>.`,
+      `Busbars distribute electricity with greater ease and flexibility than other, more permanent forms of installation and distribution.`,
+      `Busbars are <b>metallic conductors</b>, typically made of <b>copper or aluminium</b>, used to distribute electrical power to the various aircraft systems.`,
+      `Protection devices, whether <b>fuses or circuit breakers</b>, are connected <b>in series</b> with a specific system. They remove the power from that system if an overload arises.`]}
+   ]},
+  {id:'AV.05.03', title:`Handling Electrostatic Discharge Sensitive (ESDS) Devices`,
+   lo:`Understand electrostatic discharge and the importance of correct handling of ESDS devices, to prevent component damage.`,
+   topics:[
+    {id:'5.3.01', title:`Electrostatic Discharge Sensitive Devices`, pts:[
+      `An Electrostatic Discharge Sensitive (ESDS) device is an electronic component that can be <b>damaged by electrostatic discharge</b>, caused by static charges that build up on people, tools or materials.`,
+      `<b>ESD</b> refers to the electrostatic discharge itself. <b>ESDS</b> refers to the devices that are sensitive to it.`],
+     groups:[
+      {h:`Common ESDS devices`, pts:[
+        `<b>MOSFETs</b> (Metal Oxide Silicon Field Effect Transistors), used to make integrated circuits (ICs).`,
+        `<b>CMOS ICs</b> (Complementary Metal Oxide Semiconductor ICs) built with MOSFETs, e.g. CPUs and graphics ICs.`,
+        `<b>Printed circuit boards (PCBs)</b> and computer cards.`,
+        `<b>TTL chips</b> (Transistor-Transistor Logic).`,
+        `<b>Laser diodes</b>.`,
+        `<b>Light-Emitting Diodes (LEDs)</b>.`]}]},
+    {id:'5.3.02', title:`Damage Caused by Electrostatic Discharge`, pts:[
+      `The effects of an electrostatic discharge are <b>not visible to the naked eye</b>.`,
+      `ESD damage typically occurs as <b>microscopic damage</b> to semiconductor junctions or insulating layers.`],
+     tip:`A device can be damaged by ESD and still look perfectly fine.`},
+    {id:'5.3.03', title:`Grounding Personnel and Safe Handling`, pts:[
+      `When <b>transporting</b> ESDS devices, approved <b>ESD-safe packaging</b> must be used.`,
+      `During maintenance, technicians must use a <b>grounded work mat</b> and wear an <b>antistatic wrist strap</b>, to safely dissipate static charges.`,
+      `<b>Antistatic garments</b> may also be worn where required.`]},
+    {id:'5.3.04', title:`Identification of ESDS Devices`, pts:[
+      `<b>ESDS warning labels</b> are fixed to packaging and equipment, to alert personnel to handling precautions.`,
+      `Additional labels may be placed <b>near connectors</b>, to prevent direct contact with sensitive pins.`]}
+   ]},
+  {id:'AV.05.04', title:`Storage Requirement for Electronic Boxes in Aircraft`,
+   lo:`Understand the storage requirements for electronic boxes, to protect them from damage, contamination and electrostatic discharge.`,
+   topics:[
+    {id:'5.4.01', title:`Protection and Packaging`, pts:[
+      `Wherever there are charge-sensitive devices, they must be protected during <b>transportation and storage</b>. Specialised packaging is essential for individual devices, card modules and complete electronic box assemblies.`,
+      `Packaging for devices and card modules is in the form of bags made from a <b>quasi-conductive</b> (static-dissipative) material – <b>non-conductive under normal conditions</b>, but allowing static charges to dissipate safely.`],
+     groups:[
+      {h:`Typical examples of packaging material`, pts:[
+        `<b>Pink antistatic polyethylene</b> bags.`,
+        `<b>Metal-in</b> (static-shielded) bags.`,
+        `<b>Pink foam</b> cushioning.`]},
+      {h:`Additional protection`, pts:[
+        `Approved <b>pin-shorting devices</b> or <b>conductive foam</b> keep all device leads or pins at the <b>same electrical potential</b>. These materials must be non-corrosive and suitable for ESDS protection.`,
+        `For PCBs and card modules with edge connectors, specially formed strips called <b>shunts</b> are placed over the connectors. They keep all the contacts at the same potential, and protect against physical damage.`]},
+      {h:`Complete electronic boxes`, pts:[
+        `Covers or caps made from a <b>conductive material</b> are placed over the connectors.`,
+        `If covers of some other, non-conductive material are used, the covers are treated by spraying on a <b>liquid conducting film</b>.`,
+        `Because this film has a limited life, the <b>date of treatment</b> should always be indicated on the protective covers.`]}]},
+    {id:'5.4.02', title:`Handling Outside Special Handling Areas`, pts:[
+      `Maintenance of installed avionics equipment is often done <b>outside designated ESD handling areas</b>.`,
+      `It typically involves <b>Line Replaceable Units (LRUs)</b> – card modules or complete electronic boxes – that contain electrostatic-sensitive devices.`,
+      `It is still essential to observe the precautions that suit in-service maintenance tasks.`]}
+   ]},
+  {id:'AV.05.05', title:`Aircraft Cockpit Instrumentation`,
+   lo:`Understand the purpose and basic function of cockpit instrumentation used to display aircraft and system information to the flight crew.`,
+   topics:[
+    {id:'5.5.01', title:`F-16 Fighting Falcon`, pts:[
+      `Two <b>Multifunction Displays (MFDs)</b> and a <b>Head-Up Display (HUD)</b> give the pilot essential mission information – for <b>head-down</b> and <b>head-up</b> operation respectively.`,
+      `The MFDs provide control and monitoring of various aircraft <b>subsystems and sensors</b>, and give video display for the radar, the LANTIRN NVP and weapons.`,
+      `The HUD lets the pilot monitor <b>navigation and weapon delivery</b> information while remaining focused <b>outside</b> the aircraft.`]},
+    {id:'5.5.02', title:`AH-64D Apache Longbow`, pts:[
+      `The AH-64D uses a HUD, but in <b>helmet-mounted</b> form – <b>IHADSS</b> (Integrated Helmet and Display Sighting System) – rather than a fixed cockpit display.`,
+      `It connects the pilot directly to the aircraft, so the pilot can <b>aim weapon systems by turning the head</b> and looking at a target.`,
+      `The helmet uses a <b>head-tracking system</b> to sense the pilot's head position accurately. Flight, targeting and weapons information is displayed and aligned with the pilot's <b>line of sight</b>.`]}
+   ]}
+];
+
+const KEYVALS = [
+  [`Typical aircraft wire insulation rating`,`Up to 600 V, depending on the wire specification`],
+  [`Wire gauge (AWG) rule`,`The smaller the gauge number, the larger the wire`],
+  [`Wire identification marks`,`About every 12 to 15 inches along the wire`],
+  [`Wire marking example F26D-22N`,`F flight instrumentation circuit; 26 wire number; D 4th segment from power source; 22 gauge; N to ground`],
+  [`Shield ground lead`,`Attach with a crimped-on connector – never solder`],
+  [`Fuse spares`,`At least 50% of any one type; one installed means one spare`],
+  [`Lighting circuit before maintenance`,`Leave OFF for about five minutes (capacitors can store energy)`],
+  [`Transformer example`,`100 : 1,000 turns (1:10). 115 V in gives 1,150 V out`],
+  [`Aircraft battery (notes example)`,`Approximately 48 kg – take care when moving it`],
+  [`Small private aircraft battery`,`Lead-acid`],
+  [`Commercial and corporate aircraft battery`,`Nickel-cadmium (NiCd)`],
+  [`AC generation system output`,`115 VAC, 400 Hz`],
+  [`B777 IDG`,`One per engine, aft face of gearbox, maximum 120 kVA each`],
+  [`B777 backup generator`,`One per engine, forward face of gearbox, maximum 20 kVA each`],
+  [`APU generator`,`Maximum 120 kVA of AC`],
+  [`Ground Power Unit (GPU) output`,`120 V AC or 28 V DC`]
+];
+
+const QUESTIONS = {
+ 'AV.05.01':[
+  {q:`Which wire does the majority of aircraft wiring use, according to the course notes?`,o:[`MIL-W-22759 stranded copper wire, installed to MIL-W-5086`,`Solid aluminium wire, installed to a civil lighting standard`,`Bare copper strip with no insulation, laid in a duct`,`Solid steel wire, installed to a hydraulic pipe standard`],a:0,e:`The majority of aircraft wiring uses MIL-W-22759 stranded copper wire, installed in accordance with MIL-W-5086 standards.`},
+  {q:`Why are conductors in aircraft wiring typically stranded?`,o:[`To minimise fatigue breakage from vibration and flexing`,`To make the wire cheaper to buy in large quantities`,`To make the wire easier to crimp onto the terminal`,`To make the wire carry far more current than solid wire`],a:0,e:`Because of in-flight vibration and flexing, stranded conductors minimise fatigue breakage.`},
+  {q:`Typical aircraft wire insulation is rated up to…`,o:[`600 V`,`60 V`,`6 V`,`6,000 V`],a:0,e:`Typical aircraft wire insulation is rated up to 600 V, depending on the specific wire specification.`},
+  {q:`What does wire insulation do?`,o:[`Prevents current contacting other conductors and resists leakage`,`Makes the conductor carry a higher current than its rating`,`Lets the wire be soldered without any cleaning at all`,`Removes the need for any circuit protection devices`],a:0,e:`Insulation prevents the current contacting other conductors, preserves the wire against environmental threats, and resists electrical leakage.`},
+  {q:`The width of the parallel slot on an AWG wire gauge shows…`,o:[`The diameter of the wire`,`The voltage rating of the wire`,`The length of the wire run`,`The current the wire carries`],a:0,e:`The width of the parallel slot is the diameter of the wire.`},
+  {q:`Which wire is the larger, AWG 10 or AWG 22?`,o:[`AWG 10`,`AWG 22`,`They are the same size`,`It depends on the insulation`],a:0,e:`The smaller the wire gauge number, the larger the wire. AWG 10 is larger than AWG 22.`},
+  {q:`Why is a twisted pair used to feed the compass card light?`,o:[`The magnetic fields of the two conductors largely oppose each other`,`The twist makes the wire much stronger in a vibrating panel`,`The twist lets the wire carry a higher current to the lamp`,`The twist makes the wire easier to identify by its colour`],a:0,e:`The magnetic fields from each conductor largely oppose each other, significantly reducing electromagnetic interference.`},
+  {q:`What is a shielded wire covered with?`,o:[`A braid of tinned copper or aluminium`,`A coating of thick lead sheet metal`,`A layer of bare steel tape wrapped round`,`A sleeve of woven glass-fibre cloth`],a:0,e:`The insulated wire is covered with a braid of tinned copper or aluminium, often covered with an abrasion-resisting nylon outer cover.`},
+  {q:`Why are wires carrying AC or pulsating DC often shielded?`,o:[`They radiate energy like an antenna and can interfere with electronics`,`They would otherwise overheat and melt through their insulation`,`They would otherwise lose most of their voltage along the run`,`They would otherwise be unable to carry the current they need`],a:0,e:`AC or pulsating DC conductors radiate electrical energy like a radio antenna. The shield passes this energy to the aircraft ground.`},
+  {q:`How should the ground lead be attached to a wire shield?`,o:[`With a crimped-on connector`,`By soldering it to the braid`,`By twisting it around the braid`,`By taping it to the braid`],a:0,e:`Use a crimped-on connector. Never solder the ground lead to the shielding – the insulation can overheat and break down.`},
+  {q:`Why must the shield ground lead never be soldered to the shield?`,o:[`Heat can overheat the insulation and cause it to break down`,`Solder is too heavy to be used on a fine shield braid`,`Solder cannot stick to tinned copper in any case at all`,`The shield must always be left floating and unconnected to anything`],a:0,e:`There is a danger of overheating the insulation and causing it to break down.`},
+  {q:`Why can shield grounding be single-ended or multi-ended?`,o:[`To suit signal frequency and prevent ground loops`,`To save weight by using a shorter ground lead`,`To let the shield carry the circuit current`,`To make the cable easier to route through a bulkhead`],a:0,e:`Shield grounding depends on signal frequency and system requirements, to prevent ground loops and minimise interference.`},
+  {q:`Which describes a coaxial cable?`,o:[`A central conductor, an insulator and a second conductor`,`Two twisted conductors wound around a steel core`,`Three parallel conductors with no outer covering`,`A single bare conductor wrapped in paper tape`],a:0,e:`Coax has a central conductor surrounded by an insulator and a second conductor.`},
+  {q:`Where are coaxial cables mainly used?`,o:[`Connecting antennas to radio receivers and transmitters`,`Supplying power to cabin reading lamps and the galley`,`Charging the aircraft main battery from the ground`,`Connecting the engine starter to its power relay`],a:0,e:`Antennas are connected to most radio receivers and transmitters with coaxial cable.`},
+  {q:`Why are the spacing and concentricity of coax conductors critical?`,o:[`For the most efficient transfer of energy through the cable`,`To make the cable easier to strip with a hand tool`,`To keep the cable from becoming too heavy to install`,`To allow the cable to be bent through a tight radius`],a:0,e:`The spacing and concentricity of the two conductors are critical for the most efficient transfer of energy.`},
+  {q:`How often do most manufacturers put identification marks along a wire?`,o:[`About every 12 to 15 inches`,`About every 1 to 2 inches`,`About every 30 to 40 inches`,`Only at the two ends of the wire`],a:0,e:`Most manufacturers put some form of identification mark about every 12 to 15 inches.`},
+  {q:`In the wire marking F26D-22N, what does the "22" mean?`,o:[`It is a 22-gauge wire`,`It is the 22nd circuit in the aircraft`,`It is a 22-volt circuit`,`It is 22 inches long`],a:0,e:`F = flight instrumentation circuit; 26 = wire number; D = fourth segment from the power source; 22 = 22-gauge wire; N = goes to ground.`},
+  {q:`In the marking F26D-22N, what does the "N" mean?`,o:[`The wire goes to ground`,`The wire is a new installation`,`The wire is not in use`,`The wire carries a negative voltage`],a:0,e:`The letter N is sometimes used to identify the circuit ground.`},
+  {q:`In the marking F26D-22N, which segment of the wire is "D"?`,o:[`The fourth segment from the power source`,`The first segment from the power source`,`The last segment before the ground`,`The fourth segment from the ground`],a:0,e:`D is the fourth segment of this wire from the power source (A, B, C, D).`},
+  {q:`Where should you check the meaning of wire identification codes?`,o:[`The service manual for the aircraft`,`The code printed on any nearby wire`,`The code from a different aircraft type`,`The label on the tool store shelf`],a:0,e:`Always check the service manual – code systems may vary even within one manufacturer, between aircraft.`},
+  {q:`Why are circuit breakers used rather than fuses?`,o:[`They give overcurrent protection and can be reset when permitted`,`They are cheaper than fuses and need no maintenance at all`,`They never trip during a short circuit or an overload`,`They can be closed by hand while a fault is still present`],a:0,e:`Circuit breakers provide overcurrent protection and may be reset when permitted by approved procedures.`},
+  {q:`How do most aircraft circuit breakers work?`,o:[`A bimetallic strip warps with heat and snaps the contacts open`,`A magnet pulls the contacts open with a large current`,`A thin wire melts and has to be replaced after tripping`,`A spring-loaded button opens it after a set time`],a:0,e:`Most aircraft breakers work on heat: when too much current flows, a bimetallic strip warps and snaps the contacts open.`},
+  {q:`How can you see that a push-pull circuit breaker has popped?`,o:[`The button pops out, showing a white band`,`The button is pulled flush with the panel`,`A small lamp lights up next to the breaker`,`The breaker body changes colour to red`],a:0,e:`Normally the button is in. If overloaded, it pops out, and many have a white band that becomes visible.`},
+  {q:`A push-pull circuit breaker should be used to switch the circuit only…`,o:[`For maintenance purposes`,`During every engine start`,`Whenever a lamp is changed`,`To test the battery`],a:0,e:`This type should be used to switch the circuit only for maintenance purposes.`},
+  {q:`What does "trip-free" mean for a circuit breaker?`,o:[`The contacts stay open while a short circuit exists, whatever the control position`,`The breaker never trips until the load reaches twice its own rated current`,`The breaker resets by itself as soon as the fault has cleared away`,`The breaker can be held closed by hand to keep a faulty system working`],a:0,e:`The contacts remain open as long as a short circuit exists, regardless of the position of the actuating control.`},
+  {q:`A circuit breaker pops open again after being reset. What should you do?`,o:[`Leave it open and find the cause of the excess current`,`Reset it again and hold the button firmly in`,`Replace it with a breaker of a higher current rating`,`Ignore it, as it must be another transient condition`],a:0,e:`If opened by an actual fault, it will pop open again – leave it open and find the cause.`},
+  {q:`How do you restore a circuit after a fuse has blown?`,o:[`Replace the blown fuse with a new one`,`Reset the fuse by pressing its end cap`,`Wait for the fuse element to cool`,`Bridge the fuse with a short piece of wire`],a:0,e:`To restore the circuit, the blown fuse must be replaced with a new one.`},
+  {q:`What is a slow-blow (time-delay) fuse designed to do?`,o:[`Withstand brief surges but open if an overcurrent persists`,`Open at once whenever any brief surge of current occurs`,`Reset itself automatically after it has opened in a fault`,`Carry twice its rated current without ever opening the circuit`],a:0,e:`A slow-blow fuse withstands brief current surges but opens if an overcurrent condition persists beyond its rated time.`},
+  {q:`How many spare fuses must an aircraft carry?`,o:[`At least 50% of any one type; one installed means one spare`,`At least 10% of any one type, rounded down to a whole number`,`At least 100% of every type, plus one extra of each`,`None, if the aircraft is only flown by day`],a:0,e:`At least 50% of any one type installed. If one fuse of a type is installed, one spare of the same rating is carried at all times.`},
+  {q:`Which three light sources are commonly used in aircraft lighting?`,o:[`Incandescent, fluorescent and LED`,`Candle, gas and arc lamps`,`Neon, laser and sodium lamps`,`Halogen, mercury and plasma lamps`],a:0,e:`Aircraft lighting commonly uses incandescent, fluorescent and LED sources.`},
+  {q:`What do fluorescent lamps in aircraft need?`,o:[`A ballast or inverter, and converted AC power`,`A small battery of their own for each lamp`,`A glowing filament sealed inside a vacuum`,`A direct DC supply at a voltage of 28 volts`],a:0,e:`Fluorescent lamps need a ballast or inverter and typically operate on converted AC power.`},
+  {q:`Why must a strobe lighting circuit sit OFF for about five minutes before maintenance?`,o:[`Capacitors can store energy and present a shock hazard`,`The bulbs need time to cool down before being touched`,`The circuit breaker needs time to reset itself`,`The battery needs time to recharge in the meantime`],a:0,e:`High-intensity lighting systems may store energy in capacitors. Leave the circuit OFF for about five minutes before maintenance.`},
+  {q:`How should you handle a new light bulb?`,o:[`Use lint-free gloves – skin oil damages the bulb`,`Use bare hands, then wipe the glass with a cloth`,`Use steel pliers to hold the bulb by its glass`,`Use any gloves, as the type makes no difference`],a:0,e:`Do not touch a new bulb with bare hands. Oil from your skin damages it or reduces its life.`},
+  {q:`What does a relay allow?`,o:[`A small switch to control a high current`,`A large current to control a small switch`,`AC to be changed into DC for charging`,`A circuit to be protected from overload`],a:0,e:`A relay uses low-current control signals to control high-current circuits, e.g. an engine starter.`},
+  {q:`How do the contacts of a relay open?`,o:[`A spring opens them when the coil is de-energised`,`A magnet pulls them open when the coil is energised`,`A bimetallic strip bends and opens them with heat`,`A pilot has to pull them open by hand`],a:0,e:`Movable contacts are closed by the magnetic pull of the core when the coil is energised, and opened by a spring when de-energised.`},
+  {q:`When does contact damage most often occur in a switch?`,o:[`During switching, when arcing occurs across separating contacts`,`While the switch is carrying its full rated current steadily`,`While the switch is left in the OFF position for a long time`,`While the switch is cooling down after a long period of use`],a:0,e:`Contact damage most often occurs during switching, when current continues to flow across separating contacts and arcing occurs.`},
+  {q:`What is a guarded switch?`,o:[`One with a cover that must be lifted before use, for emergency circuits`,`One that can only be operated by a trained and authorised technician`,`One that turns itself off if the current becomes much too high`,`One that has a very small lamp to show that it is switched ON`],a:0,e:`Circuits for emergency use have the switch enclosed in a cover that must be lifted before the switch can be actuated.`},
+  {q:`Why have rocker switches largely replaced toggle switches?`,o:[`They are easier to operate and safer if struck accidentally`,`They carry far larger currents than a toggle switch`,`They never wear out and need no maintenance at all`,`They are always cheaper to buy than toggle switches`],a:0,e:`Rocker switches are easier to operate, make a more attractive panel, and are safer if accidentally struck.`},
+  {q:`How is a rotary switch built?`,o:[`Wafers with contacts arranged radially around a central shaft`,`A single contact that slides along a straight metal rod`,`A coil that moves a plate between two fixed contacts`,`A bimetallic strip that bends in two directions`],a:0,e:`Wafers with contacts arranged radially around a central shaft and contact arm. Any number of wafers can be stacked.`},
+  {q:`How does a transformer transfer energy between its coils?`,o:[`Through a magnetic flux in a common core, with no metallic connection`,`Through a metal wire joining the primary and the secondary`,`Through a current that flows only on the DC side of the core`,`Through a chemical reaction between the two sets of windings`],a:0,e:`A varying current in one coil produces a varying magnetic flux in the core, which induces an EMF in the other coil. The coils are not electrically connected.`},
+  {q:`What is a step-up transformer?`,o:[`One with more turns in the secondary than in the primary`,`One with fewer turns in the secondary than in the primary`,`One with the same number of turns on both windings`,`One that changes DC into AC at a higher voltage`],a:0,e:`More turns in the secondary than the primary is a step-up transformer.`},
+  {q:`A transformer has 100 primary turns and 1,000 secondary turns. 115 V is put across the primary. What is the secondary voltage?`,o:[`1,150 V`,`11.5 V`,`1,115 V`,`115,000 V`],a:0,e:`Turns ratio 1:10, so 115 V × 10 = 1,150 V.`},
+  {q:`What can a step-down transformer give in addition to a lower voltage?`,o:[`A corresponding increase in available current`,`A corresponding increase in the number of turns`,`A corresponding decrease in the available power`,`A corresponding change from AC to DC`],a:0,e:`Step-down transformers reduce voltage with a corresponding increase in available current.`},
+  {q:`What does a diode do?`,o:[`Conducts current primarily in one direction`,`Conducts current equally in both directions`,`Stores charge for a long period of time`,`Raises the voltage of an AC supply`],a:0,e:`A diode has low resistance one way and high resistance the other – like an electronic check valve.`},
+  {q:`A single diode is connected in an AC circuit. What is the result?`,o:[`Half-wave rectified current`,`Full-wave rectified current`,`Pure AC at a higher voltage`,`No current at all`],a:0,e:`A single diode allows only one half of the AC waveform to pass: half-wave rectified current.`},
+  {q:`What can produce full-wave rectified current?`,o:[`A bridge rectifier or a centre-tapped transformer arrangement`,`A single diode connected in series with the load circuit`,`A fuse connected in series with the load circuit in a panel`,`A switch connected across the secondary of a transformer`],a:0,e:`A more complex multi-diode circuit, such as a bridge rectifier or a centre-tapped transformer arrangement, gives full-wave rectified current.`},
+  {q:`Why does an aircraft alternator use a multi-diode bridge rectifier?`,o:[`To convert its AC output to DC for battery charging`,`To convert the DC from the battery into AC for lamps`,`To step up the voltage for the exterior lighting`,`To protect the wiring from lightning strikes`],a:0,e:`A multi-diode bridge rectifier converts the alternator's AC output to DC for battery charging.`},
+  {q:`How does an LED produce light?`,o:[`An electron recombines with a hole, releasing a photon`,`A filament glows white when current flows through it`,`A gas is excited and makes a phosphor coating glow`,`A magnet attracts a small coil and makes it spark`],a:0,e:`When an electron recombines with a hole in the junction, energy is released as a photon.`}
+ ],
+ 'AV.05.02':[
+  {q:`In which direction does conventional current flow?`,o:[`From positive to negative`,`From negative to positive`,`Back and forth at 400 Hz`,`Only in the metal casing`],a:0,e:`Conventional current flows from positive to negative; electron flow is from negative to positive.`},
+  {q:`What is the most commonly used method of generating DC?`,o:[`The electrochemical cell`,`The three-phase alternator`,`The step-up transformer`,`The solid-state inverter`],a:0,e:`The electrochemical cell. Several cells connected together form a battery.`},
+  {q:`Each set of battery equipment on a B777 has which components?`,o:[`A battery, a battery charger and a current sensor`,`A battery, a transformer and a panel of fuses`,`A battery, an inverter and a copper busbar`,`A battery, a generator and a control relay`],a:0,e:`Each set has a battery, a battery charger and a current sensor. There are two sets: main battery power and APU battery power.`},
+  {q:`Which battery do most small private aircraft use?`,o:[`Lead-acid`,`Nickel-cadmium`,`Lithium-polymer`,`Dry charged`],a:0,e:`Most small private aircraft use lead-acid batteries. Most commercial and corporate aircraft use NiCd.`},
+  {q:`Which battery type do most commercial and corporate aircraft use?`,o:[`Nickel-cadmium (NiCd)`,`Zinc-carbon (dry cell)`,`Alkaline (dry cell)`,`Silver-oxide (button)`],a:0,e:`Most commercial and corporate aircraft use nickel-cadmium (NiCd) batteries.`},
+  {q:`What does a lead-acid cell consist of?`,o:[`Lead dioxide and sponge lead plates in sulfuric acid`,`Nickel oxide hydroxide and cadmium plates in alkali`,`A graphite anode and a cathode of combination material`,`Two zinc plates in a bath of distilled water`],a:0,e:`A positive plate of lead dioxide and a negative plate of sponge lead, in an electrolyte of sulfuric acid.`},
+  {q:`Which plates and electrolyte does a NiCd battery use?`,o:[`Nickel oxide hydroxide, cadmium and an alkaline electrolyte`,`Lead dioxide, sponge lead and a sulfuric acid electrolyte`,`Graphite, lithium and a polymer gel as the electrolyte`,`Copper, zinc and a salt-water solution as the electrolyte`],a:0,e:`NiCd uses nickel oxide hydroxide for the positive plate, cadmium for the negative plate and an alkaline electrolyte.`},
+  {q:`Lithium-polymer batteries are used where…`,o:[`Weight is an important factor`,`The lowest cost is the main need`,`There is no need for certification`,`A dry-charged battery is not available`],a:0,e:`They are used where weight is important, subject to strict certification and protection requirements.`},
+  {q:`How is a dry-charged battery activated?`,o:[`By adding electrolyte before use`,`By connecting it to a charger for an hour`,`By heating it in a warm oven`,`By shaking it for several minutes`],a:0,e:`Dry-charged batteries are supplied charged but dry, and are activated by adding electrolyte before use.`},
+  {q:`Which is a function of the main battery when AC is not available?`,o:[`Supplying power to the components that deploy the Ram Air Turbine (RAT)`,`Supplying 115 VAC at 400 Hz directly to the left and right main AC buses`,`Supplying power to the ground power unit connector and its restraining straps`,`Supplying power to the engine fuel pumps and to nothing else on the aircraft`],a:0,e:`The main battery supplies DC loads for ground operation, power to the components that deploy the RAT, and standby power until the RAT generator starts.`},
+  {q:`What caution is given for moving an aircraft battery?`,o:[`It weighs approximately 48 kg and can injure people`,`It is highly flammable if it is dropped`,`It must be carried only by two persons holding it level`,`It must be kept upright and under a layer of ice`],a:0,e:`Be careful when you move the battery: it weighs approximately 48 kg and injury to persons can occur.`},
+  {q:`What does the AC generation system supply to the aircraft?`,o:[`115 VAC power`,`28 VDC power`,`230 VAC power`,`12 VDC power`],a:0,e:`The AC generation system supplies 115 VAC (at 400 Hz) to the aircraft.`},
+  {q:`The IDGs and APU generator supply 115 VAC, 400 Hz to which buses?`,o:[`The left and right main AC buses`,`The left and right transfer buses`,`The battery bus only`,`The ground service bus only`],a:0,e:`The IDGs and APU generator feed the left and right main AC buses. The backup power systems feed the left, right or both transfer buses.`},
+  {q:`How many generators does a typical B777 AC generation system have?`,o:[`Five`,`Two`,`Three`,`Eight`],a:0,e:`Two IDGs, two backup generators and one APU generator – five in total.`},
+  {q:`Where is each B777 IDG attached, and what is its maximum output?`,o:[`Aft face of the gearbox, 120 kVA`,`Forward face of the gearbox, 20 kVA`,`The APU gearbox, 120 kVA`,`Aft face of the gearbox, 20 kVA`],a:0,e:`An IDG attaches to the aft face of the gearbox and supplies a maximum of 120 kVA. A backup generator attaches to the forward face and supplies a maximum of 20 kVA.`},
+  {q:`What does an inverter do?`,o:[`Changes DC to AC`,`Changes AC to DC`,`Raises an AC voltage`,`Stores electrical energy`],a:0,e:`An inverter changes DC to AC. Solid-state inverters have no moving parts.`},
+  {q:`The external power supply on the ground energises which of these?`,o:[`Ground handling, ground service and main AC`,`The main battery charger and nothing else`,`The emergency power unit and nothing else`,`The engine starter circuit and nothing else`],a:0,e:`The power energises ground handling, ground service and main AC.`},
+  {q:`What does a Ground Power Unit (GPU) provide?`,o:[`120 V AC or 28 V DC`,`400 V AC or 12 V DC`,`24 V AC or 115 V DC`,`240 V AC or 5 V DC`],a:0,e:`A GPU provides either 120 V AC or 28 V DC, usually from a generator powered by a diesel engine.`},
+  {q:`Which receptacle should you always use when connecting ground power?`,o:[`The primary receptacle`,`The secondary receptacle`,`Whichever is closest to the GPU`,`Both receptacles at the same time`],a:0,e:`Always use the primary receptacle. If more power is needed, the secondary receptacle can also be used.`},
+  {q:`When can the APU supply electrical power?`,o:[`On the ground or in flight`,`On the ground only`,`In flight only`,`Only when the engines are off`],a:0,e:`The APU is a secondary source of electrical power and can supply power on the ground or during flight.`},
+  {q:`What is the purpose of the Emergency Power Unit (EPU)?`,o:[`To give essential electrical and/or hydraulic power if normal power is lost`,`To charge the main aircraft battery while the aircraft is parked`,`To supply ground power in a hangar that has no ground power unit`,`To change the engine exhaust heat into warm air for the cabin`],a:0,e:`The EPU, used on certain military aircraft, provides essential electrical and/or hydraulic power, and activates automatically in critical situations.`},
+  {q:`How many outputs does a typical aircraft AC generator have?`,o:[`Three phase outputs and a common neutral`,`One phase output and a common neutral`,`Two phase outputs and no neutral`,`Six phase outputs and two neutrals`],a:0,e:`Commonly three outputs, one for each phase, and a common neutral.`},
+  {q:`What is a busbar?`,o:[`A metallic conductor and a common point for distributing power to loads`,`A device that changes AC into DC for the battery charger circuit`,`A switch that protects a circuit from an overload condition in service`,`A cable that connects the battery to the airframe ground for safety`],a:0,e:`Busbars are metallic conductors, typically of copper or aluminium, used to distribute electrical power to various systems.`},
+  {q:`How are protection devices (fuses or circuit breakers) connected to a system?`,o:[`In series with the system`,`In parallel with the system`,`Across the supply busbar`,`Through a transformer`],a:0,e:`Protection devices are connected in series with a specific system. They remove power from it if an overload arises.`}
+ ],
+ 'AV.05.03':[
+  {q:`What is an ESDS device?`,o:[`An electronic component that can be damaged by electrostatic discharge`,`A device that generates static electricity for use in testing`,`A tool used to measure the static charge carried by a person`,`A cable that carries static charge safely away to ground`],a:0,e:`An Electrostatic Discharge Sensitive device is an electronic component that can be damaged by electrostatic discharge from static charges.`},
+  {q:`What is the difference between ESD and ESDS?`,o:[`ESD is the discharge; ESDS is a device sensitive to it`,`ESD is a device; ESDS is the discharge itself`,`ESD is for AC circuits; ESDS is for DC circuits`,`There is no difference – they mean the same thing`],a:0,e:`ESD refers to electrostatic discharge; ESDS refers to devices that are sensitive to it.`},
+  {q:`On what can static charges accumulate?`,o:[`People, tools and materials`,`Only on aircraft skin panels`,`Only on cables in the wing`,`Only on batteries`],a:0,e:`Static charges can accumulate on people, tools or materials.`},
+  {q:`Which of these is a common ESDS device?`,o:[`A CMOS integrated circuit`,`A copper busbar for power`,`A thermal circuit breaker`,`A braided wire shield`],a:0,e:`Common ESDS devices include MOSFETs, CMOS ICs, PCBs, TTL chips, laser diodes and LEDs.`},
+  {q:`Can ESD damage be seen with the naked eye?`,o:[`No – it is typically microscopic damage`,`Yes – the component always looks burnt`,`Yes – the component always changes colour`,`Yes – the device always smokes at once`],a:0,e:`ESD damage is often not visible to the naked eye, and typically occurs as microscopic damage to semiconductor junctions or insulating layers.`},
+  {q:`Where does ESD damage typically occur?`,o:[`In semiconductor junctions or insulating layers`,`In the metal casing of the electronic box`,`In the connector pins and nowhere else`,`In the paint on the surface of the circuit board`],a:0,e:`Microscopic damage to semiconductor junctions or insulating layers.`},
+  {q:`What must technicians use during maintenance on ESDS devices?`,o:[`A grounded work mat and an antistatic wrist strap`,`A metal tray and a pair of thick rubber gloves`,`A plastic bag and a clean dry cotton cloth`,`A steel bench and a heavy leather work apron`],a:0,e:`Technicians must use a grounded work mat and wear an antistatic wrist strap, to dissipate static charges safely.`},
+  {q:`What must be used when transporting ESDS devices?`,o:[`Approved ESD-safe packaging`,`Any clean plastic bag`,`A cardboard box with newspaper`,`A bubble-wrap sheet`],a:0,e:`When transporting ESDS devices, approved ESD-safe packaging must be used.`},
+  {q:`What is the purpose of an antistatic wrist strap?`,o:[`To dissipate static charges safely`,`To measure the voltage of the circuit`,`To protect the wrist from electric shock`,`To hold tools in place on the bench`],a:0,e:`The wrist strap and grounded mat safely dissipate static charges.`},
+  {q:`What are ESDS warning labels for?`,o:[`To alert personnel to handling precautions`,`To show the part number of the unit`,`To show the date the unit was installed`,`To show the total weight of the box`],a:0,e:`ESDS warning labels are affixed to packaging and equipment to alert personnel to handling precautions.`},
+  {q:`Why may extra ESDS labels be placed near connectors?`,o:[`To prevent direct contact with sensitive pins`,`To show which pin carries the most current`,`To show which connector was fitted last`,`To show where the connector is to be cleaned`],a:0,e:`Additional labels near connectors help prevent direct contact with sensitive pins.`}
+ ],
+ 'AV.05.04':[
+  {q:`Why is specialised packaging essential for charge-sensitive devices?`,o:[`To protect them during transportation and storage`,`To make them easier to count in the store`,`To stop them being taken by unauthorised people`,`To keep their printed labels clean and legible`],a:0,e:`Charge-sensitive devices must be protected in transportation and storage, so specialised packaging is essential.`},
+  {q:`What describes the bags used for devices and card modules?`,o:[`Quasi-conductive (static-dissipative) material`,`Fully conductive sheet metal foil with no coating`,`Natural rubber with a smooth glossy outer coating`,`Plain paper with a thin protective coating of wax`],a:0,e:`The bags are made from a quasi-conductive, static-dissipative material.`},
+  {q:`How does static-dissipative material behave?`,o:[`Non-conductive normally, but lets static charge dissipate safely`,`Fully conductive at all times, carrying current freely`,`Fully insulating, so static charge can never leave it`,`Generating its own static charge to protect the device`],a:0,e:`It is non-conductive under normal conditions but allows static charges to dissipate safely.`},
+  {q:`Which is a typical example of ESDS packaging material?`,o:[`Pink antistatic polyethylene bags`,`Plain clear polythene bags from stores`,`Rolled-up newspaper wrapping sheets`,`Corrugated brown cardboard sheets`],a:0,e:`Pink antistatic polyethylene bags, metal-in (static-shielded) bags and pink foam cushioning.`},
+  {q:`What do pin-shorting devices and conductive foam do?`,o:[`Keep all leads or pins at the same electrical potential`,`Keep each lead or pin at a different electrical potential`,`Insulate each lead or pin from all of the others`,`Heat the leads or pins to drive off any moisture`],a:0,e:`They maintain all device leads or pins at the same electrical potential. They must be non-corrosive and suitable for ESDS protection.`},
+  {q:`What are shunts on PCBs and card modules with edge connectors for?`,o:[`Keeping the contacts at the same potential and protecting them physically`,`Carrying the full working current of the card across to the main box`,`Marking the card with its part number for use in the store records`,`Cooling the edge connector of the card while the unit is in use`],a:0,e:`Specially formed strips are placed over the connectors to keep them at the same potential and protect them against physical damage.`},
+  {q:`What is placed over the connectors of a complete electronic box?`,o:[`Covers or caps made from a conductive material`,`Plain plastic caps with no treatment applied at all`,`Paper tape that is fixed with a rubber band`,`A small cloth bag that is tied at the neck`],a:0,e:`Covers or caps of conductive material are placed over the connectors.`},
+  {q:`A non-conductive cover is used on a box connector. How is it made ESD-safe?`,o:[`Sprayed with a liquid conducting film`,`Painted with a coat of ordinary gloss paint`,`Wrapped with a layer of ordinary kitchen foil`,`Soaked in warm soapy water for ten minutes`],a:0,e:`The cover is sprayed with a liquid conducting film. Because it has a limited life, the date of treatment should be marked on the cover.`},
+  {q:`Why should the date of treatment be marked on a sprayed protective cover?`,o:[`The conducting film has a limited life`,`The cover must be thrown away after one day`,`The date shows who treated the cover`,`The date shows when the box was removed`],a:0,e:`Since the conducting film has a certain life, the date of treatment should always be indicated.`},
+  {q:`What is an LRU?`,o:[`A Line Replaceable Unit – a card module or a complete electronic box`,`A Low Resistance Unit – a type of fuse used in a busbar panel`,`A Light Relay Unit – a type of switch used on a cockpit panel`,`A Lead Rectifier Unit – a type of diode used in a battery charger`],a:0,e:`Line Replaceable Units are card modules or complete electronic boxes containing electrostatic-sensitive devices.`},
+  {q:`Maintenance of installed avionics is often done outside designated ESD handling areas. What follows?`,o:[`Precautions that suit in-service maintenance must still be observed`,`No precautions are needed at all, because the unit is installed`,`The work must stop until a special handling area has been found`,`Only the outer packaging of the unit has to be checked`],a:0,e:`It is still essential that precautions appropriate to in-service maintenance tasks be observed.`}
+ ],
+ 'AV.05.05':[
+  {q:`Which displays give the F-16 pilot essential mission information?`,o:[`Two Multifunction Displays (MFDs) and a Head-Up Display (HUD)`,`Four Multifunction Displays and one helmet-mounted display`,`One Multifunction Display and two separate Head-Up Displays`,`Two Head-Up Displays and a paper map display unit`],a:0,e:`Two MFDs for head-down operation and a HUD for head-up operation.`},
+  {q:`What do the F-16 MFDs provide?`,o:[`Control and monitoring of subsystems and sensors, and video for radar and weapons`,`Only a compass heading and an altitude reading for the pilot to use in flight`,`Only the readings of the aircraft's electrical power system and its generators`,`Only the list of the radio frequencies that are currently in use on the radios`],a:0,e:`The MFDs control and monitor various subsystems and sensors, and give video display for the radar, LANTIRN NVP and weapons.`},
+  {q:`What does the F-16 HUD allow the pilot to do?`,o:[`Monitor navigation and weapon delivery information while looking outside`,`Read the engine instruments while looking down at the panel`,`Control the radar picture on a video screen below the glare shield`,`Select the radio frequency on a head-down control panel`],a:0,e:`The HUD lets the pilot monitor navigation and weapon delivery information and still remain focused outside the aircraft.`},
+  {q:`Which display is used for "head-down" operation in the F-16?`,o:[`The Multifunction Displays`,`The Head-Up Display`,`The helmet-mounted display`,`The standby compass`],a:0,e:`The MFDs are for head-down operation; the HUD is for head-up operation.`},
+  {q:`How is the HUD on the AH-64D Apache Longbow different from the F-16's?`,o:[`It is helmet-mounted instead of a fixed cockpit display`,`It is fixed to the instrument panel just like the F-16's`,`It is shown on a screen on the floor of the cockpit`,`It is a printed map with a clear plastic overlay`],a:0,e:`The AH-64D uses a helmet-mounted HUD (IHADSS) rather than a fixed cockpit display.`},
+  {q:`What does IHADSS stand for?`,o:[`Integrated Helmet and Display Sighting System`,`Internal Head And Display Safety System`,`Integrated Heading And Direction Sensor Set`,`Instrument Helmet And Data Sensing Switch`],a:0,e:`IHADSS = Integrated Helmet and Display Sighting System.`},
+  {q:`How does the AH-64D pilot aim weapon systems with the IHADSS?`,o:[`By turning the head and looking at the target`,`By moving a joystick fixed to the dashboard`,`By typing the coordinates into a small keypad`,`By reading a printed map held in the cockpit`],a:0,e:`The pilot aims weapon systems by turning the head and looking at a target.`},
+  {q:`What does the helmet head-tracking system do?`,o:[`Senses head position so information aligns with the line of sight`,`Measures the pilot's pulse and breathing rate in flight`,`Records the pilot's voice for the flight data recorder`,`Locks the helmet to the seat during an emergency landing`],a:0,e:`It senses the pilot's head position accurately, so flight, targeting and weapons information is displayed and aligned with the line of sight.`}
+ ]
+};
+const FINAL_COUNT = 20;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: What is the difference between electrical and electronic components?`, a:`The notes do not give a single definition, but they show two groups. Electrical components – wire, insulation, shielding, circuit breakers, fuses, relays, switches, transformers and lights – carry, control, protect and distribute electrical power. Electronic components – diodes, LEDs, MOSFETs, CMOS ICs and printed circuit boards – are semiconductor devices that process signals. They are the ones sensitive to electrostatic discharge.`},
+ {q:`Q2: What are the main sources of electrical power in an aircraft?`, a:`Batteries (DC – lead-acid, NiCd or lithium-polymer), engine-driven AC generators (Integrated Drive Generators and backup generators, 115 VAC, 400 Hz), the APU generator, inverters (DC to AC), external ground power (hangar or GPU, 120 V AC or 28 V DC), and on certain military aircraft the Emergency Power Unit.`},
+ {q:`Q3: What is an Electrostatic Discharge Sensitive (ESDS) device?`, a:`An electronic component that can be damaged by electrostatic discharge, caused by static charges that build up on people, tools or materials. Examples: MOSFETs, CMOS ICs, PCBs, TTL chips, laser diodes and LEDs. The damage is microscopic and cannot be seen.`},
+ {q:`Q4: Why must electronic boxes be stored correctly when removed from aircraft?`, a:`To protect them from damage, contamination and electrostatic discharge during transportation and storage. Use ESD-safe packaging (antistatic or static-shielded bags, foam), pin-shorting devices or shunts, and conductive covers or caps over connectors – with the treatment date marked on sprayed covers.`},
+ {q:`Q5: What types of information are displayed by cockpit instruments?`, a:`Essential aircraft and mission information. In the F-16, two MFDs show subsystem and sensor control and monitoring plus radar, LANTIRN NVP and weapons video, and the HUD shows navigation and weapon delivery information. In the AH-64D, the helmet-mounted IHADSS shows flight, targeting and weapons information aligned with the pilot's line of sight.`}
+];
+const SUMMARY = [
+  `Introduces basic aircraft electrical and electronic components and their role in aircraft operation.`,
+  `Explains the sources of electrical power that supply aircraft systems during operation.`,
+  `Emphasises correct handling of ESDS devices to prevent electrostatic damage.`,
+  `Describes proper storage practices for electronic boxes to maintain serviceability and reliability.`,
+  `Provides foundational knowledge of aircraft cockpit instrumentation for system awareness and monitoring.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av05_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Pass mark is ${PASS_MARK}%. You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+function renderTools(){
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. For real maintenance always use the values and procedures in the approved manual for your aircraft and equipment.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>Transformer calculator</h3><div class="small">Secondary voltage = primary voltage × turns ratio (Ns ÷ Np). In an ideal transformer, power in = power out.</div>
+     <label for="np">Primary turns (Np)</label><input type="number" id="np" step="any" min="0" placeholder="e.g. 100">
+     <label for="ns">Secondary turns (Ns)</label><input type="number" id="ns" step="any" min="0" placeholder="e.g. 1000">
+     <label for="vp">Primary voltage (volts)</label><input type="number" id="vp" step="any" min="0" placeholder="e.g. 115">
+     <label for="ip">Primary current (amperes) – optional</label><input type="number" id="ip" step="any" min="0" placeholder="e.g. 1">
+     <div class="result" id="r1">Enter the turns and the primary voltage.</div></div>
+   <div class="card tool"><h3>Fuse spares</h3><div class="small">Carry at least 50% of any one type of fuse installed. If one fuse of a type is installed, one spare of the same rating must be carried.</div>
+     <label for="nf">Number of fuses of one type installed</label><input type="number" id="nf" step="1" min="0" placeholder="e.g. 5">
+     <div class="result" id="r2">Enter the number of fuses.</div>
+     <div class="small" style="margin-top:8px">Rounded up, so one fuse needs one spare. Always follow the aircraft's own requirements.</div></div>
+   <div class="card tool"><h3>Wire marking decoder</h3><div class="small">Example from the notes: <b>F26D-22N</b>. Type a marking to break it into its parts.</div>
+     <label for="wm">Wire marking</label><input type="text" id="wm" placeholder="e.g. F26D-22N" autocomplete="off" autocapitalize="characters">
+     <div class="result" id="r3">Enter a marking such as F26D-22N.</div>
+     <div class="small" style="margin-top:8px">Codes differ between manufacturers and aircraft. Always check the service manual for the real meaning.</div></div>
+   <div class="card tool"><h3>Which wire is larger?</h3><div class="small">American Wire Gauge: the smaller the gauge number, the larger the wire.</div>
+     <label for="ga">Wire A – gauge number</label><input type="number" id="ga" step="1" min="0" placeholder="e.g. 10">
+     <label for="gb">Wire B – gauge number</label><input type="number" id="gb" step="1" min="0" placeholder="e.g. 22">
+     <div class="result" id="r4">Enter two gauge numbers.</div></div>
+   <div class="card tool"><h3>Rectifier output</h3><div class="small">What kind of DC-type output does each diode arrangement give from an AC supply?</div>
+     <label for="rc">Diode arrangement</label><select id="rc"><option value="s">A single diode</option><option value="b">A multi-diode bridge rectifier</option><option value="c">A centre-tapped transformer arrangement with diodes</option></select>
+     <div class="result" id="r5"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r6"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(7))):'–';
+  // Transformer
+  const tr=()=>{const Np=num('np'),Ns=num('ns'),Vp=num('vp'),Ip=num('ip'),o=$('#r1');
+    if(Np===null||Ns===null||Vp===null){o.textContent='Enter the turns and the primary voltage.';return;}
+    if(Np<=0||Ns<=0||Vp<0||(Ip!==null&&Ip<0)){o.textContent='Turns must be above zero. Use positive values.';return;}
+    const ratio=Ns/Np, Vs=Vp*ratio;
+    const kind=ratio>1?'Step-up (more turns in the secondary)':(ratio<1?'Step-down (fewer turns in the secondary)':'1:1 (same number of turns)');
+    let s=`Turns ratio 1 : ${fmt(ratio)} – ${kind}<br>Secondary voltage = ${fmt(Vp)} × ${fmt(ratio)} = ${fmt(Vs)} V`;
+    if(Ip!==null){const Is=Ip/ratio; s+=`<br><span style="font-weight:600;font-size:15px">Ideal secondary current = ${fmt(Ip)} ÷ ${fmt(ratio)} = ${fmt(Is)} A (${fmt(Is*1000)} mA). Power = ${fmt(Vp*Ip)} W both sides.</span>`;}
+    o.innerHTML=s;};
+  ['np','ns','vp','ip'].forEach(i=>$('#'+i).oninput=tr);
+  // Fuses
+  $('#nf').oninput=()=>{const v=num('nf'),o=$('#r2');if(v===null||v<0){o.textContent='Enter the number of fuses.';return;}const n=Math.floor(v),sp=Math.ceil(n/2);o.textContent=`${n} fuse${n===1?'':'s'} of one type installed → carry at least ${sp} spare${sp===1?'':'s'}`;};
+  // Wire marking
+  const wm=()=>{const raw=$('#wm').value.trim().toUpperCase(),o=$('#r3');
+    if(!raw){o.textContent='Enter a marking such as F26D-22N.';return;}
+    const m=raw.match(/^([A-Z])(\d+)([A-Z])-(\d+)([A-Z])?$/);
+    if(!m){o.textContent='Use the form letter + number + letter, a dash, a gauge, and an optional letter – for example F26D-22N.';return;}
+    const [,c,n,sg,g,suf]=m, seg=sg.charCodeAt(0)-64, ord=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][seg-1]||(seg+'th');
+    const lines=[`<b>${c}</b> – ${c==='F'?'flight instrumentation circuit':'circuit code letter (check the service manual)'}`,`<b>${n}</b> – wire number ${n} in that circuit`,`<b>${sg}</b> – the ${ord} segment from the power source`,`<b>${g}</b> – ${g}-gauge wire`];
+    if(suf) lines.push(suf==='N'?`<b>N</b> – goes to ground`:`<b>${suf}</b> – extra code letter (check the service manual)`);
+    o.innerHTML=`<div style="font-size:15px;font-weight:600;line-height:1.7">${lines.join('<br>')}</div>`;};
+  $('#wm').oninput=wm;
+  // Gauge
+  const ga=()=>{const a=num('ga'),b=num('gb'),o=$('#r4');
+    if(a===null||b===null||a<0||b<0){o.textContent='Enter two gauge numbers.';return;}
+    o.textContent=a===b?`AWG ${fmt(a)} and AWG ${fmt(b)} are the same size`:(a<b?`AWG ${fmt(a)} is the larger wire (smaller number = larger wire)`:`AWG ${fmt(b)} is the larger wire (smaller number = larger wire)`);};
+  ['ga','gb'].forEach(i=>$('#'+i).oninput=ga);
+  // Rectifier
+  const rc=()=>{const v=$('#rc').value;$('#r5').textContent=v==='s'?'Half-wave rectified current – only one half of the AC waveform passes':'Full-wave rectified current';};
+  $('#rc').onchange=rc; rc();
+  // Key values
+  const kv=()=>{$('#r6').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      text(66,y,tp.id,9,true,GREY); text(104,y,tp.title,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
