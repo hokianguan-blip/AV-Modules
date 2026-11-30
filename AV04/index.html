@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.04 Electrical Fundamental – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.04</span>
+      <div><h1>Electrical Fundamental</h1><div class="sub">Avionics Module · 8 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.04 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.04) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.04';
+const MODULE_NAME = 'AV.04 Electrical Fundamental';
+const OUTCOMES = [
+  `Understand basic electrical quantities and units of measurement used in aircraft systems.`,
+  `Explain fundamental electrical laws and principles, including Ohm's Law.`,
+  `Distinguish between Direct Current (DC) and Alternating Current (AC) electrical systems used in aircraft.`,
+  `Understand the principles and applications of electrical power and energy.`,
+  `Identify and understand the use of electrical measuring and test equipment.`,
+  `Recognise basic component serviceability considerations in electrical systems.`
+];
+
+const SECTIONS = [
+  {id:'AV.04.01', title:`Unit of Measurement`,
+   lo:`Understand the basic electrical quantities and their units used in aircraft electrical systems, including voltage, current, resistance, power, and energy.`,
+   topics:[
+    {id:'4.1.01', title:`Electrical Charge`, pts:[
+      `Direct Current (DC) is the unidirectional flow of an electric charge. An electrochemical cell is a prime example of DC power.`,
+      `DC may flow through a conductor such as a wire, but can also flow through semiconductors, insulators, or even through a vacuum, as in electron or ion beams.`,
+      `The electric current flows in a constant direction, which distinguishes it from Alternating Current (AC).`,
+      `Electric charge is measured in <b>coulombs (C)</b> – see AV.04.03.`]},
+    {id:'4.1.02', title:`Voltage (V)`, pts:[
+      `Voltage, current and resistance are measurable quantities. Each is measured in a unit that has a symbol, just like distance is measured in metres and the symbol for metres is "m".`,
+      `Voltage is how hard electricity is being "pushed" through a circuit. A higher voltage means the electricity is being pushed harder.`,
+      `Voltage is measured in <b>volts</b>. The symbol for volts is <b>V</b>.`,
+      `One volt is the potential difference between two points if one joule of energy is required to move one coulomb of charge between them. Hence <b>V = W / Q</b>, where W = energy and Q = charge.`,
+      `In aircraft we work with <b>115 VAC</b> and <b>28 VDC</b>.`]},
+    {id:'4.1.03', title:`Current (I)`, pts:[
+      `Current is how much electricity is flowing through the circuit. A higher current means more electricity is flowing.`,
+      `Current is measured in <b>amperes</b>. The symbol for amperes is <b>A</b>.`,
+      `If more charge moves in a given time, more current flows. If no charge moves, no current flows.`,
+      `One ampere is equal to one coulomb (C) per second: <b>I = Q / t</b>, where t = time in seconds.`,
+      `Example: a steady current of 3 A flows for two minutes. The charge transferred is Q = I × t = 3 A × 120 s = <b>360 coulombs</b>.`]},
+    {id:'4.1.04', title:`Resistance (R)`, pts:[
+      `Resistance is how difficult it is for electricity to flow through something. A higher resistance means it is more difficult for electricity to flow.`,
+      `Resistance is measured in <b>ohms</b>. The symbol for ohms is <b>Ω</b> (the capital Greek letter omega).`,
+      `The symbol used for a unit is usually different from the symbol used for the variable in an equation.`],
+     tables:[{cap:`Variable symbols and unit symbols`, head:[`Variable`,`Symbol`,`Unit`,`Symbol`], rows:[
+       [`Voltage`,`V`,`Volts`,`V`],
+       [`Current`,`I`,`Ampere`,`A`],
+       [`Resistance`,`R`,`Ohm`,`Ω`]]}]}
+   ]},
+  {id:'AV.04.02', title:`Ohm's Law`,
+   lo:`Understand the relationship between voltage, current, and resistance in electrical circuits using Ohm's Law.`,
+   topics:[
+    {id:'4.2.01', title:`Ohm's Law`, pts:[
+      `Ohm's Law is a formula used to calculate the relationship between voltage, current and resistance in an electrical circuit.`,
+      `It states that the voltage across a resistor is <b>directly proportional</b> to the current flowing through the resistance.`,
+      `The three forms (the Ohm's Law triangle): <b>V = I × R</b>, <b>I = V / R</b> and <b>R = V / I</b>.`,
+      `The most basic DC circuit uses only two components: a cell (or battery) acting as a source of voltage, and a resistor (or load) through which a current passes. They are joined with wire conductors to form a completely closed circuit.`],
+     tip:`Use the Ohm's Law triangle: cover the quantity you want to find, and the other two show the formula.`},
+    {id:'4.2.02', title:`Applying Ohm's Law`, pts:[
+      `Example: a lamp is powered by two AA batteries. The lamp resistance is 12 Ω, and the battery voltage is 3 V (1.5 V for each battery × 2).`,
+      `V = I R, so <b>I = V / R = 3 V / 12 Ω = 0.25 A</b>.`,
+      `Because I = V / R, if the voltage stays the same and the resistance increases, the current <b>decreases</b>.`,
+      `The definition of one ohm is the resistance that allows one ampere of current to flow when one volt of potential is applied to it. This is based on Ohm's Law.`,
+      `If V = 1 and I = 1, then R = V / I = 1 V / 1 A = <b>1 Ω</b>.`]}
+   ]},
+  {id:'AV.04.03', title:`Coulomb, Watts and Kilowatt-Hour`,
+   lo:`Understand the concepts of electrical charge, power, and energy, and how they are expressed using coulombs, watts, and kilowatt-hours.`,
+   topics:[
+    {id:'4.3.01', title:`Power`, pts:[
+      `Electricity is generally used to do some sort of work, such as turning a motor or generating heat.`,
+      `Power is the <b>rate at which work is done</b>, or the rate at which heat is generated.`,
+      `The unit commonly used for electric power is the <b>watt</b>. In equations the symbol for power is <b>P</b>, and the symbol for watts is <b>W</b>.`,
+      `Power is the current (I) in a circuit times the voltage (E) across the circuit: <b>P = I × E</b> (or P = I E). The notes use E for voltage here.`,
+      `Using Ohm's Law for the voltage, E = I × R. Substituting: P = I × (I × R), so <b>P = I² R</b>.`,
+      `Power is therefore the current squared times the resistance of the circuit.`]},
+    {id:'4.3.02', title:`Coulomb, Watt and Kilowatt-Hour`, pts:[
+      `<b>Coulomb (C)</b> – the SI unit of electric charge, equal to the quantity of electricity conveyed in one second by a current of one ampere.`,
+      `<b>Watt (W)</b> – the SI unit for one joule per second, used to quantify the rate of energy transfer. The watt is described as kg m² s⁻³.`,
+      `<b>Kilowatt-hour (kW-h)</b> – a composite unit of energy equal to one kilowatt (kW) of power sustained for one hour.`],
+     tip:`Coulomb = charge. Watt = power (the rate). Kilowatt-hour = energy (the total used).`}
+   ]},
+  {id:'AV.04.04', title:`Direct Current (DC)`,
+   lo:`Understand the characteristics and applications of direct current (DC) electrical systems used in aircraft.`,
+   topics:[
+    {id:'4.4.01', title:`Direct Current`, pts:[
+      `Direct current (DC) is current that <b>always flows in one direction</b>.`,
+      `DC is supplied by everyday batteries, e.g. AA and AAA batteries, or the one in a cell phone.`,
+      `DC is non-varying in nature, such as that obtained from a battery or a filtered power supply. This may be called "pure DC", meaning no AC, noise, etc. is present.`,
+      `Different multimeters have different symbols for measuring DC current and voltage: usually <b>DCA</b> and <b>DCV</b>, or <b>A</b> and <b>V</b> with a straight bar above or next to them.`]},
+    {id:'4.4.02', title:`Series DC Circuit`, pts:[
+      `If there is only <b>one path</b> for electrons to flow, the circuit is called a series circuit.`,
+      `Typical circuit: the battery is the source of power, and the lamp (the load) is in series with a rheostat, a switch and a fuse. Because there is only one path, if the switch is open or the fuse is blown, the lamp cannot light.`,
+      `With the rheostat set to minimum resistance, the maximum current flows and the lamp lights with full brilliance. When its resistance is increased, part of the battery power is dissipated as heat in the resistor, less power reaches the lamp, and it lights with less than full brilliance.`,
+      `In a series circuit the total resistance is the <b>sum of all the resistances</b>: R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub> + … + R<sub>n</sub>. The same current passes through each resistor.`,
+      `Example: a series circuit has 2 Ω, 5 Ω and 7 Ω resistors. R<sub>T</sub> = 2 + 5 + 7 = <b>14 Ω</b>.`,
+      `Example: a series circuit is powered by a 12 V battery and the current is measured at 8 A. R<sub>T</sub> = V / I = 12 V / 8 A = <b>1.5 Ω</b>.`]},
+    {id:'4.4.03', title:`Parallel DC Circuit`, pts:[
+      `The parallel circuit is the most widely used arrangement. All of the load components are directly across the source, and if one fails it has <b>no effect on the others</b>. (In a series circuit, if one lamp burned out, none could light.)`,
+      `The behaviour of a parallel circuit is explained in part by <b>Kirchhoff's current law</b>: the algebraic sum of the currents at any junction of conductors is zero. All the current that arrives at a junction must leave it.`,
+      `In the notes' three-lamp example, all the current flows through the fuse and switch, then splits up, with some passing through each lamp. The amount through each lamp is set by its resistance (the lamps in the example are all the same).`,
+      `Each resistor only slows the current in one branch, so it has only a small effect on the total resistance.`,
+      `Total resistance: <b>1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + 1/R<sub>3</sub> + … + 1/R<sub>n</sub></b>.`,
+      `Example: three branches of 10 Ω, 2 Ω and 1 Ω. 1/R<sub>T</sub> = 1/10 + 1/2 + 1/1 = 1/10 + 5/10 + 10/10 = 16/10 = 1.6, so R<sub>T</sub> = 1 / 1.6 = <b>0.625 Ω</b>.`],
+     tip:`Check: the total resistance of a parallel circuit is smaller than the smallest branch (0.625 Ω is less than 1 Ω).`}
+   ]},
+  {id:'AV.04.05', title:`Alternating Current (AC)`,
+   lo:`Understand the characteristics and applications of alternating current (AC) electrical systems used in aircraft.`,
+   topics:[
+    {id:'4.5.01', title:`AC and AC Voltage`, pts:[
+      `Alternating current (AC) is current that <b>changes direction</b>, usually many times in one second.`,
+      `On a multimeter, AC is usually marked <b>ACA</b> and <b>ACV</b>, or <b>A</b> and <b>V</b> with a squiggly line (~) next to or above them.`,
+      `AC circuits are powered by an alternating source, either voltage or current. An AC voltage or current varies about a particular mean value and reverses direction periodically.`,
+      `<b>Faraday's law of electromagnetic induction</b> explains how an electromotive force (EMF) is induced in a coil when the flux linked to it changes.`,
+      `The coil is usually made to rotate within the field. As it rotates it cuts through the flux lines, generating a voltage across the coil terminals. The voltage reverses along with the current – this is AC voltage.`]},
+    {id:'4.5.02', title:`The AC Waveform`, pts:[
+      `AC electrical systems are found on most multi-engine, high performance turbine powered aircraft and transport category aircraft. AC is the same type of electricity used in industry and to power homes.`,
+      `AC is constantly changing in value and polarity. The cycle repeats at given intervals.`,
+      `Voltage and current start at zero, increase, reach a peak, then decrease and reverse polarity. This waveform is called a <b>sine wave</b>.`,
+      `On the sine wave graph: 0° is the start, 90° the positive peak, 180° back to zero, 270° the negative peak and 360° the end of the cycle.`,
+      `<b>Frequency</b> – how often the AC waveform repeats. It is measured in cycles per second (CPS) or <b>hertz (Hz)</b>. One Hz equals one CPS.`,
+      `<b>Period (P)</b> – the time the sine wave takes to complete one cycle, measured in seconds, milliseconds or microseconds.`,
+      `One cycle completes in <b>360°</b> (related to the 360° of rotation of an AC alternator).`]},
+    {id:'4.5.03', title:`AC Values: Peak, Peak-to-Peak, Average and RMS`, pts:[
+      `The notes give four ways to describe the size of an AC voltage or current:`],
+     tables:[{cap:`AC values of a sine wave`, head:[`Value`,`Meaning`], rows:[
+       [`Peak value`,`The maximum value of voltage or current in either the positive or negative direction.`],
+       [`Peak-to-peak value`,`The maximum difference between the positive and negative peaks. Equal to <b>2 × the peak value</b>.`],
+       [`Average value`,`The average of all instantaneous values in one half-cycle: <b>0.637 × peak</b>. It has very little practical use and is seldom used in calculations.`],
+       [`Effective (RMS) value`,`<b>0.707 × peak</b>. It equals the amount of DC needed to produce the same heat as the AC – which is why RMS is called the effective value.`]]}]}
+   ]},
+  {id:'AV.04.06', title:`Electrical Measuring Equipment`,
+   lo:`Understand the purpose and basic use of electrical measuring equipment for measuring voltage, current, and resistance.`,
+   topics:[
+    {id:'4.6.01', title:`The Multimeter`, pts:[
+      `A multimeter is a handy tool for measuring electricity, just like a ruler measures distance, a stopwatch measures time, or a scale measures weight.`,
+      `Unlike a ruler, watch or scale, a multimeter can measure different things, like a multi-tool. Most have a knob on the front to select what you want to measure.`,
+      `There are two types: <b>analogue</b> and <b>digital</b>.`,
+      `<b>Analogue multimeters</b> have a moving needle that stops on a number printed on the background. The number the needle stops on shows the volts, ohms or amperes being measured, depending on the control knob setting.`,
+      `Analogue multimeters are cheaper than digital ones but not as robust or simple to use. Some technicians prefer them because the needle movement can show things that are not obvious on a digital meter.`]},
+    {id:'4.6.02', title:`Using an Analogue Multimeter`, groups:[
+      {h:`Measuring amps`, pts:[
+        `Put the meter <b>in the circuit</b>. Cut or disconnect a wire and make the meter part of the circuit. Current must flow through the meter for it to function.`,
+        `Amperes are a measure of how many electrons flow past a point in a second. They can be calculated from a voltage reading using Ohm's Law: amperes = volts / ohms.`]},
+      {h:`Measuring volts`, pts:[
+        `Touch the two meter probes to the points you want to measure.`,
+        `If both probes are put in the same place, the meter reads <b>zero volts</b>, because there is no pressure difference.`,
+        `Across the terminals of a 9 V battery it reads approximately 9 V (depending on how new the battery is).`,
+        `Across the two leads of a component, it shows how much of the pressure goes into pushing electrons through that component.`]},
+      {h:`General procedure`, pts:[
+        `Before measuring resistance, <b>turn off the power and disconnect the component</b> from the circuit. The meter has a battery that sends a small current through the leads; Ohm's Law is used to compute the resistance: ohms = volts / amperes.`,
+        `Whatever you are measuring, set the control knob to the <b>largest scale first</b>, then lower it until you get a proper reading. For volts: start at hundreds of volts; if the needle does not move, click down one step to tens of volts, and so on. Done habitually, you never overload the meter and it lasts longer.`,
+        `The resistance reading is not correct unless you <b>"zero adjust"</b> the meter before each reading. Hold the leads together while turning the zero adjust knob until the needle points to zero.`]}]},
+    {id:'4.6.03', title:`The Digital Multimeter (DMM)`, pts:[
+      `The display usually has four digits and can show a negative sign.`,
+      `A DMM has three main parts: the <b>display</b>, the <b>selection knob</b> and the <b>ports</b>.`,
+      `Functions: voltage (DCV and ACV or ~), current (A), resistance (Ω), capacitance (F), continuity and diode test.`,
+      `The selection knob sets the meter to read milliamps (mA) of current, volts (V) or resistance (Ω).`,
+      `Two probes plug into two of the ports. <b>COM</b> stands for common and is almost always connected to ground or the "−" of a circuit. The COM probe is conventionally black, but there is no difference between the red and black probes other than colour.`,
+      `<b>10A</b> is the special port for measuring large currents (greater than 200 mA).`,
+      `<b>mAVΩ</b> is the port the red probe is conventionally plugged into. It allows measurement of current (up to 200 mA), voltage (V) and resistance (Ω).`]},
+    {id:'4.6.04', title:`Measuring Voltage`, pts:[
+      `Example – an AA battery: plug the black probe into COM and the red probe into mAVΩ. Set the meter to <b>2V</b> in the DC range.`,
+      `Touch the black probe to the battery "−" (ground) and the red probe to "+" (power), with a little pressure. A fresh battery reads around 1.5 V (a brand-new one slightly higher).`,
+      `For DC voltage (such as a battery), set the knob where the "V" has a <b>straight line</b>. The "V" with a <b>wavy line</b> is for AC voltage.`,
+      `AC voltage (like from a wall socket) can be dangerous, so the AC voltage setting is rarely needed. The notes recommend a non-contact tester rather than a DMM when working with AC.`,
+      `If you swap the red and black probes, the reading is simply <b>negative</b>. Nothing bad happens. The meter measures voltage in relation to the common probe (+1.5 V becomes −1.5 V).`],
+     warn:`AC voltage can be dangerous. Follow the AMM and your instructor for any AC measurement.`},
+    {id:'4.6.05', title:`Measuring Resistance`, pts:[
+      `Normal resistors have colour codes. If you do not know what they mean, a multimeter is very handy for measuring resistance.`,
+      `Set the meter to the 20 kΩ setting, then hold the probes against the resistor legs with about the same pressure as pressing a key on a keyboard.`,
+      `The meter reads one of three things: <b>0.00</b>, <b>1</b>, or the actual resistor value.`,
+      `Example: 0.97 on the 20 kΩ range means 970 Ω (about 1 kΩ). On the 20 kΩ range, move the decimal three places to the right.`,
+      `Many resistors have a <b>5% tolerance</b>. A colour code for 10 kΩ could, because of manufacturing differences, be as low as 9.5 kΩ or as high as 10.5 kΩ.`],
+     tables:[{cap:`What the resistance display is telling you`, head:[`Display`,`Meaning`,`What to do`], rows:[
+       [`The actual value (e.g. 0.97)`,`The reading is in range`,`Read it using the range unit (e.g. 0.97 kΩ = 970 Ω)`],
+       [`1 or OL`,`Overloaded – the value is above the range`,`Try a higher range, e.g. 200 kΩ or 2 MΩ. No harm is done.`],
+       [`0.00 or nearly zero`,`The range is too high for the value`,`Lower the range, e.g. to 2 kΩ or 200 Ω`]]}]},
+    {id:'4.6.06', title:`Measuring Current`, pts:[
+      `Reading current is tricky because you must measure it <b>in series</b>. Voltage is measured across two points (in parallel), but to measure current you must physically interrupt the flow and put the meter in-line.`,
+      `This effectively "breaks" the circuit. The meter is inserted in-line so the current flows through the meter.`,
+      `Measuring current works like voltage and resistance: you must get the correct range.`,
+      `Set the meter to <b>200 mA</b> and work from there. Make sure the red probe is in the 200 mA fused port. On the example meter this is the same mAVΩ port used for voltage and resistance.`,
+      `If you suspect the circuit will use close to or more than 200 mA, move the red probe to the <b>10 A</b> side, to be safe.`,
+      `Overloading the current can result in a <b>blown fuse</b> rather than just an overload display.`]},
+    {id:'4.6.07', title:`Continuity`, pts:[
+      `Continuity testing is testing the <b>resistance between two points</b>.`,
+      `If there is very low resistance (less than a few ohms), the two points are connected electrically and a <b>tone</b> is emitted.`,
+      `If there is more than a few ohms of resistance, the circuit is open and there is no tone.`,
+      `The test helps ensure connections are made correctly. It is also used to test the conductivity of materials and trace where electrical connections have or have not been made.`,
+      `Set the meter to continuity mode. It varies between DMMs, but look for a diode symbol with propagation waves around it (like sound from a speaker).`,
+      `Touch the probes together – the meter should emit a tone. (Not all multimeters have a continuity setting, but most do.)`],
+     warn:`When you finish, return the meter to read voltage: probes in the voltage port and the DC voltage range if needed. If you leave it in "current" mode and then try to measure voltage, you read 0.000, you have joined the two points through your meter, and the 200 mA fuse will blow.`}
+   ]},
+  {id:'AV.04.07', title:`Electrical Test Equipment`,
+   lo:`Understand the purpose of electrical test equipment used to verify the condition and operation of aircraft electrical systems.`,
+   topics:[
+    {id:'4.7.01', title:`Bonding Meter`, pts:[
+      `A bonding meter is a measuring instrument that uses digital techniques to measure and display <b>small values of resistance</b>. It helps to identify the integrity of electrical connections.`,
+      `The range of a bonding meter is in <b>milliohms (mΩ)</b>. One milliohm equals 10<sup>−3</sup> ohm. Measurement accuracy depends on the meter specification, particularly at very low milliohm values.`,
+      `The resistance of an object is the ratio of the voltage across it to the current through it.`,
+      `All conductive aircraft components must have minimal electrical resistance, to safely carry fault and lightning currents and minimise arcing and voltage differences. These components are electrically connected together and are measured by the bonding meter.`,
+      `"Components" here include: screening, ground straps, screw connections, and pipes including their connections.`,
+      `Bonding meters use a <b>four-wire Kelvin probe system</b>. A test current is passed through the probe, with separate current and voltage leads, to eliminate lead resistance errors. This removes contact resistance and minimises errors caused by the resistance of the leads.`]},
+    {id:'4.7.02', title:`Why Bonding Matters`, pts:[
+      `Every aircraft needs a reliable <b>ground circuit</b>. It is important for the safety of the aircraft.`,
+      `Ground circuits are created through a range of bonding elements: structural bonds and brackets, ground straps, cable shields and connector back shells. The integrated grounding circuit needs to be secure.`,
+      `In modern aircraft with composite structures, the aircraft manufacturers (OEMs) can no longer rely on metallic fuselages to carry voltage transients and stray currents, so bonding is necessary.`,
+      `An ineffective ground circuit can be caused by incorrect assembly, a material defect at manufacture, or degradation of material and joints. The integrity of these circuits must therefore be verified, using bonding meters.`],
+     groups:[
+      {h:`Damaging effects that bonding helps to prevent`, pts:[
+        `<b>Stray currents</b> – caused by faulty equipment. They can be dangerous for personnel, passengers and the aircraft if not diverted safely.`,
+        `<b>Lightning strike</b> – can induce large currents on the aircraft structure. They must be conducted safely through designated bonding paths, to minimise transfer into wiring looms and aircraft systems, and routed effectively to ground.`,
+        `<b>High Intensity Radiated Fields (HIRF)</b> – fields generated by radio frequency emissions, such as high power radio signals and radar (particularly military radar). They can cause voltage transients that damage or cause malfunction of critical systems.`]}]},
+    {id:'4.7.03', title:`Bond Testing: Loop, Bond and Joint Tests`, pts:[
+      `A bonding meter can be used for three kinds of test:`],
+     tables:[{cap:`Bonding meter tests`, head:[`Test`,`What it measures`], rows:[
+       [`Loop test`,`Several metallic elements are connected into a loop of parallel resistance paths. The meter injects a known DC test current into the closed loop and measures the voltage drop to calculate the loop resistance. The loop is typically made of cable shields and bonding straps.`],
+       [`Bond test`,`The resistance between two metallic elements, by injecting a known current from one to the other and measuring the volt drop. Resistance is then calculated by Ohm's Law. Typically used between a bracket and structure.`],
+       [`Joint test`,`The resistance of individual joints within a conductive path, to identify loose, corroded or damaged connections. A high resistance is likely due to a single loose or damaged joint. A known DC test current is injected through the joint using dedicated probes.`]]}]}
+   ]},
+  {id:'AV.04.08', title:`Serviceability of Components`,
+   lo:`Understand the concept of electrical component serviceability and factors that affect the serviceability of aircraft electrical components.`,
+   topics:[
+    {id:'4.8.01', title:`Circuit Breaker`, groups:[
+      {h:`Initial check`, pts:[
+        `First make sure the breaker has not tripped. If any of the switches are in the OFF position, switch them back ON. If this solves the problem, the breaker works fine.`]},
+      {h:`Tripped breaker`, pts:[
+        `If the circuit breaker is found tripped, it shall <b>not be reset until the cause of the trip has been identified</b>.`]},
+      {h:`Using an ohmmeter`, pts:[
+        `Resistance checks shall only be performed with the circuit <b>completely de-energised</b>.`,
+        `A reading <b>above 5 ohms</b> means the breaker is faulty and must be replaced.`]}],
+     warn:`Do not reset a tripped circuit breaker until the cause of the trip has been identified.`},
+    {id:'4.8.02', title:`Fuse`, pts:[
+      `A fuse is a very thin wire which melts or vaporises when the current through it exceeds the fuse rating. The element may be made from low-melting-point metals or alloys such as aluminium, tin, lead-tin alloy, copper or silver.`,
+      `The resulting open circuit stops the current. In electronic equipment, most fuses are cylindrical glass or ceramic types with a metal cap at each end. The current rating and voltage can be read on one of the two metal end caps.`,
+      `A common fuse in a monitor and power supply is slow blow, 3.15 A to 5 A.`],
+     groups:[
+      {h:`Testing a fuse`, pts:[
+        `Switch off the power of the equipment. Identify the fuse location from the applicable wiring diagram or Technical Order.`,
+        `Measure the fuse with an analogue or a digital multimeter. With an analogue meter, select the lowest ohms range (x1 ohms).`,
+        `A serviceable fuse shows <b>continuity or near-zero resistance</b>. An open circuit or high resistance indicates a blown fuse.`]}]},
+    {id:'4.8.03', title:`Diode`, pts:[
+      `The basic diode test needs only two readings with a multimeter.`,
+      `A diode conducts in one direction (forward bias) and blocks current in the opposite direction (reverse bias), so the two readings differ.`,
+      `By measuring the diode in both directions, you can tell whether it is serviceable and identify the anode and the cathode.`,
+      `The forward resistance depends on the meter voltage, which differs between meters (and even between ranges on one meter), so exact values for the forward resistance cannot be given.`,
+      `An analogue meter test is quite straightforward and gives a quick indication that the diode is basically operational.`,
+      `With a digital multimeter in <b>diode test mode</b>, a serviceable diode shows a forward voltage drop (typically <b>0.2–0.7 V</b>, depending on type) in one direction and an out-of-range (<b>OL</b>) reading in the reverse direction.`]},
+    {id:'4.8.04', title:`Switch`, pts:[
+      `A switch can be tested with a digital multimeter (DMM).`,
+      `<b>Step 1:</b> Verify ohmmeter operation. Turn on the multimeter and select the resistance or continuity function. With an analogue meter, select the lowest resistance range.`,
+      `<b>Step 2:</b> Touch the probe tips together. The meter should indicate continuity or very low resistance. A high reading or no reading means something is wrong with the meter – get another multimeter.`,
+      `<b>Step 3:</b> Connect the red lead to one switch terminal and the black lead to the other. Put the switch ON. The meter should indicate continuity or low resistance, confirming the switch is ON.`,
+      `<b>Step 4:</b> Put the switch OFF. The meter should display "OL" or a very high resistance, meaning the switch is off.`,
+      `<b>Step 5:</b> Operate the switch on and off a few more times. If the display changes from the ON condition to the OFF condition, the switch operates normally. If it does not change, the switch is <b>defective</b>.`]},
+    {id:'4.8.05', title:`Wire`, pts:[
+      `The basic idea is to check the <b>continuity between the two ends of a wire</b> using a multimeter with a continuity function. Most models beep on successful continuity.`,
+      `<b>Step 1:</b> Disconnect the wire or cable to be tested.`,
+      `<b>Step 2:</b> Switch on the DMM and set the function to continuity check (usually marked with a volume symbol and/or a diode).`,
+      `<b>Step 3:</b> If not already done, connect the test probes to the common (ground) and volt ports.`,
+      `<b>Step 4:</b> Put one probe on one end of the wire and the other probe on the opposite end. It does not matter which probe goes where.`,
+      `<b>Step 5:</b> If the meter gives a tone and/or shows zero or near-zero, the wire is good. A serviceable wire shows continuity or very low resistance. Avoid touching bare probe tips or conductors, as this may give inaccurate readings.`,
+      `<b>Step 6:</b> If not, the wire is faulty and not suitable for an electrical circuit. It must be replaced or repaired, depending on the requirement.`,
+      `<b>Step 7:</b> If required, an <b>insulation check</b> may be performed separately to verify the conductors are not shorted to structure. Continuity testing shall only be performed between the two ends of the <b>same conductor</b>. Any abnormal continuity finding shall be investigated in accordance with the applicable maintenance procedures, as unintended continuity may indicate insulation damage or wiring faults.`]}
+   ]}
+];
+
+const KEYVALS = [
+  [`Aircraft supply voltages`,`115 VAC and 28 VDC`],
+  [`One ampere`,`One coulomb per second (I = Q / t)`],
+  [`One volt`,`One joule of energy to move one coulomb of charge (V = W / Q)`],
+  [`Ohm's Law`,`V = I × R, I = V / R, R = V / I`],
+  [`Power`,`P = I × E (or P = I² R). Unit: watt (one joule per second)`],
+  [`Kilowatt-hour`,`One kilowatt sustained for one hour (a unit of energy)`],
+  [`Series circuit: total resistance`,`R(T) = R1 + R2 + R3 + …`],
+  [`Parallel circuit: total resistance`,`1/R(T) = 1/R1 + 1/R2 + 1/R3 + …`],
+  [`AC: one cycle`,`360°`],
+  [`AC: peak-to-peak`,`2 × peak`],
+  [`AC: RMS (effective) value`,`0.707 × peak`],
+  [`AC: average value (half-cycle)`,`0.637 × peak`],
+  [`DMM: current ports`,`mAVΩ port up to 200 mA; 10A port above 200 mA`],
+  [`Continuity: tone means`,`Very low resistance – less than a few ohms`],
+  [`Resistor tolerance (example)`,`5%: a 10 kΩ resistor may read 9.5 kΩ to 10.5 kΩ`],
+  [`Bonding meter range`,`Milliohms (1 mΩ = 10⁻³ Ω), using a four-wire Kelvin probe system`],
+  [`Circuit breaker resistance check`,`Circuit de-energised; above 5 ohms = faulty, replace`],
+  [`Diode test (DMM)`,`Forward drop typically 0.2–0.7 V; OL in reverse`],
+  [`Common fuse in monitor / power supply`,`Slow blow, 3.15 A to 5 A`]
+];
+
+const QUESTIONS = {
+ 'AV.04.01':[
+  {q:`Which electrical quantity describes how hard electricity is being "pushed" through a circuit?`,o:[`Voltage`,`Current`,`Resistance`,`Power`],a:0,e:`Voltage is how hard electricity is pushed through a circuit. It is measured in volts (V).`},
+  {q:`Which symbol is used for the unit of resistance?`,o:[`Ω (ohm)`,`V (volt)`,`A (ampere)`,`W (watt)`],a:0,e:`Resistance is measured in ohms. The symbol is Ω, the capital Greek letter omega.`},
+  {q:`What is one volt?`,o:[`The potential difference when one joule of energy moves one coulomb of charge`,`The current that flows when one coulomb moves between two points in one second`,`The resistance that lets one ampere flow when one watt is applied to it`,`The energy used when one kilowatt is kept going for exactly one whole hour`],a:0,e:`One volt is the potential difference between two points if one joule of energy is needed to move one coulomb of charge between them.`},
+  {q:`Which formula links voltage, energy and charge?`,o:[`V = W / Q`,`V = W × Q`,`V = Q / W`,`V = W + Q`],a:0,e:`V = W / Q, where W = energy and Q = charge.`},
+  {q:`Which two supplies are used in aircraft, according to the course notes?`,o:[`115 VAC and 28 VDC`,`28 VAC and 115 VDC`,`230 VAC and 12 VDC`,`12 VAC and 230 VDC`],a:0,e:`In aircraft we work with 115 VAC and 28 VDC.`},
+  {q:`One ampere is equal to…`,o:[`One coulomb per second`,`One joule per second`,`One coulomb per minute`,`One volt per second`],a:0,e:`One ampere is one coulomb per second: I = Q / t.`},
+  {q:`A steady current of 3 A flows for two minutes. How much charge is transferred?`,o:[`360 coulombs`,`6 coulombs`,`60 coulombs`,`180 coulombs`],a:0,e:`Q = I × t = 3 A × 120 s = 360 coulombs.`},
+  {q:`Which row of the symbol table is correct?`,o:[`Current: variable I, unit ampere (A)`,`Voltage: variable A, unit volt (V)`,`Resistance: variable Ω, unit ohm (R)`,`Current: variable A, unit ampere (I)`],a:0,e:`Voltage V (volts, V); current I (ampere, A); resistance R (ohm, Ω). The variable symbol is usually different from the unit symbol.`},
+  {q:`If no charge moves in a conductor, what is the current?`,o:[`Zero – no current flows`,`Very small but not zero`,`Equal to the voltage`,`At its maximum value`],a:0,e:`If no charge moves, no current is flowing.`},
+  {q:`Current is a measure of…`,o:[`How much electricity is flowing through the circuit`,`How difficult it is for electricity to flow`,`How hard the electricity is being pushed along`,`How much heat is produced in the circuit`],a:0,e:`Current is how much electricity is flowing. Resistance is how difficult it is to flow. Voltage is how hard it is pushed.`}
+ ],
+ 'AV.04.02':[
+  {q:`What does Ohm's Law state about the voltage across a resistor?`,o:[`It is directly proportional to the current through the resistor`,`It is inversely proportional to the current through the resistor`,`It is always equal to the resistance of the resistor itself`,`It does not depend on the current through the resistor`],a:0,e:`The voltage across a resistor is directly proportional to the current flowing through the resistance.`},
+  {q:`Which formula gives current?`,o:[`I = V / R`,`I = V × R`,`I = R / V`,`I = V + R`],a:0,e:`From V = I R, current is I = V / R.`},
+  {q:`Which formula gives resistance?`,o:[`R = V / I`,`R = V × I`,`R = I / V`,`R = V − I`],a:0,e:`Rearranging V = I R gives R = V / I.`},
+  {q:`A lamp of 12 Ω is powered by two 1.5 V batteries in series (3 V). What current flows?`,o:[`0.25 A`,`4 A`,`36 A`,`0.5 A`],a:0,e:`I = V / R = 3 V / 12 Ω = 0.25 A.`},
+  {q:`24 V is applied across a 6 Ω resistor. What is the current?`,o:[`4 A`,`144 A`,`0.25 A`,`18 A`],a:0,e:`I = V / R = 24 V / 6 Ω = 4 A.`},
+  {q:`A 12 V battery drives 8 A through a series circuit. What is the total resistance?`,o:[`1.5 Ω`,`96 Ω`,`0.67 Ω`,`4 Ω`],a:0,e:`R = V / I = 12 V / 8 A = 1.5 Ω.`},
+  {q:`2 A flows through a 5 Ω resistor. What is the voltage across it?`,o:[`10 V`,`2.5 V`,`0.4 V`,`7 V`],a:0,e:`V = I × R = 2 A × 5 Ω = 10 V.`},
+  {q:`The voltage stays constant and the resistance increases. What happens to the current?`,o:[`The current decreases`,`The current increases`,`The current stays the same`,`The current reverses direction`],a:0,e:`Because I = V / R, a higher resistance with the same voltage gives a lower current.`},
+  {q:`How is one ohm defined?`,o:[`The resistance that lets one ampere flow when one volt is applied`,`The resistance that lets one volt flow when one ampere is applied`,`The resistance that makes one watt appear when one joule is applied`,`The resistance that lets one coulomb flow when one ohm is applied`],a:0,e:`One ohm is the resistance that allows one ampere of current to flow when one volt of potential is applied. R = 1 V / 1 A = 1 Ω.`},
+  {q:`The most basic DC circuit uses which two components?`,o:[`A cell or battery and a resistor (load)`,`A switch and a fuse joined in series`,`A rheostat and a lamp joined in parallel`,`A diode and a capacitor joined in series`],a:0,e:`A cell (or battery) as the voltage source, and a resistor (or load), joined by wire conductors in a closed circuit.`}
+ ],
+ 'AV.04.03':[
+  {q:`What is the SI unit of electric charge?`,o:[`Coulomb (C)`,`Watt (W)`,`Ampere (A)`,`Kilowatt-hour (kW-h)`],a:0,e:`The coulomb (C) is the SI unit of electric charge.`},
+  {q:`One coulomb is the quantity of electricity conveyed in one second by…`,o:[`A current of one ampere`,`A potential of one volt`,`A power of one watt`,`A resistance of one ohm`],a:0,e:`A coulomb is the quantity conveyed in one second by a current of one ampere.`},
+  {q:`What does the watt measure?`,o:[`The rate of energy transfer (one joule per second)`,`The total electric charge that has moved`,`The opposition to the flow of current`,`The push applied to the electric charge`],a:0,e:`The watt is one joule per second and quantifies the rate of energy transfer.`},
+  {q:`Power is the rate at which…`,o:[`Work is done or heat is generated`,`Charge is stored in a battery`,`Resistance changes in a circuit`,`Voltage is lost along a wire`],a:0,e:`Power is the rate at which work is done, or the rate at which heat is generated.`},
+  {q:`Which formula gives electrical power?`,o:[`P = I × E (current × voltage)`,`P = I ÷ E (current ÷ voltage)`,`P = E ÷ I (voltage ÷ current)`,`P = I + E (current + voltage)`],a:0,e:`Power is the current in a circuit times the voltage across it: P = I × E.`},
+  {q:`A 28 V supply drives 5 A. What power is used?`,o:[`140 W`,`5.6 W`,`33 W`,`0.18 W`],a:0,e:`P = I × E = 5 A × 28 V = 140 W.`},
+  {q:`Which formula comes from substituting E = I × R into P = I × E?`,o:[`P = I² R`,`P = I R²`,`P = I / R`,`P = E / R²`],a:0,e:`P = I × (I × R) = I² R.`},
+  {q:`A current of 2 A flows through a 10 Ω resistor. What power is dissipated?`,o:[`40 W`,`20 W`,`5 W`,`200 W`],a:0,e:`P = I² R = 2 × 2 × 10 = 40 W.`},
+  {q:`The kilowatt-hour is a unit of…`,o:[`Energy`,`Power`,`Charge`,`Current`],a:0,e:`The kilowatt-hour is a composite unit of energy: one kilowatt sustained for one hour.`},
+  {q:`A 2 kW load runs for 3 hours. How much energy is used?`,o:[`6 kW-h`,`1.5 kW-h`,`5 kW-h`,`0.67 kW-h`],a:0,e:`Energy = power sustained over time: 2 kW × 3 h = 6 kW-h.`},
+  {q:`How are power and energy related?`,o:[`Energy is power sustained over a period of time`,`Power is energy multiplied by the resistance`,`They are the same quantity with a different name`,`Energy is power divided by the time it is used`],a:0,e:`Power is the rate; energy is the total. A kilowatt-hour is one kilowatt sustained for one hour.`}
+ ],
+ 'AV.04.04':[
+  {q:`In which direction does direct current flow?`,o:[`Always in one direction`,`Reversing direction every cycle`,`Changing direction at random`,`Alternating at a set frequency`],a:0,e:`DC always flows in one direction.`},
+  {q:`Which is a common source of DC?`,o:[`A battery`,`An alternator`,`A transformer`,`A mains socket`],a:0,e:`DC is supplied by batteries, or a filtered power supply.`},
+  {q:`Which multimeter symbols indicate DC measurement?`,o:[`DCA and DCV, or A and V with a straight bar`,`ACA and ACV, or A and V with a wavy line`,`Ω and F, or A and V with a dotted line`,`mA and mV, or A and V with a double bar`],a:0,e:`DC is usually marked DCA and DCV, or A and V with a straight bar.`},
+  {q:`What does "pure DC" mean?`,o:[`No AC, noise or other variation is present`,`The current is always very small`,`The current comes from a mains supply`,`The voltage is always exactly 28 V`],a:0,e:`Pure DC means non-varying – no AC, noise, etc. is present.`},
+  {q:`When is a circuit called a series circuit?`,o:[`When there is only one path for electrons to flow`,`When all loads are connected directly across the source`,`When the current splits into several separate branches`,`When the voltage is the same across every component`],a:0,e:`A series circuit has only one path for electrons to flow.`},
+  {q:`In a series lamp circuit the fuse blows. What happens to the lamp?`,o:[`It cannot light`,`It lights dimly`,`It lights brightly`,`It lights as normal`],a:0,e:`With only one path, if the switch is open or the fuse is blown, the lamp cannot light.`},
+  {q:`A series circuit has 2 Ω, 5 Ω and 7 Ω resistors. What is the total resistance?`,o:[`14 Ω`,`70 Ω`,`0.5 Ω`,`7 Ω`],a:0,e:`In series, add the resistances: 2 + 5 + 7 = 14 Ω.`},
+  {q:`A rheostat in series with a lamp is set to minimum resistance. What happens?`,o:[`Maximum current flows, so the lamp is at full brilliance`,`Minimum current flows, so the lamp is dimmed`,`No current can flow, so the lamp goes out`,`The fuse blows because the resistance is too low`],a:0,e:`At minimum resistance the maximum current flows and the lamp lights with full brilliance.`},
+  {q:`In a parallel circuit one lamp burns out. What happens to the others?`,o:[`They are not affected`,`They all go out`,`They get dimmer`,`They get brighter`],a:0,e:`In a parallel circuit each load is directly across the source, so one failing has no effect on the others.`},
+  {q:`What does Kirchhoff's current law state?`,o:[`The algebraic sum of currents at any junction is zero`,`The sum of the voltages in a circuit is equal to the current`,`The total resistance equals the sum of all the resistors`,`The current in a circuit equals the voltage times the power`],a:0,e:`All the current that arrives at a junction must leave it, so the algebraic sum is zero.`},
+  {q:`What is the total resistance of 10 Ω, 2 Ω and 1 Ω resistors in parallel?`,o:[`0.625 Ω`,`13 Ω`,`1.6 Ω`,`0.1 Ω`],a:0,e:`1/RT = 1/10 + 1/2 + 1/1 = 1.6, so RT = 1 / 1.6 = 0.625 Ω.`},
+  {q:`Which formula gives the total resistance of resistors in parallel?`,o:[`1/RT = 1/R1 + 1/R2 + 1/R3 …`,`RT = R1 + R2 + R3 …`,`RT = 1/R1 × 1/R2 × 1/R3 …`,`RT = R1 − R2 − R3 …`],a:0,e:`For parallel resistors, the reciprocals add: 1/RT = 1/R1 + 1/R2 + … + 1/Rn.`}
+ ],
+ 'AV.04.05':[
+  {q:`How does AC differ from DC?`,o:[`AC changes direction periodically; DC flows in one direction`,`AC flows in one direction; DC changes direction periodically`,`AC has no voltage; DC always has a very high voltage`,`AC comes only from batteries; DC comes only from generators`],a:0,e:`AC reverses direction periodically, usually many times a second. DC flows in a constant direction.`},
+  {q:`Which multimeter symbols indicate AC measurement?`,o:[`ACA and ACV, or A and V with a squiggly line (~)`,`DCA and DCV, or A and V with a straight bar`,`Ω and F, or A and V with a dotted line`,`mA and mV, or A and V with a double bar`],a:0,e:`AC is usually marked ACA and ACV, or A and V with a squiggly line (~).`},
+  {q:`Faraday's law of electromagnetic induction explains how…`,o:[`An EMF is induced in a coil when the flux linked to it changes`,`A current is stored in a coil when the flux linked to it is steady`,`A resistor produces heat when a current flows through it`,`A battery produces voltage when its two terminals are joined`],a:0,e:`An electromotive force (EMF) is induced in a coil when the flux linked to it changes.`},
+  {q:`On which aircraft are AC systems found, according to the notes?`,o:[`Most multi-engine, high performance turbine and transport category aircraft`,`Only single-engine piston aircraft used for basic flight training`,`Only gliders, balloons and other unpowered light aircraft types`,`Only very small training aircraft that carry no passengers at all`],a:0,e:`AC systems are found on most multi-engine, high performance turbine powered aircraft and transport category aircraft.`},
+  {q:`What is the AC waveform typically called?`,o:[`A sine wave`,`A square wave`,`A flat line`,`A saw-tooth wave`],a:0,e:`Voltage and current start at zero, rise to a peak, fall and reverse – a sine wave.`},
+  {q:`What is the unit of frequency?`,o:[`Hertz (Hz), equal to one cycle per second`,`Volt (V), equal to one joule per coulomb`,`Ohm (Ω), equal to one volt per ampere`,`Watt (W), equal to one joule per second`],a:0,e:`Frequency is measured in cycles per second (CPS) or hertz (Hz). One Hz equals one CPS.`},
+  {q:`What is the period of an AC wave?`,o:[`The time taken to complete one cycle`,`The number of cycles in one second`,`The maximum value of the voltage`,`The angle at which the wave reaches its peak`],a:0,e:`Period is the time for the sine wave to complete one cycle (seconds, milliseconds or microseconds).`},
+  {q:`How many degrees does one AC cycle complete?`,o:[`360°`,`90°`,`180°`,`270°`],a:0,e:`One cycle completes in 360°, related to the 360° rotation of an AC alternator.`},
+  {q:`What is the peak-to-peak value of an AC wave?`,o:[`Two times the peak value`,`The same as the peak value`,`0.707 times the peak value`,`0.637 times the peak value`],a:0,e:`Peak-to-peak = 2 × peak.`},
+  {q:`What is the RMS (effective) value of an AC wave?`,o:[`0.707 of the peak value`,`0.637 of the peak value`,`Twice the peak value`,`Half of the peak value`],a:0,e:`RMS (effective) = 0.707 × peak.`},
+  {q:`What does the average value of one half-cycle equal?`,o:[`0.637 times the peak value`,`0.707 times the peak value`,`2 times the peak value`,`Equal to the peak value`],a:0,e:`The average value is 0.637 × peak. It has very little practical use.`},
+  {q:`An AC voltage has a peak value of 100 V. What is its RMS value?`,o:[`70.7 V`,`63.7 V`,`200 V`,`141 V`],a:0,e:`RMS = 0.707 × peak = 0.707 × 100 V = 70.7 V.`},
+  {q:`Why is the RMS value called the effective value?`,o:[`It equals the DC needed to produce the same heat`,`It is the biggest value that the wave reaches`,`It is the value that the wave has at 90 degrees`,`It is the average of all the values in a half cycle`],a:0,e:`The RMS value equals the DC required to produce the same heat, so it is called the effective value.`}
+ ],
+ 'AV.04.06':[
+  {q:`What are the two types of multimeter?`,o:[`Analogue and digital`,`Series and parallel`,`Bonding and loop`,`Static and dynamic`],a:0,e:`There are two types: analogue and digital.`},
+  {q:`How does an analogue multimeter show a reading?`,o:[`A moving needle stops on a printed number`,`Four digits appear on a liquid crystal display`,`A tone sounds at a pitch that matches the value`,`A lamp lights next to the correct range marking`],a:0,e:`An analogue multimeter has a moving needle that stops on a number printed behind it.`},
+  {q:`How is current measured with a multimeter?`,o:[`In series, by making the meter part of the circuit`,`In parallel, by touching the probes across a component`,`By holding both probes at one point on the wire`,`By measuring the voltage with the circuit switched off`],a:0,e:`Current must be measured in series: interrupt the circuit and put the meter in-line.`},
+  {q:`How is voltage measured with a multimeter?`,o:[`By touching the two probes to the two points to be measured`,`By cutting the wire and putting the meter in line`,`By switching the circuit off and measuring resistance`,`By holding both probes on the same point of the circuit`],a:0,e:`Touch the two probes to the points you want to measure (in parallel).`},
+  {q:`Both probes touch the same point in a live circuit. What does the meter read?`,o:[`Zero volts, because there is no pressure difference`,`The full supply voltage of the circuit`,`An overload indication on the display`,`A steady reading of exactly one ampere`],a:0,e:`With both probes in the same place, there is no pressure difference, so it reads zero volts.`},
+  {q:`What must be done before measuring the resistance of a component?`,o:[`Turn off the power and disconnect the component from the circuit`,`Leave the power on so the meter has a signal to read`,`Set the knob to the smallest range and increase it`,`Connect the meter in line with the supply`],a:0,e:`Turn off the power and disconnect the component. The meter sends its own small current through the leads.`},
+  {q:`Which range should be selected first on an analogue multimeter?`,o:[`The largest scale, then lower it until a proper reading is seen`,`The smallest scale, then raise it until the needle stops`,`Any range, as the meter protects itself`,`The ohms range, then change to the correct function`],a:0,e:`Start at the largest scale and lower it. This avoids overloading the meter.`},
+  {q:`Why "zero adjust" an analogue meter before each resistance reading?`,o:[`So the needle reads zero when the leads touch`,`So the meter battery is charged before use`,`So the range knob is moved to the lowest scale`,`So the probes are locked into the correct ports`],a:0,e:`Hold the leads together and turn the zero adjust knob until the needle points to zero. Otherwise the reading will not be correct.`},
+  {q:`What are the three main parts of a digital multimeter?`,o:[`Display, selection knob and ports`,`Needle, scale and zero knob`,`Battery, coil and magnet`,`Probe, clamp and handle`],a:0,e:`A DMM has a display, a selection knob and ports.`},
+  {q:`What is the COM port connected to?`,o:[`The common – almost always ground or the negative side`,`The positive supply of the circuit under test`,`The 10 A fused input for large currents`,`The probe that must always be the red one`],a:0,e:`COM stands for common and is almost always connected to ground or "−" of a circuit.`},
+  {q:`When is the 10A port used?`,o:[`For large currents (greater than 200 mA)`,`For all resistance measurements`,`For small currents below 200 µA`,`For AC voltage measurements only`],a:0,e:`10A is the special port for measuring large currents, greater than 200 mA.`},
+  {q:`A DMM on the 20 kΩ range reads 0.97. What is the resistance?`,o:[`970 Ω`,`0.97 Ω`,`97 Ω`,`9,700 Ω`],a:0,e:`On the 20 kΩ range the reading is in kΩ: 0.97 kΩ = 970 Ω (move the decimal three places).`},
+  {q:`The DMM shows "1" or "OL" when measuring resistance. What does this mean?`,o:[`The meter is overloaded – try a higher range`,`The resistor is exactly one ohm`,`The meter is broken and must be replaced`,`The resistor is shorted and reads zero`],a:0,e:`"1" or "OL" means overloaded. Try a higher range such as 200 kΩ or 2 MΩ. No harm is done.`},
+  {q:`On a continuity test, what does a tone mean?`,o:[`Very low resistance – the two points are connected`,`More than a few ohms – the circuit is open`,`The battery in the meter is flat and needs changing`,`The wire has an insulation fault to the structure`],a:0,e:`A tone means very low resistance (less than a few ohms): the points are electrically connected.`},
+  {q:`The meter is left in "current" mode and then used to measure voltage. What is the risk?`,o:[`The meter's 200 mA fuse can blow`,`The reading will be doubled`,`The reading will show in the wrong colour`,`The meter will switch itself off`],a:0,e:`You connect the two points through the meter and the 200 mA fuse will blow. Always return the meter to read voltage after use.`},
+  {q:`Which symbol is used for DC voltage on a DMM?`,o:[`V with a straight line`,`V with a wavy line`,`Ω with a straight line`,`A with a wavy line`],a:0,e:`Use the "V" with a straight line for DC voltage. The "V" with a wavy line is for AC voltage.`}
+ ],
+ 'AV.04.07':[
+  {q:`What does a bonding meter measure?`,o:[`Very small resistances, in milliohms`,`Large insulation resistances, in megohms`,`Alternating current in a bus bar`,`The frequency of an AC supply`],a:0,e:`A bonding meter measures small resistance values, in milliohms (mΩ).`},
+  {q:`What is one milliohm?`,o:[`10⁻³ ohm`,`10³ ohm`,`10⁻⁶ ohm`,`10⁶ ohm`],a:0,e:`One milliohm equals 10⁻³ ohm.`},
+  {q:`Why does a bonding meter use a four-wire Kelvin probe system?`,o:[`Separate current and voltage leads remove lead resistance errors`,`It allows the test to be done with the aircraft powered`,`It lets the meter measure AC and DC at the same time`,`It makes the meter lighter and easier to carry`],a:0,e:`Separate current and voltage leads eliminate lead resistance errors and contact resistance.`},
+  {q:`Why is bonding necessary in modern composite aircraft?`,o:[`The structure cannot be relied on to carry stray currents and transients`,`Composite panels are heavier and need more ground straps than metal`,`Bonding is only needed to improve the radio reception on board`,`Composite structures always carry AC at 115 V on every panel`],a:0,e:`OEMs cannot rely on metallic fuselages to carry voltage transients and stray currents, so bonding is necessary.`},
+  {q:`Which of these can be measured with a bonding meter?`,o:[`Ground straps and screw connections`,`The charge level of the aircraft battery`,`The tyre pressure on the landing gear`,`The quantity of fuel in the wing tanks`],a:0,e:`Components include screening, ground straps, screw connections, and pipes including their connections.`},
+  {q:`Which are the three damaging effects that bonding helps to prevent?`,o:[`Stray currents, lightning strike and HIRF`,`Corrosion, metal fatigue and mechanical wear`,`Vibration, engine noise and excess heat`,`Fuel leaks, cabin fire and cockpit smoke`],a:0,e:`Stray currents, lightning strike and High Intensity Radiated Fields (HIRF).`},
+  {q:`What does HIRF stand for?`,o:[`High Intensity Radiated Fields`,`High Impedance Resistance Factor`,`Heavy Induced Radio Frequency`,`Hybrid Inductive Return Feed`],a:0,e:`HIRF = High Intensity Radiated Fields, generated by radio frequency emissions such as radar.`},
+  {q:`Which test measures the resistance between two metallic elements, for example a bracket and structure?`,o:[`Bond test`,`Loop test`,`Joint test`,`Fuse test`],a:0,e:`A bond test measures the resistance between two metallic elements by injecting a known current. Resistance is calculated by Ohm's Law.`},
+  {q:`Which test finds loose, corroded or damaged individual joints in a conductive path?`,o:[`Joint test`,`Loop test`,`Bond test`,`Diode test`],a:0,e:`A joint test measures the resistance of individual joints. A high reading is likely a single loose or damaged joint.`}
+ ],
+ 'AV.04.08':[
+  {q:`A circuit breaker is found tripped. What must you do first?`,o:[`Identify the cause of the trip before it is reset`,`Reset it at once to see if it trips again`,`Replace it with a breaker of a higher rating`,`Leave it tripped and report nothing at all`],a:0,e:`A tripped circuit breaker shall not be reset until the cause of the trip has been identified.`},
+  {q:`When may resistance checks be made on a circuit breaker?`,o:[`Only with the circuit completely de-energised`,`With the circuit powered and the breaker closed`,`Only while the aircraft is in flight`,`With the circuit powered and the breaker open`],a:0,e:`Resistance checks shall only be performed with the circuit completely de-energised.`},
+  {q:`An ohmmeter reads above 5 ohms across a circuit breaker. What does this show?`,o:[`The breaker is faulty and must be replaced`,`The breaker is serviceable`,`The breaker has just been reset`,`The breaker needs a higher current rating`],a:0,e:`A reading above 5 ohms means the breaker is faulty and must be replaced.`},
+  {q:`What is a fuse?`,o:[`A thin wire that melts or vaporises above its rating`,`A coil that stores energy when current passes`,`A switch that closes when the circuit is warm`,`A resistor that lowers the voltage in a circuit`],a:0,e:`A fuse is a very thin wire that melts or vaporises when the current through it exceeds the rating.`},
+  {q:`Where is the current and voltage rating of a glass or ceramic fuse shown?`,o:[`On one of the two metal end caps`,`On the glass body in colour bands`,`On the wiring diagram only`,`On a tag fixed to the wire`],a:0,e:`The current rating and voltage can be seen on one of the two metal end caps.`},
+  {q:`What should you do before testing a fuse?`,o:[`Switch off the power and find the fuse from the wiring diagram`,`Leave the power on to see whether the fuse is warm`,`Connect the meter in series to measure the current`,`Remove the fuse while the equipment is running`],a:0,e:`Switch off the power and identify the fuse location from the applicable wiring diagram or Technical Order.`},
+  {q:`What does a serviceable fuse show on a meter?`,o:[`Continuity or near-zero resistance`,`An open circuit or very high resistance`,`A forward voltage drop of 0.2–0.7 V`,`A reading above 5 ohms`],a:0,e:`A serviceable fuse shows continuity or near-zero resistance. Open or high resistance means it is blown.`},
+  {q:`A diode is serviceable if it…`,o:[`Conducts in one direction and blocks in the other`,`Conducts equally well in both directions`,`Blocks current in both directions`,`Shows zero resistance in both directions`],a:0,e:`A diode conducts in the forward direction and blocks in reverse, so the two readings differ.`},
+  {q:`What does a DMM in diode test mode show for a serviceable diode?`,o:[`A forward drop (about 0.2–0.7 V) one way and OL the other way`,`OL in both directions, because the diode is open`,`Near-zero resistance in both directions, like a wire`,`A steady tone in both directions, like a short circuit`],a:0,e:`Typically 0.2–0.7 V forward voltage drop in one direction and OL in the reverse direction.`},
+  {q:`A switch in the ON position is checked with the meter set to resistance. What should it show?`,o:[`Continuity or a low resistance`,`OL or a very high resistance`,`A tone only after the switch is cycled`,`A forward voltage drop of 0.2–0.7 V`],a:0,e:`ON should show continuity or low resistance. OFF should show OL or a very high resistance.`},
+  {q:`Before testing a switch, how do you verify that the ohmmeter works?`,o:[`Touch the probe tips together and check for continuity`,`Connect the probes across a battery for a minute`,`Switch the circuit on and watch the display`,`Set the range knob to its smallest range`],a:0,e:`With the probes touching, the meter should show continuity or very low resistance. If not, get another multimeter.`},
+  {q:`How is a wire tested for continuity?`,o:[`Disconnect it and test between its two ends`,`Test between two different wires in the same loom`,`Test with the wire connected and the power on`,`Test from one end of the wire to the aircraft structure`],a:0,e:`Disconnect the wire and put one probe on each end. Continuity shall only be tested between the two ends of the same conductor.`},
+  {q:`What is a separate insulation check used for when testing a wire?`,o:[`To verify that conductors are not shorted to structure`,`To measure the current rating of the conductor`,`To confirm the conductor is the right gauge`,`To set the meter to the correct range`],a:0,e:`An insulation check verifies that the conductors are not shorted to structure.`}
+ ]
+};
+const FINAL_COUNT = 20;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: Why is correct unit identification important when working with electrical systems?`, a:`Each quantity has its own unit and symbol – voltage in volts (V), current in amperes (A), resistance in ohms (Ω), power in watts (W), charge in coulombs (C) and energy in kilowatt-hours (kW-h). Using or reading the wrong unit or symbol gives wrong calculations and wrong readings.`},
+ {q:`Q2: What happens to current if resistance increases and voltage remains constant?`, a:`The current decreases. From Ohm's Law, I = V / R, so a higher R with the same V gives a smaller I.`},
+ {q:`Q3: How are power and energy related?`, a:`Power is the rate at which work is done or heat is generated (the watt, one joule per second). Energy is power sustained over time – a kilowatt-hour is one kilowatt sustained for one hour.`},
+ {q:`Q4: What is a common source of DC power in aircraft?`, a:`A battery (an electrochemical cell) is a prime example of a DC source. DC can also come from a filtered power supply. The aircraft DC supply in the notes is 28 VDC.`},
+ {q:`Q5: How does AC differ from DC?`, a:`DC flows in one direction only and does not vary. AC changes direction periodically – its value and polarity change as a sine wave, with a frequency in hertz and one cycle of 360°. The aircraft AC supply in the notes is 115 VAC.`},
+ {q:`Q6: What instrument is commonly used to measure multiple electrical quantities?`, a:`A multimeter (analogue or digital). It measures voltage, current and resistance, and the digital type also does continuity, capacitance and diode tests.`},
+ {q:`Q7: How does test equipment differ from measuring equipment?`, a:`Measuring equipment, such as a multimeter, reads voltage, current and resistance. Test equipment, such as a bonding meter, is used to verify the condition and operation of aircraft electrical systems – for example, checking bonding integrity in milliohms with a Kelvin probe system.`},
+ {q:`Q8: How is component serviceability typically assessed?`, a:`By testing with a multimeter and comparing with the expected result: continuity or near-zero resistance for fuses, wires and switches (ON), OL for a switch OFF, forward voltage drop and OL in reverse for a diode, and for a circuit breaker a de-energised resistance check (above 5 ohms = faulty). A tripped circuit breaker is not reset until the cause is found.`}
+];
+const SUMMARY = [
+  `Introduces core electrical principles required for aircraft avionics and electrical systems.`,
+  `Covers electrical units, laws, power, and energy relationships.`,
+  `Explains differences between DC and AC electrical systems used in aircraft.`,
+  `Familiarises trainees with electrical measuring and testing equipment.`,
+  `Establishes foundational knowledge required for diagnosis, testing, and system understanding in later modules.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av04_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (8 hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Pass mark is ${PASS_MARK}%. You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+function renderTools(){
+  const PXL=[['M','mega (M)'],['k','kilo (k)'],['b','base unit (none)'],['m','milli (m)'],['u','micro (µ)']];
+  const PXF={M:1e6,k:1e3,b:1,m:1e-3,u:1e-6};
+  const RANGES=[['200 Ω range',1,'Ω'],['2 kΩ range',1000,'kΩ'],['20 kΩ range',1000,'kΩ'],['200 kΩ range',1000,'kΩ'],['2 MΩ range',1e6,'MΩ']];
+  const pxOpt=sel=>PXL.map(p=>`<option value="${p[0]}" ${p[0]===sel?'selected':''}>${p[1]}</option>`).join('');
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice calculators based on the course notes. For real maintenance always use the values and procedures in the approved manual (AMM) for your aircraft and equipment.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>Ohm's Law</h3><div class="small">Fill in any two boxes – the empty one is calculated. V = I × R, I = V / R, R = V / I.</div>
+     <label for="ov">Voltage V (volts)</label><input type="number" id="ov" step="any" min="0" placeholder="e.g. 3">
+     <label for="oi">Current I (amperes)</label><input type="number" id="oi" step="any" min="0" placeholder="leave empty to find I">
+     <label for="or">Resistance R (ohms)</label><input type="number" id="or" step="any" min="0" placeholder="e.g. 12">
+     <div class="result" id="r1">Enter any two values.</div></div>
+   <div class="card tool"><h3>Power and energy</h3><div class="small">P = I × E (voltage × current). Energy (kW-h) = power in kW × time in hours.</div>
+     <label for="pv">Voltage (volts)</label><input type="number" id="pv" step="any" min="0" placeholder="e.g. 28">
+     <label for="pi">Current (amperes)</label><input type="number" id="pi" step="any" min="0" placeholder="e.g. 5">
+     <label for="ph">Time used (hours) – optional</label><input type="number" id="ph" step="any" min="0" placeholder="e.g. 3">
+     <div class="result" id="r2">Enter a voltage and a current.</div></div>
+   <div class="card tool"><h3>Charge</h3><div class="small">Q = I × t. One ampere = one coulomb per second.</div>
+     <label for="qi">Current (amperes)</label><input type="number" id="qi" step="any" min="0" placeholder="e.g. 3">
+     <label for="qt">Time</label><input type="number" id="qt" step="any" min="0" placeholder="e.g. 2">
+     <label for="qu">Time unit</label><select id="qu"><option value="s">seconds</option><option value="min" selected>minutes</option></select>
+     <div class="result" id="r3">Enter a current and a time.</div></div>
+   <div class="card tool"><h3>Series and parallel resistance</h3><div class="small">Series: R(T) = R1 + R2 + … Parallel: 1/R(T) = 1/R1 + 1/R2 + …</div>
+     <label for="rl">Resistances in ohms, separated by commas</label><input type="text" id="rl" placeholder="e.g. 10, 2, 1">
+     <div class="result" id="r4">Enter at least two resistances.</div></div>
+   <div class="card tool"><h3>AC values of a sine wave</h3><div class="small">Peak-to-peak = 2 × peak. RMS (effective) = 0.707 × peak. Average (half-cycle) = 0.637 × peak.</div>
+     <label for="acm">I know the…</label><select id="acm"><option value="pk">Peak value</option><option value="rms">RMS (effective) value</option><option value="pp">Peak-to-peak value</option></select>
+     <label for="acv">Value (volts or amperes)</label><input type="number" id="acv" step="any" min="0" placeholder="e.g. 100">
+     <div class="result" id="r5">Enter a value.</div></div>
+   <div class="card tool"><h3>Unit prefix converter</h3><div class="small">Convert between mega, kilo, base unit, milli and micro (e.g. kΩ to Ω, mA to A, µA to mA).</div>
+     <label for="pxv">Value</label><input type="number" id="pxv" step="any" placeholder="e.g. 970">
+     <label for="pxf">From</label><select id="pxf">${pxOpt('b')}</select>
+     <label for="pxt">To</label><select id="pxt">${pxOpt('k')}</select>
+     <div class="result" id="r6">Enter a value.</div></div>
+   <div class="card tool"><h3>Multimeter resistance reading</h3><div class="small">Choose the range on the knob and type the number shown on the display. "1" or "OL" = overloaded: go to a higher range. 0.00 or nearly zero: go to a lower range.</div>
+     <label for="mr">Range setting</label><select id="mr">${RANGES.map((x,i)=>`<option value="${i}" ${i===2?'selected':''}>${x[0]}</option>`).join('')}</select>
+     <label for="md">Number on the display</label><input type="number" id="md" step="any" min="0" placeholder="e.g. 0.97">
+     <div class="result" id="r7">Enter the display reading.</div></div>
+   <div class="card tool"><h3>Resistor tolerance</h3><div class="small">Example from the notes: a 10 kΩ resistor with 5% tolerance can read 9.5 kΩ to 10.5 kΩ.</div>
+     <label for="tn">Marked value (any unit)</label><input type="number" id="tn" step="any" min="0" placeholder="e.g. 10">
+     <label for="tp">Tolerance (%)</label><input type="number" id="tp" step="any" min="0" placeholder="e.g. 5">
+     <div class="result" id="r8">Enter a value and a tolerance.</div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r9"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(7))):'–';
+  // Ohm's law
+  const ohm=()=>{
+    let V=num('ov'),I=num('oi'),R=num('or'); const n=[V,I,R].filter(x=>x!==null).length, o=$('#r1');
+    if(n<2){o.textContent='Enter any two values.';return;}
+    if(n===3){o.textContent='Leave one box empty – the one you want to find.';return;}
+    if([V,I,R].some(x=>x!==null&&x<0)){o.textContent='Please use positive values.';return;}
+    let line;
+    if(V===null){V=I*R;line=`V = I × R = ${fmt(I)} × ${fmt(R)} = ${fmt(V)} V`;}
+    else if(I===null){if(R===0){o.textContent='Resistance cannot be zero when finding current.';return;}I=V/R;line=`I = V / R = ${fmt(V)} / ${fmt(R)} = ${fmt(I)} A`;}
+    else{if(I===0){o.textContent='Current cannot be zero when finding resistance.';return;}R=V/I;line=`R = V / I = ${fmt(V)} / ${fmt(I)} = ${fmt(R)} Ω`;}
+    o.innerHTML=`${line}<br><span style="font-weight:600;font-size:15px">Power P = V × I = ${fmt(V*I)} W</span>`;
+  };
+  ['ov','oi','or'].forEach(i=>$('#'+i).oninput=ohm);
+  // Power & energy
+  const pw=()=>{const V=num('pv'),I=num('pi'),H=num('ph'),o=$('#r2');
+    if(V===null||I===null||V<0||I<0){o.textContent='Enter a voltage and a current.';return;}
+    const P=V*I; let s=`P = I × E = ${fmt(I)} × ${fmt(V)} = ${fmt(P)} W (${fmt(P/1000)} kW)`;
+    if(H!==null&&H>=0) s+=`<br><span style="font-weight:600;font-size:15px">Energy = ${fmt(P/1000)} kW × ${fmt(H)} h = ${fmt(P/1000*H)} kW-h</span>`;
+    o.innerHTML=s;};
+  ['pv','pi','ph'].forEach(i=>$('#'+i).oninput=pw);
+  // Charge
+  const ch=()=>{const I=num('qi'),T=num('qt'),o=$('#r3');
+    if(I===null||T===null||I<0||T<0){o.textContent='Enter a current and a time.';return;}
+    const ts=$('#qu').value==='min'?T*60:T; o.textContent=`Q = I × t = ${fmt(I)} A × ${fmt(ts)} s = ${fmt(I*ts)} coulombs`;};
+  ['qi','qt'].forEach(i=>$('#'+i).oninput=ch); $('#qu').onchange=ch;
+  // Series / parallel
+  const sp=()=>{const raw=$('#rl').value.trim(),o=$('#r4');
+    if(!raw){o.textContent='Enter at least two resistances.';return;}
+    const a=raw.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if(a.some(x=>isNaN(x)||x<=0)){o.textContent='Use numbers greater than 0, separated by commas.';return;}
+    if(a.length<2){o.textContent='Enter at least two resistances.';return;}
+    const s=a.reduce((p,c)=>p+c,0), p=1/a.reduce((q,c)=>q+1/c,0);
+    o.innerHTML=`Series: R<sub>T</sub> = ${fmt(s)} Ω<br>Parallel: R<sub>T</sub> = ${fmt(p)} Ω`;};
+  $('#rl').oninput=sp;
+  // AC
+  const ac=()=>{const v=num('acv'),m=$('#acm').value,o=$('#r5');
+    if(v===null||v<0){o.textContent='Enter a value.';return;}
+    const pk=m==='pk'?v:(m==='rms'?v/0.707:v/2);
+    o.innerHTML=`Peak = ${fmt(pk)}<br>Peak-to-peak = ${fmt(2*pk)}<br>RMS (effective) = ${fmt(0.707*pk)}<br>Average (half-cycle) = ${fmt(0.637*pk)}`;};
+  $('#acv').oninput=ac; $('#acm').onchange=ac;
+  // Prefix
+  const px=()=>{const v=num('pxv'),o=$('#r6');
+    if(v===null){o.textContent='Enter a value.';return;}
+    const f=$('#pxf').value,t=$('#pxt').value; o.textContent=`${fmt(v)} (${PXL.find(p=>p[0]===f)[1]}) = ${fmt(v*PXF[f]/PXF[t])} (${PXL.find(p=>p[0]===t)[1]})`;};
+  $('#pxv').oninput=px; $('#pxf').onchange=px; $('#pxt').onchange=px;
+  // Meter range
+  const mr=()=>{const d=num('md'),o=$('#r7'),x=RANGES[+$('#mr').value];
+    if(d===null||d<0){o.textContent='Enter the display reading.';return;}
+    let s=`${fmt(d)} ${x[2]} = ${fmt(d*x[1])} Ω`;
+    if(d===0) s+=`<br><span style="font-weight:600;font-size:15px">Reads zero – try a lower range.</span>`;
+    o.innerHTML=s;};
+  $('#md').oninput=mr; $('#mr').onchange=mr;
+  // Tolerance
+  const tol=()=>{const n=num('tn'),p=num('tp'),o=$('#r8');
+    if(n===null||p===null||n<0||p<0){o.textContent='Enter a value and a tolerance.';return;}
+    o.textContent=`${fmt(n*(1-p/100))} to ${fmt(n*(1+p/100))} (same unit as the marked value)`;};
+  $('#tn').oninput=tol; $('#tp').oninput=tol;
+  // Key values
+  const kv=()=>{$('#r9').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    r.slice(0,4).forEach((v,i)=>text(cols[i],y+8,v,i===0?9:10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      text(66,y,tp.id,9,true,GREY); text(104,y,tp.title,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
