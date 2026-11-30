@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.06 Aircraft Flight Instrument Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.06</span>
+      <div><h1>Aircraft Flight Instrument Systems</h1><div class="sub">Avionics Module · 12 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.06 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.06) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.06';
+const MODULE_NAME = 'AV.06 Aircraft Flight Instrument Systems';
+const MODULE_HOURS = 12;
+const OUTCOMES = [
+  `Understand the purpose and classification of aircraft flight instrument systems.`,
+  `Explain the basic construction and operating principles of aircraft instruments.`,
+  `Understand the principles and functions of gyroscopic and air data instruments.`,
+  `Recognise the function and importance of standby flight instruments.`,
+  `Understand the basic principles of fire protection and aircraft fuel indicating systems.`
+];
+
+const SECTIONS = [
+  {id:'AV.06.01', title:`Instrument Fundamentals`,
+   lo:`Understand the basic elements of aircraft instrument systems, including sensing and display mechanisms, and identify the main categories of aircraft instruments – flight, engine and navigation.`,
+   topics:[
+    {id:'6.1.01', title:`Requirements and Standards for Aircraft Instrumentation`, pts:[
+      `Modern aircraft and all allied equipment are complex, and operate in demanding environmental conditions. Their design, development and operation must conform to <b>established requirements and standards</b>.`,
+      `Aircraft instrumentation design and operation must comply with the applicable <b>military and national airworthiness standards</b>.`,
+      `Civil aviation standards, such as <b>ICAO Standards and Recommended Practices</b>, may be referenced where appropriate.`]},
+    {id:'6.1.02', title:`Location, Visibility and Grouping of Instruments`, pts:[
+      `All instruments shall be located so that they can be <b>read easily</b> by the appropriate member of the flight crew.`,
+      `Where instruments are lit, there shall be enough illumination to make them easily readable and discernible <b>by night</b>.`,
+      `Instrument lights shall be installed so that the pilot's eyes are <b>shielded from their direct rays</b>, and no <b>objectionable reflections</b> are visible from the normal operating position.`,
+      `Flight, navigation and power-plant instruments for use by a pilot shall be <b>plainly visible</b> from his station, with the minimum practicable deviation from his normal position and line of vision when he is looking out and forward along the flight path.`],
+     groups:[
+      {h:`Instrument panel (the example in the notes)`, pts:[
+        `Five Multi-Functional Displays (MFDs).`,
+        `Two chronometers.`,
+        `Two STANDBY Flight Displays (SFD).`,
+        `Two IASS Display Units (DU).`,
+        `One analogue radar altimeter, one radar altimeter rheostat and one ELT switch.`,
+        `Two engine FIRE pull handles and two Master Caution warning lamps.`,
+        `One STANDBY compass.`]}]},
+    {id:'6.1.03', title:`Instrument Panels`, pts:[
+      `The vibration characteristics of instrument panels must be such that they do <b>not seriously impair the accuracy</b> of the instruments, or damage them.`,
+      `The minimum acceptable vibration-insulation characteristics are set by standards formulated by the appropriate military or national airworthiness authority.`]},
+    {id:'6.1.04', title:`Instruments to be Installed`, pts:[
+      `The notes list these groups of instruments:`,
+      `– Flight and navigation instruments`,
+      `– Pitot-static instruments`,
+      `– Gyroscopic instruments`,
+      `– Magnetic compass`,
+      `– Outside air temperature indicator`,
+      `– Clock`,
+      `– Duplicate instruments`,
+      `– Power plant instruments`]},
+    {id:'6.1.05', title:`Pitot-Static System Instruments`, pts:[
+      `Instruments that are part of an aircraft's pitot-static system are: an <b>altimeter</b> adjustable for changes in barometric pressure, an <b>airspeed indicator</b> and a <b>vertical speed indicator</b>.`,
+      `The pitot-static system shall be <b>air-tight</b>.`,
+      `It shall not be adversely affected by aircraft <b>speed, attitude, configuration, moisture or foreign matter</b>.`,
+      `It shall have a <b>heated pitot-pressure probe</b>, to prevent malfunction due to icing.`,
+      `Enough <b>moisture traps</b> shall be installed to ensure positive drainage throughout the whole system.`]},
+    {id:'6.1.06', title:`Gyroscopic Instruments: Power Supply`, pts:[
+      `Gyroscopic instruments may be <b>vacuum-operated</b> or <b>electrically operated</b>.`,
+      `In all cases they shall have <b>two independent sources of power</b>, plus a means of selecting either source, or a means of indicating that the power supply is working satisfactorily.`,
+      `The installation and power supply shall be such that failure of one instrument, failure of the supply from one source, or a fault in any part of the supply system will <b>not interfere</b> with the proper supply of power from the other source.`]},
+    {id:'6.1.07', title:`Duplicate Instruments`, pts:[
+      `In aircraft with <b>two-pilot operation</b>, each pilot needs his own pitot-static and gyroscopic instruments.`,
+      `Therefore <b>two independent operating systems</b> must be provided, arranged so that no fault that might impair one is likely to impair both.`]},
+    {id:'6.1.08', title:`Magnetic Compass: Installation`, pts:[
+      `The magnetic compass shall be installed so that its accuracy is not excessively affected by <b>aircraft vibration</b> or by <b>magnetic fields</b> of a permanent or transient nature.`]},
+    {id:'6.1.09', title:`Power Plant Instruments`, pts:[
+      `<b>Tachometer</b> – measures the rotational speed of a crankshaft or compressor, as appropriate to the type of power plant.`,
+      `<b>Oil temperature indicator</b> – shows the oil inlet and/or outlet temperature.`,
+      `<b>Temperature indicator for turbojet and turboprop engines</b> – shows whether the turbine or exhaust gas temperature is within its limits.`,
+      `<b>Fuel-pressure indicator</b> – with an associated low-pressure warning.`,
+      `<b>Oil-pressure indicator</b> – shows the pressure at which oil is supplied to a lubricating system, with a means of warning of low pressure.`,
+      `<b>Fuel-quantity indicator</b> – shows, in gallons or equivalent units, the quantity of <b>usable fuel in each tank</b> during flight.`,
+      `<b>Fuel-flow indicator</b> – for turbojet and turboprop engines.`,
+      `<b>Thrust indicator</b> – for a turbojet engine.`,
+      `<b>Torque indicator</b> – for a turboprop engine.`],
+     tip:`Try the Power plant instruments finder in the Tools tab.`},
+    {id:'6.1.10', title:`Aircraft Instrumentation: Sensing and Display`, pts:[
+      `Any instrument system has two parts: the <b>sensing mechanism</b> and the <b>display mechanism</b>.`,
+      `Information is relayed from the sensors to the indicators by <b>electricity</b>, or by <b>direct pressure sensing</b> through pneumatic lines or oil-filled transmission lines.`,
+      `There are three basic kinds of instruments, classified by the job they perform: <b>flight instruments</b>, <b>engine instruments</b> and <b>navigation instruments</b>.`],
+     groups:[
+      {h:`Flight instruments`, pts:[
+        `The most common arrangement is the <b>"T" arrangement</b>: the <b>Airspeed Indicator</b>, the <b>Artificial Horizon (Attitude) Indicator</b> and the <b>Altimeter</b> across the top, and the <b>Heading Indicator</b> at the bottom.`,
+        `The other two basic flight instruments are the <b>Turn Coordinator</b> and the <b>Vertical Speed Indicator</b>.`,
+        `<b>Pitot-static instruments</b> use air-pressure differences – ambient air pressure affected (pitot pressure) and unaffected (static pressure) – to find flight parameters such as speed and altitude.`,
+        `<b>Gyroscopic instruments</b> use gyroscopic principles to give the <b>attitude</b> of the aircraft in flight – its orientation in relation to its surroundings.`]},
+      {h:`Engine instruments`, pts:[
+        `Designed to constantly measure operating parameters of the engine(s): tachometers, temperature gauges, fuel and oil quantity displays and engine pressure gauges.`,
+        `They generally show fuel flow and temperature, and engine speed as a percentage of normal shaft speed (<b>N1 and/or N2</b>).`]},
+      {h:`Navigation instruments`, pts:[
+        `Give guidance information so the aircraft can follow its intended path – from the simple compass and radio location, to GPS, <b>ADF</b> (Automatic Direction Finder), <b>VOR</b> (VHF Omnidirectional Range) and <b>DME</b> (Distance Measuring Equipment).`]}]},
+    {id:'6.1.11', title:`Primary Flight Instruments (PFD)`, pts:[
+      `On a Primary Flight Display (PFD), flight instruments differ from conventional instruments in format, and sometimes in location.`,
+      `<b>Airspeed and altitude</b> are shown on <b>vertical tape</b> displays on the left and right sides of the PFD.`,
+      `The <b>vertical speed indicator</b> is shown in the conventional analogue way.`,
+      `<b>Turn coordination</b> is shown by a <b>segmented triangle</b> near the top of the attitude indicator.`,
+      `The <b>rate-of-turn</b> indicator is a curved line at the top of the heading/navigation instrument, in the lower half of the PFD.`,
+      `All the primary flight instruments can be displayed together on one video monitor, much like a flat-panel laptop display. These are called <b>Primary Flight Displays</b>.`]},
+    {id:'6.1.12', title:`Handling, Removing and Installing a Typical Instrument`, pts:[
+      `Maintenance personnel must understand how to handle and maintain instruments. Many repairs must be done in an <b>approved shop</b> under controlled conditions, but there are many chances to damage instruments during removal and installation.`,
+      `A drop of just <b>six inches</b> to a typical instrument can subject its internal components to as much as <b>2 g</b> of force.`],
+     groups:[
+      {h:`Removing instrument system components`, pts:[
+        `Render the system safe and prepare it as the applicable maintenance manual says. Fit <b>isolation tags</b> where necessary for personnel safety.`,
+        `Remove the component as the applicable maintenance manual says.`,
+        `Complete and process the required maintenance documentation as standard enterprise procedures say.`,
+        `<b>Tag and package</b> removed components as the specified procedures say.`]},
+      {h:`Installing instrument system components`, pts:[
+        `Check that the components to be installed have the correct <b>part numbers, modification status, serviceability and shelf life</b>.`,
+        `Install as the applicable maintenance manual and regulatory requirements say, with the right <b>adjustment/alignment</b>.`,
+        `Reinstate the system to the correct operational condition, ready for testing as necessary.`,
+        `Complete and process the required maintenance documentation.`]}]}
+   ]},
+  {id:'AV.06.02', title:`Gyroscopic Instruments`,
+   lo:`Understand gyroscopic principles, including rigidity in space and precession, and the function and application of attitude, heading and turn instruments.`,
+   topics:[
+    {id:'6.2.01', title:`Gyroscopic Principles`, pts:[
+      `A gyroscope is a small wheel with its <b>weight concentrated at its rim</b>. Spinning at high speed, it shows two characteristics: <b>(a) rigidity in space</b> and <b>(b) precession</b>.`,
+      `<b>Directional gyros and gyro horizons</b> are <b>position gyros</b>, and use rigidity in space.`,
+      `<b>Rate gyros</b> – turn and slip indicators and turn coordinators – use <b>precession</b>.`,
+      `Unless the rotor is spinning, a gyro has no unusual properties – it is simply a wheel universally mounted.`],
+     groups:[
+      {h:`Rigidity in space`, pts:[
+        `A wheel with a heavily weighted rim, spun rapidly, <b>stays fixed in the plane in which it is spinning</b>.`,
+        `Mounted on <b>gimbal rings</b>, the gyro can rotate freely in any direction. Even when the gimbal rings are tilted, twisted or moved, the gyro stays in its original plane.`,
+        `The rotor of a free gyro tends to keep its original orientation in space, although small errors may occur from <b>friction, drift and external forces</b>.`,
+        `A free gyro always points in the same direction.`]},
+      {h:`Precession`, pts:[
+        `If a force is applied to the horizontal axis of the gyro, the force is <b>resisted</b>. The gyro does not move about the horizontal axis – it moves about its <b>vertical axis</b>.`,
+        `The resulting movement is at <b>90° to the direction of the applied force</b>. This is gyroscopic precession.`,
+        `The figure in the notes shows the plane of rotation, the plane of force and the plane of precession. A rotating mass tends to keep its direction because of angular momentum.`]}],
+     tip:`Rigidity = stays pointing the same way (DG, attitude indicator). Precession = reacts at 90° to a force (turn and slip, turn coordinator).`},
+    {id:'6.2.02', title:`Attitude Indicator (Artificial Horizon Indicator)`, pts:[
+      `An artificial horizon presents <b>pitch and roll</b> against a circular, vertical, cross-sectional picture of earth and sky, aligned perpendicular to the direction in which the aircraft nose is pointing.`,
+      `Above the horizon the dial is light, usually <b>blue</b>, for the sky. Below the horizon it is <b>brown or black</b>, for the ground.`,
+      `Short horizontal lines above and below the horizon help the pilot set <b>pitch angles</b>.`,
+      `A pointer across the top may be aligned with index marks to set the desired <b>bank angle</b>. The marks are at <b>10, 20, 30, 60 and 90 degrees</b>.`]},
+    {id:'6.2.03', title:`Directional Gyroscope (Heading Indicator)`, pts:[
+      `The directional gyro, also called the <b>heading indicator</b> or direction indicator, informs the pilot of the aircraft's <b>heading</b>.`,
+      `The figure in the notes labels the parts: gyro, gimbal, gimbal rotation, main drive gear, compass card gear, adjustment gears and adjustment knob.`]},
+    {id:'6.2.04', title:`Turn and Bank (Turn and Slip) Indicator`, pts:[
+      `The earliest instrument for "blind flying" was the <b>needle and ball</b>, later called the turn and bank indicator and, more correctly, the <b>turn and slip indicator</b>.`,
+      `The figure in the notes shows the various indications:`,
+      `– <b>Correct bank</b> – coordinated turn.`,
+      `– <b>Too much bank</b> – slipping.`,
+      `– <b>Too little bank</b> – skidding.`,
+      `– <b>Wings level</b> – no turn.`,
+      `– The needle shows the rate of turn, e.g. 180° per minute for a left or right turn.`]}
+   ]},
+  {id:'AV.06.03', title:`Air Data System and Instrument`,
+   lo:`Understand the operating principles of the pitot-static system, and how air pressure is used to indicate airspeed, altitude and vertical speed.`,
+   topics:[
+    {id:'6.3.01', title:`The Atmosphere: Composition and Regions`, pts:[
+      `The gaseous envelope around the Earth is the <b>atmosphere</b>. It has no defined upper limit, but most aviation activity is within the first <b>60,000 ft</b>.`,
+      `Gases (by volume): <b>nitrogen 78%</b>, <b>oxygen 21%</b>, other gases 1% (e.g. argon, carbon dioxide, water vapour). These proportions stay fairly constant in the lower atmosphere (troposphere).`,
+      `<b>Oxygen</b> is essential for life and for combustion. A shortage means incomplete fuel burning and reduced engine efficiency.`,
+      `<b>Water vapour</b> varies, is responsible for the weather, and may cause icing of the airframe or engine, which can impair performance.`],
+     tables:[{cap:`Regions of the atmosphere (as given in the notes)`, head:[`Layer`,`Altitude`,`Characteristics`], rows:[
+       [`Troposphere`,`Surface to about 12 km (7 miles)`,`About 90% of the atmosphere's mass. Weather occurs here. Temperature decreases with altitude.`],
+       [`Stratosphere`,`12 to 50 km (7 to 31 miles)`,`Contains the ozone layer, which absorbs UV radiation. Temperature increases with altitude. Jets fly in the lower stratosphere.`],
+       [`Mesosphere`,`50 to 85 km (31 to 53 miles)`,`Temperature decreases with altitude. Coldest layer. Meteors burn up here.`],
+       [`Thermosphere (ionosphere)`,`85 to 600 km (53 to 373 miles)`,`Temperature increases significantly with altitude. Contains the ionosphere, where auroras occur. Satellites orbit here.`]]}]},
+    {id:'6.3.02', title:`Temperature`, pts:[
+      `The common temperature scales are <b>Celsius</b> (Centigrade), <b>Fahrenheit</b> and <b>Kelvin</b> (Absolute).`,
+      `Celsius and Fahrenheit are based on the melting point of ice (0°C and 32°F) and the boiling point of water (100°C and 212°F).`,
+      `Heat relates to the random movement of molecules. The lowest temperature is about <b>−273°C</b>, called <b>Absolute Zero</b> or <b>0 K</b>. So the melting point of ice is 273 K and the boiling point of water is 373 K.`,
+      `Conversions: <b>K = C + 273</b>; <b>C = K − 273</b>; <b>F = (9/5 × C) + 32</b>; <b>C = (F − 32) × 5/9</b>.`],
+     tables:[{cap:`Reference temperatures (from the notes)`, head:[`Temperature`,`Fahrenheit`,`Celsius`,`Kelvin`], rows:[
+       [`Water boils`,`212°F`,`100°C`,`373 K`],
+       [`Water freezes`,`32°F`,`0°C`,`273 K`],
+       [`Normal human body temperature`,`98.6°F`,`37°C`,`310 K`],
+       [`Room temperature`,`68°F`,`20°C`,`293 K`],
+       [`Absolute zero`,`−459.69°F`,`−273.16°C`,`0 K`]]}],
+     groups:[
+      {h:`Temperature variation in the troposphere`, pts:[
+        `At ground level, temperature generally increases as latitude decreases (warmer towards the equator).`,
+        `As altitude increases, the conductive and convective effects from the earth reduce, so temperature usually <b>decreases with height up to the tropopause</b>.`,
+        `Typical tropopause temperatures: <b>equator −80°C</b>, <b>45°N/S −56°C</b>, <b>poles −45°C</b>.`,
+        `This is a <b>reversal</b> of the ground-level pattern with latitude. It is partly because the tropopause is higher at the equator, and the temperature fall acts over a greater height.`]},
+      {h:`Lapse rates`, pts:[
+        `The decrease of temperature with an increase of height is the <b>lapse rate</b>.`,
+        `A typical troposphere value is <b>2°C per 1,000 ft</b>, used as the reference for the Jet Standard. The International Standard Atmosphere (ISA) uses <b>1.98°C per 1,000 ft</b>.`,
+        `Meteorologists separate <b>dry</b> (not saturated) and <b>saturated</b> adiabatic lapse rates: <b>3°C per 1,000 ft</b> and <b>1.5°C per 1,000 ft</b>.`,
+        `Saturated air has a lower lapse rate because <b>latent heat is released during condensation</b>, which reduces the temperature change.`]}],
+     tip:`Try the Temperature converter and the Lapse rate calculator in the Tools tab.`},
+    {id:'6.3.03', title:`Pressure`, pts:[
+      `<b>Pressure</b> is the force exerted on a unit area: Pressure = Force ÷ Area = (Mass × Acceleration) ÷ Area.`,
+      `In the atmosphere, pressure comes from the mass of gas molecules acting under gravity on a given area. It can be thought of as the <b>weight of a column of air</b> on a unit area.`,
+      `Units: metric – <b>dynes per square centimetre</b>; SI – <b>newtons per square metre</b>. One newton equals 10<sup>5</sup> dynes.`,
+      `At sea level, pressure generally varies between <b>950 and 1,050 mb</b>. In tropical revolving storms and tornadoes it may fall much lower.`,
+      `As altitude increases, the mass of air above decreases, so <b>pressure falls</b>.`,
+      `ISA sea level: 1013.25 mb, 14.7 psi, 29.92 in Hg, 760 mm Hg. At about <b>18,000 ft</b> the pressure is <b>half</b> the sea level value.`],
+     tables:[{cap:`ISA pressure values (from the notes)`, head:[`Altitude (ft)`,`Pressure (mb)`,`Pressure (psi)`], rows:[
+       [`40,000`,`187.6`,`2.72`],
+       [`30,000`,`300.9`,`4.36`],
+       [`20,000`,`465.6`,`6.75`],
+       [`10,000`,`696.8`,`10.11`],
+       [`0`,`1013.25`,`14.7`]]}],
+     groups:[
+      {h:`Pressure altitude`, pts:[
+        `The altitude at which a given pressure occurs in the International Standard Atmosphere is the <b>pressure altitude</b>.`,
+        `Example: if the pressure at the top of Mount Everest were 300.9 mb, the pressure altitude would be <b>30,000 ft</b>.`,
+        `Cold air has a greater mass than warm air (it is denser). The pressure above a column of warm air is therefore higher than above cold air, so the <b>pressure altitude above warm air is lower</b> than above cold air.`,
+        `So the <b>true altitude</b> of an aircraft is <b>more</b> than indicated above warm air, and <b>less</b> than indicated above cold air (assuming the correct mean sea level pressure is set on the subscale).`]}]},
+    {id:'6.3.04', title:`Density`, pts:[
+      `<b>Density</b> is the <b>mass per unit volume</b> of a substance, at a specified temperature and pressure.`,
+      `Units: kilograms per cubic metre (SI), grams per cubic metre (metric) and pounds per cubic foot (Imperial).`,
+      `For a gas at a given temperature, an <b>increase of pressure increases density</b>. At a given pressure, a <b>decrease in temperature increases density</b>.`,
+      `At sea level, densities vary between 1.20 and 1.55 kg per cubic metre – higher with the cold of higher latitudes, lower in equatorial latitudes.`,
+      `With increasing altitude, density <b>decreases</b>, because pressure falls faster than temperature. At about <b>22,000 ft</b>, density is <b>half</b> the sea level value.`,
+      `At sea level density is higher at the poles than at the equator, but at 26,000 ft the value is similar at all latitudes.`],
+     tables:[{cap:`ISA density values (from the notes)`, head:[`Altitude (ft)`,`Density (kg/cu m)`,`Density (lb/cu ft)`], rows:[
+       [`40,000`,`0.302`,`0.019`],
+       [`30,000`,`0.458`,`0.029`],
+       [`20,000`,`0.653`,`0.041`],
+       [`10,000`,`0.905`,`0.056`],
+       [`0`,`1.225`,`0.077`]]}],
+     groups:[
+      {h:`Humidity and density altitude`, pts:[
+        `Water vapour has a lower molecular weight than dry air, so it <b>reduces air density</b>. The greater the humidity, the lower the density.`,
+        `<b>Density altitude</b> is the altitude in the ISA at which a given density is found. Aircraft performance depends largely on density altitude, rather than true or pressure altitude.`]},
+      {h:`Density and performance`, pts:[
+        `Above about <b>300 kts TAS</b>, air becomes significantly compressed and locally increases the density. At much higher speeds this can sharply increase drag.`,
+        `A similar compressibility effect increases drag on a propeller blade and reduces its efficiency, especially at altitude. A jet engine's performance, however, is <b>improved</b> because mass flow improves.`]},
+      {h:`Air density and the human body`, pts:[
+        `Less dense air at altitude means less oxygen in each breath. Above <b>10,000 ft</b> this leads to <b>hypoxia</b> – from poor judgment to sleepiness or collapse.`,
+        `At night, less oxygen impairs <b>night vision</b> at altitudes of <b>4,000 ft and above</b>.`,
+        `Aircraft above 10,000 ft must have an enriched oxygen supply – with a pressurised cabin, or through face-masks. At night, ideally oxygen should be available from ground level up.`]}]},
+    {id:'6.3.05', title:`Altimeter`, pts:[
+      `An altimeter shows the aircraft's current height <b>above sea level</b> (not ground level).`,
+      `A traditional altimeter has <b>three hands</b>, showing hundreds, thousands and ten-thousands of feet. They move at different speeds, and added together they give the current altitude.`,
+      `The altimeter in the notes shows a subscale window where the barometric setting is selected (the figure shows 29.9).`]},
+    {id:'6.3.06', title:`Airspeed Indicator (ASI)`, pts:[
+      `The ASI is a <b>pitot-static</b> instrument. It measures the aircraft's speed through the air, using the <b>pressure difference</b> between a static port and a pitot tube.`,
+      `A traditional ASI has graduated numbers around a round dial, with a single clock-like hand. The speed is usually in <b>knots</b> (nautical miles per hour), sometimes in km/h.`,
+      `The figure in the notes shows a speed pointer, a digital airspeed window, a Mach indicator, and a red-and-white <b>V<sub>MO</sub> pointer</b> (the "barber pole") showing the maximum speed.`]},
+    {id:'6.3.07', title:`Machmeter`, pts:[
+      `A machmeter is a pitot-static flight instrument that shows the <b>Mach number (M)</b>.`,
+      `Mach number is a dimensionless ratio: <b>true airspeed (TAS) ÷ local speed of sound (LSS)</b>. It equals <b>1</b> when TAS equals the local speed of sound.`,
+      `It is very important for aircraft operating at high speed, and is shown as a decimal fraction (e.g. 0.79).`,
+      `The machmeter uses the pitot-static system to generate M, usually on a simple needle and dial.`,
+      `It may be combined with the ASI, in which case it is a <b>Combined Speed Indicator (CSI)</b>.`],
+     tip:`Try the Mach number calculator in the Tools tab.`},
+    {id:'6.3.08', title:`Vertical Speed Indicator (VSI)`, pts:[
+      `The VSI, also called the <b>Rate of Climb and Descent Indicator (RCDI)</b>, shows the rate of climb or descent.`,
+      `It uses the <b>pitot-static system</b> to find the vertical speed, and shows it on a needle and circular scale, or on a ribbon at the side of an Electronic Flight Instrument System (EFIS).`,
+      `The figure in the notes shows the mechanism: a static port connection, a diaphragm, a restricted passage and free flow out, with the needle moving for climb and for descent.`]},
+    {id:'6.3.09', title:`Air Data Computer and the Typical Air Data System`, pts:[
+      `Air data computers take and process data from <b>pitot and static pressure sensors</b>, data buses and analogue inputs, to give key air data: <b>altitude, airspeed, height deviation and temperature</b>. They are used on rotary and fixed wing aircraft.`,
+      `They use pressure measurement to calculate velocity and altitude through the pitot-static system, which uses the principle of air pressure gradient.`,
+      `Because this information is critical, the system must work correctly and accurately. Inaccurate readings can be dangerous – several commercial airline disasters have been traced to pitot-static failures.`],
+     groups:[
+      {h:`Pitot tube`, pts:[
+        `Points directly into the airflow. Air enters the front opening and stagnates, because there is no outlet.`,
+        `The stagnation pressure, measured by pressure sensors, is the <b>total pressure</b> or <b>pitot pressure (Pt)</b>.`,
+        `<b>Forward airspeed</b> is found from the pitot (total) pressure. It is channelled into the pitot tube and on to a pressure sensor in the Air Data Computer.`]},
+      {h:`Static port`, pts:[
+        `A small, <b>flush-mounted</b> opening on the fuselage, connected to a pressure sensor that measures barometric or <b>static pressure (Ps)</b> – the pressure of non-moving air.`,
+        `Static pressure <b>decreases as the aircraft climbs</b>. Some aircraft have more than one static port, so an average pressure can be taken for a more accurate reading.`,
+        `The static port sits on the side of the aircraft where it is least affected by forward pressure.`,
+        `<b>Altitude</b> is computed from atmospheric (static) pressure: as height increases, air density and pressure fall.`]},
+      {h:`Air data computer inputs`, pts:[
+        `Air data computers usually also take <b>total air temperature</b>, which lets them compute <b>static air temperature</b> and <b>true airspeed</b>.`]}]},
+    {id:'6.3.10', title:`Air Data System: Purging`, pts:[
+      `Water trapped in a pitot-static system can cause <b>inaccurate or intermittent</b> indications – especially if it freezes in flight.`,
+      `Many systems have <b>drains</b> at low points to remove moisture during maintenance. Systems with drains can be drained without a leak check.`,
+      `If there are no drains, blow dry compressed air or nitrogen through the lines. <b>Disconnect all pitot-static instruments first</b>, and always blow <b>from the instrument end towards the pitot and static ports</b>.`,
+      `This must be followed by a <b>leak check</b>.`,
+      `When finished, make sure the drains are <b>closed and secured</b> as approved maintenance procedures say.`],
+     warn:`Do not apply pressure to the system when an air module is connected. Damage to the air data module can occur.`},
+    {id:'6.3.11', title:`Air Data System: Leak Test`, pts:[
+      `Pitot-static systems must be leak-tested <b>after installing any component part</b>, or when a malfunction is suspected. The method depends on the aircraft type, its system and the test equipment.`,
+      `Connect a test device to the <b>static system at the static vent end</b>. Reduce the pressure by the amount needed to indicate <b>1,000 feet</b> on the altimeter.`,
+      `Then seal the system and observe it for <b>1 minute</b>. A loss of altitude of <b>more than 100 feet</b> is <b>not permissible</b>.`,
+      `If there is a leak, check portions of the system step by step until it is found. Most leaks occur at <b>fittings</b>. The pitot portion is checked in a similar way. Follow the manufacturer's instructions.`,
+      `Apply and release pressure and suction <b>slowly</b>, to avoid damaging the instruments.`,
+      `At the end, return the system to the normal flight configuration. Check that all <b>blanking plugs, adaptors or adhesive tape</b> have been removed.`,
+      `Caution: do <b>not extend the seals into the static ports</b> – the surface of the port can be damaged when you remove the seal.`],
+     warn:`When the static ports are covered, make sure that is visible from the ground. Static ports left covered before flight can cause large errors in airspeed and altitude signals, and may lead to loss of safe flight.`,
+     tip:`Try the Leak test checker in the Tools tab.`}
+   ]},
+  {id:'AV.06.04', title:`Standby Compass`,
+   lo:`Understand the function and operating principle of the standby (magnetic) compass, and the importance of standby instruments as backup systems.`,
+   topics:[
+    {id:'6.4.01', title:`Direct Reading (Standby) Magnetic Compass`, pts:[
+      `The magnetic compass is one of the simpler instruments. The main body is a <b>cast aluminium housing</b>, with one end covered by a <b>glass lens</b>.`,
+      `Across the lens is a vertical reference mark called the <b>lubber line</b>.`,
+      `Inside the housing, a small <b>brass float</b> rides on a steel pivot in a jewel post. It is surrounded by a graduated dial, which is part of a cone.`,
+      `A set of <b>compensator magnets</b> in a slot in the housing (outside the compass bowl) reduces <b>magnetic deviation</b>.`,
+      `A small <b>instrument lamp</b> screws into the front of the housing and shines inside the bowl, to light the lubber line and the numbers on the card.`,
+      `The notes show the standby compass and deviation card of a B737.`]},
+    {id:'6.4.02', title:`Compass Accuracy, Deviation and Maintenance`, pts:[
+      `The compass heading is accurate <b>only</b> in <b>level, unaccelerated flight</b>, and must be corrected using the <b>deviation card</b>.`,
+      `The standby compass has <b>N-S and E-W compensation screws</b>. They change the position of the magnets. Use them to correct magnetic deviation.`,
+      `<b>Four screws</b> hold the standby magnetic compass in place.`,
+      `You must do a <b>compass swing</b> after you replace the standby magnetic compass.`],
+     warn:`Use only non-magnetic tools and screws to remove and install the standby magnetic compass.`}
+   ]},
+  {id:'AV.06.05', title:`Fire Protection System`,
+   lo:`Understand the basic principles of aircraft fire detection and indication systems, and the role of fire protection in crew warning and safety.`,
+   topics:[
+    {id:'6.5.01', title:`Fixed Fire Protection and Fire Detection`, pts:[
+      `Fire is one of the most dangerous threats to an aircraft. The potential fire zones of modern multi-engine aircraft are protected by a <b>fixed fire protection system</b>.`,
+      `A <b>fire zone</b> is an area of the aircraft designed by the manufacturer to need fire detection and/or fire extinguishing equipment, and a high degree of inherent fire resistance.`,
+      `"Fixed" means <b>permanently installed</b>, as opposed to portable equipment such as a hand-held halon or water extinguisher.`,
+      `A complete system includes a <b>fire detection system</b> and a <b>fire extinguishing system</b>.`,
+      `A fire detection system <b>monitors protected zones</b> and gives an <b>overheat or fire warning</b> to the flight crew. Its units are fitted where a fire is more likely.`],
+     groups:[
+      {h:`Typical zones with a fixed detection and/or extinguishing system`, pts:[
+        `Engines and Auxiliary Power Unit (APU).`,
+        `Cargo and baggage compartments.`,
+        `Lavatories on transport aircraft.`,
+        `Electronic bays.`,
+        `Wheel wells.`,
+        `Bleed air ducts.`]}]},
+    {id:'6.5.02', title:`Continuous-Loop Systems (Kidde and Fenwal)`, pts:[
+      `A continuous-loop detector gives <b>continuous temperature monitoring along the entire protected area</b>.`,
+      `Two widely used types are the <b>Kidde</b> and <b>Fenwal</b> systems.`],
+     groups:[
+      {h:`Kidde system`, pts:[
+        `Two wires are embedded in an <b>Inconel tube</b> filled with a <b>thermistor core</b> material. Two electrical conductors run through the length of the core.`,
+        `One conductor is grounded to the tube. The other connects to the <b>fire detection control unit</b>.`,
+        `As the core temperature rises, the <b>electrical resistance to ground decreases</b>. The control unit monitors this resistance.`,
+        `When the resistance drops to the <b>overheat set point</b>, an overheat indication appears in the flight deck.`]},
+      {h:`Fenwal system`, pts:[
+        `A slender <b>Inconel tube</b> packed with <b>thermally sensitive eutectic salt</b> and a <b>nickel wire centre conductor</b>.`,
+        `Lengths of sensing element are connected <b>in series</b> to a control unit.`,
+        `When an overheat occurs anywhere along the element, the resistance of the eutectic salt <b>drops sharply</b>, and current flows between the outer sheath and the centre conductor.`]}]},
+    {id:'6.5.03', title:`Smoke Detectors`, pts:[
+      `A smoke detection system monitors the <b>lavatories and cargo compartments</b> for smoke, which shows a fire condition.`,
+      `Smoke detection instruments that <b>collect air for sampling</b> are mounted in the compartments, in strategic locations.`]},
+    {id:'6.5.04', title:`Fire Extinguisher`, pts:[
+      `Many aircraft use <b>halon</b> or <b>halon-replacement</b> extinguishing agents in pressurised bottles, depending on aircraft type and regulations.`,
+      `A charge of <b>compressed nitrogen</b> is usually put in the container, so the agent is dispersed in the shortest possible time.`,
+      `The container is sealed with a <b>frangible disk</b>. A cutter, fired into it by a powder charge (<b>squib</b>), breaks the disk. The squib fires when the pilot closes the <b>agent discharge switch</b>.`,
+      `The whole contents of the bottle are discharged in about <b>0.08 second</b> after the switch is closed.`]},
+    {id:'6.5.05', title:`Cargo Smoke Detectors and Fire Extinguisher System`, pts:[
+      `Almost all cargo compartment smoke detectors use <b>photoelectric sensing</b>. Smoke particles interfere with a light beam in the detector, so light scatters onto a <b>photosensitive diode</b>. Its current output rises and an alarm is generated.`,
+      `The <b>flight crew</b> activates the cargo compartment extinguishing system if the smoke detectors sense smoke.`,
+      `The extinguishing bottles have <b>squibs</b>. A squib is an <b>electrically operated explosive device</b> next to a bottle diaphragm. The diaphragm normally seals the pressurised bottle.`,
+      `When the cargo discharge switch is activated, the squib fires and breaks the diaphragm. <b>Nitrogen pressure</b> pushes the halon through the discharge port into the cargo compartment.`,
+      `Caution: wear an <b>antistatic wrist strap</b> before touching these components, and keep it on at all times while you touch or move them. Attach the grounding clip to a grounding connection on an equipment tray. Electrostatic discharge can damage the components.`],
+     warn:`The fire bottle cartridges are explosive. Remove them before working on the bottle, and put a protective cap on the squib. Without a cap the squib can fire suddenly and injure personnel.`,
+     tip:`Static discharge can damage the fire bottle components – use the wrist strap every time.`}
+   ]},
+  {id:'AV.06.06', title:`Aircraft Fuel System`,
+   lo:`Understand the basic principles of aircraft fuel tanks and fuel indication, and the importance of fuel system safety for safe aircraft operation.`,
+   topics:[
+    {id:'6.6.01', title:`Fuel Tanks and Tank Access`, pts:[
+      `Aircraft fuel is stored in tanks in the <b>wings</b>, the <b>fuselage</b> and, on larger aircraft, also in the <b>horizontal stabiliser</b>.`,
+      `Some aircraft have an <b>auxiliary tank</b> in front of and/or behind the centre wing tank.`,
+      `In general a two-engine aeroplane has two main tanks, a three-engine aeroplane has three main tanks, and so on.`,
+      `Fuel can reach the engines from several tanks through a fuel distribution system that includes <b>crossfeed</b> capability. The APU is generally supplied from a main tank.`,
+      `<b>Integral tanks:</b> rigid tanks need a lot of open structure that few aircraft have. Most wings have large empty spaces, so with modern sealants it is standard practice to <b>seal off a portion of the wing</b> to form the fuel tank.`,
+      `Transport aircraft often have <b>more than a dozen oval access panels</b> (tank plates) on the bottom of the wing (the notes show a Boeing 737).`,
+      `The panels give access to fuel lines, components, sensors, etc. Most are on the <b>lower</b> side of the tank, a few on the upper side.`]},
+    {id:'6.6.02', title:`Maintenance: Fuel Tank Entry`, pts:[
+      `The fuel system is vital to safe and efficient operation, so follow the instructions and precautions in the manuals, schedules and servicing instructions.`,
+      `Fumes from fuel in a tank are <b>explosive and poisonous</b>. Before entering, <b>defuel</b> the tank and reduce the fumes to a safe level, using the <b>purging and fuel tank entry procedure</b>.`,
+      `A spark in the tank can cause an explosion. To prevent sparks, you must do four things: wear approved clothing, obey the fume concentration limits, keep a good air flow, and obey the instructions for tools.`],
+     groups:[
+      {h:`Clothing`, pts:[
+        `Wear approved clothing and rubber gloves.`,
+        `<b>Nylon, rayon, silk or wool</b> clothing can cause sparks and is <b>not approved</b>.`]},
+      {h:`Fuel fume concentration`, pts:[
+        `The air in the tank must be <b>fire-safe</b> or <b>health-safe</b>. The limits are in the purging and fuel tank entry procedure.`,
+        `<b>Fire-safe</b> – safe to work in if you use <b>respirator equipment</b>.`,
+        `<b>Health-safe</b> – safe to work in <b>without</b> respirator equipment.`,
+        `Measure the concentration with a <b>combustible gas indicator</b>.`]},
+      {h:`Air flow`, pts:[
+        `The tank must have good air flow to stay fire-safe or health-safe.`,
+        `Install an <b>air mover</b> in an access door at one end. Remove an access door at the opposite end, so the air mover can pull a good flow through the tank.`,
+        `In the main tanks, make sure the air mover pulls the air <b>inboard</b>, so a good flow goes through the baffle rib.`]},
+      {h:`Tools`, pts:[
+        `Keep tools in <b>non-static containers with rounded corners</b> when not in use.`,
+        `Use only <b>explosion-proof</b> electrical equipment.`,
+        `Remove <b>all</b> the equipment you brought into the fuel tank.`]}]},
+    {id:'6.6.03', title:`Airworthiness Limitation Inspection (ALI)`, pts:[
+      `Airworthiness Limitation Inspections are <b>mandatory inspections</b> designed to prevent conditions that could create an <b>ignition source</b> within the fuel system.`,
+      `Examples: verification of <b>fault current bonds</b>, and inspection of <b>wiring insulation and clamping</b>.`],
+     warn:`Obey the manufacturer's procedures for any maintenance that may affect an ALI. If you do not, the risk of a tank ignition source increases.`},
+    {id:'6.6.04', title:`Critical Design Configuration Control Limitations (CDCCL)`, pts:[
+      `CDCCLs are <b>critical fuel system design features</b> that must be maintained, to minimise the creation of a fuel tank ignition source.`,
+      `They apply when maintenance involves the <b>replacement or modification</b> of fuel system components with critical design features.`,
+      `CDCCLs are identified in the <b>AMMs, CMMs and SWPM</b>.`],
+     warn:`Obey the manufacturer's procedures for maintenance that affects a CDCCL. If you do not, the risk of a fuel tank ignition source increases. Injury and equipment damage can occur if there is a fire or explosion.`}
+   ]}
+];
+
+const KEYVALS = [
+  [`Aircraft instrument system parts`,`Two: the sensing mechanism and the display mechanism`],
+  [`Three basic kinds of instruments`,`Flight, engine and navigation`],
+  [`"T" arrangement`,`Airspeed, attitude and altimeter across the top; heading indicator at the bottom`],
+  [`Gyro power supplies`,`Two independent sources, with a means to select or indicate supply`],
+  [`Dropping an instrument 6 inches`,`Can subject internal components to as much as 2 g`],
+  [`Gyro characteristics`,`Rigidity in space and precession (precession acts at 90° to the applied force)`],
+  [`Attitude indicator bank marks`,`10, 20, 30, 60 and 90 degrees`],
+  [`Atmosphere gases (by volume)`,`Nitrogen 78%, oxygen 21%, other 1%`],
+  [`Temperature conversions`,`K = C + 273; F = (9/5 × C) + 32; C = (F − 32) × 5/9`],
+  [`Lapse rate (Jet Standard / ISA)`,`2°C per 1,000 ft / 1.98°C per 1,000 ft`],
+  [`Lapse rate (dry / saturated)`,`3°C per 1,000 ft / 1.5°C per 1,000 ft`],
+  [`Tropopause temperatures`,`Equator −80°C; 45°N/S −56°C; poles −45°C`],
+  [`ISA sea level pressure`,`1013.25 mb = 14.7 psi = 29.92 in Hg = 760 mm Hg`],
+  [`Pressure is half the sea level value at about`,`18,000 ft`],
+  [`Density is half the sea level value at about`,`22,000 ft`],
+  [`ISA sea level density`,`1.225 kg/cu m (0.077 lb/cu ft)`],
+  [`Hypoxia risk / night vision`,`Above 10,000 ft / impaired at 4,000 ft and above`],
+  [`Mach number`,`TAS ÷ local speed of sound (1 = speed of sound)`],
+  [`Pitot-static leak test`,`Reduce to indicate 1,000 ft, seal 1 minute; loss over 100 ft not permissible`],
+  [`Fire bottle discharge time`,`About 0.08 second after the discharge switch is closed`],
+  [`Fuel tank entry – unapproved clothing`,`Nylon, rayon, silk and wool`]
+];
+
+/* Each section quiz has exactly 10 questions. Correct answer is first in each list (a:0); the app shuffles the order. */
+const QUESTIONS = {
+ 'AV.06.01':[
+  {q:`What are the two parts of any aircraft instrument system?`,o:[`The sensing mechanism and the display mechanism`,`The pressure mechanism and the gyroscopic mechanism`,`The pitot mechanism and the static mechanism`,`The warning mechanism and the recording mechanism`],a:0,e:`Any instrument system has a sensing mechanism and a display mechanism.`},
+  {q:`Which are the three basic kinds of instruments, classified by the job they perform?`,o:[`Flight, engine and navigation instruments`,`Flight, pressure and gyroscopic instruments`,`Engine, fuel and fire protection instruments`,`Navigation, radar and communication instruments`],a:0,e:`Flight instruments, engine instruments and navigation instruments.`},
+  {q:`Which instruments are across the top of the "T" arrangement?`,o:[`Airspeed indicator, attitude indicator and altimeter`,`Heading indicator, turn coordinator and vertical speed indicator`,`Airspeed indicator, heading indicator and standby compass`,`Altimeter, vertical speed indicator and turn coordinator`],a:0,e:`Airspeed Indicator, Artificial Horizon (Attitude) Indicator and Altimeter across the top, with the Heading Indicator at the bottom.`},
+  {q:`How must instrument lights be installed?`,o:[`So the pilot's eyes are shielded, with no objectionable reflections`,`So the pilot sees the bulbs directly, for the best brightness`,`So the lights shine across the canopy to light the cockpit`,`So the lights are placed behind the pilot's seat at head level`],a:0,e:`The pilot's eyes must be shielded from direct rays, with no objectionable reflections from the normal operating position.`},
+  {q:`Why must a pitot-static system have a heated pitot-pressure probe?`,o:[`To prevent malfunction due to icing`,`To make the probe lighter in weight`,`To warm the cabin during a long flight`,`To dry the static ports on the ground`],a:0,e:`A heated pitot-pressure probe prevents malfunction due to icing.`},
+  {q:`What power supply must gyroscopic instruments have?`,o:[`Two independent sources, plus a way to select or monitor them`,`One source only, protected from overload by a single large fuse`,`Three sources, all of which must be vacuum-operated`,`A battery only, with no connection to any of the engines`],a:0,e:`Two independent sources of power, plus a means of selecting either source or of indicating that the supply is working.`},
+  {q:`Why does a two-pilot aircraft have duplicate instruments?`,o:[`Each pilot has his own systems, so no one fault impairs both`,`The spare set is only used when the first set is removed`,`Two sets of instruments read faster than a single set`,`The regulations only ask for a spare set in the hangar`],a:0,e:`Each pilot needs his own pitot-static and gyroscopic instruments, from two independent systems arranged so no fault is likely to impair both.`},
+  {q:`Which instrument is used for a turboprop engine, and which for a turbojet?`,o:[`Torque indicator for a turboprop; thrust indicator for a turbojet`,`Thrust indicator for a turboprop; torque indicator for a turbojet`,`Torque indicator for both types of engine`,`Thrust indicator for both types of engine`],a:0,e:`A torque indicator is for a turboprop engine, and a thrust indicator is for a turbojet engine.`},
+  {q:`How are airspeed and altitude shown on a Primary Flight Display?`,o:[`On vertical tapes on the left and right sides of the screen`,`On round dials placed in the centre of the screen display`,`On a single digital number shown at the top of the screen`,`On a bar along the bottom edge of the whole screen`],a:0,e:`Airspeed and altitude are on vertical tapes on the left and right sides of the PFD.`},
+  {q:`A typical instrument is dropped just six inches. How much force can its internal parts feel?`,o:[`As much as 2 g`,`As much as 0.2 g`,`As much as 20 g`,`As much as 200 g`],a:0,e:`A six-inch drop can subject internal components to as much as 2 g of force.`}
+ ],
+ 'AV.06.02':[
+  {q:`What is a gyroscope?`,o:[`A small wheel with its weight concentrated at the rim`,`A small wheel with its weight concentrated at the hub`,`A magnet that floats in a bowl of liquid`,`A tube that measures the pressure of air`],a:0,e:`A gyroscope is a small wheel with its weight concentrated at its rim.`},
+  {q:`Which two characteristics does a gyroscope show when spinning at high speed?`,o:[`Rigidity in space and precession`,`Rigidity in space and deviation`,`Precession and magnetic dip`,`Deviation and magnetic dip`],a:0,e:`A rapidly spinning gyro shows rigidity in space and precession.`},
+  {q:`Which instruments use rigidity in space?`,o:[`Directional gyros and gyro horizons (position gyros)`,`Turn and slip indicators and turn coordinators (rate gyros)`,`Altimeters and airspeed indicators (pressure instruments)`,`Machmeters and vertical speed indicators (pressure instruments)`],a:0,e:`Directional gyros and gyro horizons are position gyros and use rigidity in space.`},
+  {q:`Which instruments use precession?`,o:[`Turn and slip indicators and turn coordinators (rate gyros)`,`Directional gyros and gyro horizons (position gyros)`,`Altimeters and airspeed indicators (pressure instruments)`,`Compasses and clocks (direct reading instruments)`],a:0,e:`Rate gyros – turn and slip indicators and turn coordinators – use the characteristic of precession.`},
+  {q:`A force is applied to the spinning gyro. Where does the movement occur?`,o:[`At 90° to the direction of the applied force`,`In the same direction as the applied force`,`In the direction opposite to the applied force`,`At 45° to the direction of the applied force`],a:0,e:`The resulting movement is at 90° to the direction of the applied force – gyroscopic precession.`},
+  {q:`Why is a gyro mounted on gimbal rings?`,o:[`So it can rotate freely in any direction and keep its plane`,`So it can be locked rigidly to the case of the instrument`,`So the rotor does not need to spin at a high speed to work`,`So the pointer can swing against a small return spring`],a:0,e:`On gimbal rings the gyro can rotate freely in any direction, and stays in its original plane even when the rings move.`},
+  {q:`What does an attitude indicator present?`,o:[`Pitch and roll against a picture of earth and sky`,`Heading against a picture of the compass card`,`Altitude against a picture of the pressure scale`,`Rate of turn against a picture of a ball in a tube`],a:0,e:`An artificial horizon presents pitch and roll against a circular, vertical, cross-sectional picture of earth and sky.`},
+  {q:`At which angles are the bank index marks on an attitude indicator?`,o:[`10, 20, 30, 60 and 90 degrees`,`5, 10, 15, 20 and 25 degrees`,`45, 90, 135, 180 and 225 degrees`,`15, 30, 45, 60 and 75 degrees`],a:0,e:`The index marks are at 10, 20, 30, 60 and 90 degrees.`},
+  {q:`What does the directional gyro (heading indicator) tell the pilot?`,o:[`The heading of the aircraft`,`The attitude of the aircraft`,`The altitude of the aircraft`,`The speed of the aircraft`],a:0,e:`The directional gyro, also called the heading indicator, informs the pilot of the aircraft heading.`},
+  {q:`On the turn and slip indicator figures, what does "too little bank" cause?`,o:[`Skidding`,`Slipping`,`A coordinated turn`,`No turn at all`],a:0,e:`Too little bank gives skidding, too much bank gives slipping, and the correct bank gives a coordinated turn.`}
+ ],
+ 'AV.06.03':[
+  {q:`What typical lapse rate is the Jet Standard reference in the troposphere?`,o:[`2°C per 1,000 ft`,`20°C per 1,000 ft`,`0.2°C per 1,000 ft`,`6°C per 1,000 ft`],a:0,e:`About 2°C per 1,000 ft. The ISA uses 1.98°C per 1,000 ft.`},
+  {q:`Convert 100°C to Fahrenheit.`,o:[`212°F`,`132°F`,`373°F`,`100°F`],a:0,e:`F = (9/5 × 100) + 32 = 212°F.`},
+  {q:`The pressure is 300.9 mb. What is the pressure altitude?`,o:[`30,000 ft`,`20,000 ft`,`10,000 ft`,`40,000 ft`],a:0,e:`From the ISA table, 300.9 mb corresponds to 30,000 ft.`},
+  {q:`Why does water vapour reduce air density?`,o:[`It has a lower molecular weight than dry air`,`It has a higher molecular weight than dry air`,`It raises the pressure of the atmosphere`,`It lowers the temperature of the atmosphere`],a:0,e:`Water vapour has a lower molecular weight than dry air. The greater the humidity, the lower the density.`},
+  {q:`What does an altimeter display?`,o:[`Height above sea level, not ground level`,`Height above the ground beneath the aircraft`,`Speed of climb or descent in feet per minute`,`Speed through the air in knots`],a:0,e:`An altimeter displays the aircraft's current height above sea level (not ground level).`},
+  {q:`How does an airspeed indicator measure the aircraft's speed?`,o:[`By the pressure difference between static port and pitot tube`,`By the speed of rotation of a small propeller fixed to the nose`,`By the time taken to fly between two ground radio beacons`,`By the change of the aircraft's height during one minute`],a:0,e:`The ASI uses air-pressure differences from both a static port and a pitot tube.`},
+  {q:`What is Mach number?`,o:[`True airspeed ÷ local speed of sound`,`Indicated airspeed ÷ ground speed`,`Local speed of sound ÷ true airspeed`,`Ground speed ÷ indicated airspeed`],a:0,e:`Mach number is the ratio between true airspeed (TAS) and the local speed of sound (LSS).`},
+  {q:`What does a pitot tube measure?`,o:[`Total (stagnation) pressure – pitot pressure`,`Static pressure of the still air outside`,`Outside air temperature at the probe tip`,`The local speed of sound at the aircraft`],a:0,e:`The stagnation pressure measured in the pitot tube is the total pressure or pitot pressure (Pt).`},
+  {q:`How should a pitot-static system without drains be purged?`,o:[`Disconnect the instruments and blow from the instrument end towards the ports`,`Leave the instruments connected and blow from the ports towards the instruments`,`Heat the lines with a hot air gun until the water boils away`,`Fill the lines with fuel and let them drain for an hour`],a:0,e:`Disconnect all pitot-static instruments and blow dry compressed air or nitrogen from the instrument end towards the pitot and static ports. Follow with a leak check.`},
+  {q:`What loss of altitude is NOT permissible in the leak test?`,o:[`More than 100 feet in 1 minute`,`More than 10 feet in 1 minute`,`More than 1,000 feet in 1 minute`,`More than 100 feet in 1 hour`],a:0,e:`Reduce the system to indicate 1,000 ft, seal it and observe for 1 minute. A loss of more than 100 ft is not permissible.`}
+ ],
+ 'AV.06.04':[
+  {q:`What is the main body of the standby magnetic compass made of?`,o:[`A cast aluminium housing with a glass lens`,`A moulded plastic housing with a metal lens`,`A pressed steel housing with a plastic lens`,`A brass housing with a paper lens`],a:0,e:`The main body is a cast aluminium housing with one end covered by a glass lens.`},
+  {q:`What is the lubber line?`,o:[`A vertical reference mark across the lens`,`A horizontal bar fixed across the compass card`,`A wire that holds the float in the bowl`,`A scale printed on the deviation card`],a:0,e:`Across the lens is a vertical reference mark called the lubber line.`},
+  {q:`What does the small brass float of the compass ride on?`,o:[`A steel pivot in a jewel post`,`A glass rod fixed to the lens`,`A rubber ring around the bowl`,`A spring fixed to the housing`],a:0,e:`A small brass float rides on a steel pivot in a jewel post, surrounded by a graduated dial.`},
+  {q:`What do the compensator magnets in a compass do?`,o:[`Reduce magnetic deviation`,`Increase the lighting of the dial`,`Hold the card still in turbulence`,`Show the heading to the next beacon`],a:0,e:`A set of compensator magnets is installed to reduce magnetic deviation.`},
+  {q:`In which conditions is the compass heading accurate?`,o:[`Level, unaccelerated flight`,`A turn, with a steady speed`,`A climb, with a steady speed`,`Any attitude and any speed`],a:0,e:`Only in level, unaccelerated flight, and it must be corrected using the deviation card.`},
+  {q:`What must the compass heading be corrected with?`,o:[`The deviation card`,`The altimeter setting`,`The airspeed indicator`,`The fuel gauge`],a:0,e:`The reading must be corrected using the deviation card.`},
+  {q:`What do the N-S and E-W compensation screws do?`,o:[`Change the position of the magnets to correct deviation`,`Hold the compass bowl firmly to the instrument panel`,`Set the brightness of the compass lamp inside the bowl`,`Fix the lubber line to the glass lens of the compass`],a:0,e:`The screws change the position of the magnets. Use them to correct magnetic deviation.`},
+  {q:`What must you do after replacing the standby magnetic compass?`,o:[`A compass swing`,`A pitot-static leak test`,`A fuel quantity check`,`A smoke detector test`],a:0,e:`You must do a compass swing after you replace the standby magnetic compass.`},
+  {q:`Which tools and screws may be used to remove and install the standby compass?`,o:[`Non-magnetic tools and screws only`,`Any steel tools and screws from the toolbox`,`Magnetised tools, to hold the screws in place`,`Whatever tools are closest to the aircraft`],a:0,e:`Use only non-magnetic tools and screws.`},
+  {q:`How is the compass card lit at night?`,o:[`By a small instrument lamp screwed into the front of the housing`,`By a lamp mounted on the roof of the cockpit above the pilot`,`By light that comes from the main instrument panel flood lamps`,`By a glowing coating that is painted on the inside of the glass`],a:0,e:`A small instrument lamp screws into the front of the housing and shines inside the bowl to light the lubber line and the card numbers.`}
+ ],
+ 'AV.06.05':[
+  {q:`What does "fixed" mean for a fire protection system?`,o:[`Permanently installed, not portable`,`Mounted on the flight deck only`,`Operated by the ground crew only`,`Used only when the aircraft is parked`],a:0,e:`"Fixed" means permanently installed, as opposed to portable equipment such as a hand-held extinguisher.`},
+  {q:`What does a fire detection system do?`,o:[`Monitors protected zones and warns the crew of overheat or fire`,`Puts out a fire as soon as it starts, without any crew action`,`Records the temperature of the cabin for the maintenance crew`,`Seals the zone off so that no air can reach the fire inside it`],a:0,e:`It monitors protected zones and gives an overheat or fire warning to the flight crew.`},
+  {q:`What does a continuous-loop detector do?`,o:[`Monitors temperature along the entire protected area`,`Monitors the temperature at a single point`,`Measures the smoke in a single compartment`,`Measures the pressure in an extinguisher bottle`],a:0,e:`A continuous-loop system gives continuous temperature monitoring along the entire protected area.`},
+  {q:`In the Kidde system, what happens as the core temperature rises?`,o:[`Electrical resistance to ground decreases`,`Electrical resistance to ground increases`,`The tube expands and closes a switch`,`The core melts and breaks the circuit`],a:0,e:`The thermistor core's electrical resistance to ground decreases. At the overheat set point, a flight deck indication occurs.`},
+  {q:`What fills the Fenwal sensing element?`,o:[`A thermally sensitive eutectic salt around a nickel wire`,`A thermistor core material around two embedded wires`,`A halon agent held under pressure of nitrogen gas`,`A gas that expands as the temperature of the tube rises`],a:0,e:`A slender Inconel tube packed with thermally sensitive eutectic salt and a nickel wire centre conductor.`},
+  {q:`Which areas does a smoke detection system monitor, per the notes?`,o:[`The lavatories and the cargo compartments`,`The wing fuel tanks and wheel wells`,`The flight deck and the engine bays`,`The galleys and the passenger cabin`],a:0,e:`Smoke detection monitors the lavatories and cargo compartments.`},
+  {q:`Why is compressed nitrogen put into the extinguisher container?`,o:[`So the agent is dispersed in the shortest possible time`,`So the agent does not freeze when the aircraft is at altitude`,`So the bottle stays cold on the ground before it is used`,`So the agent does not burn when it is released into a fire`],a:0,e:`A charge of compressed nitrogen ensures the agent is dispersed in the shortest time possible.`},
+  {q:`How quickly is the whole bottle discharged?`,o:[`About 0.08 second`,`About 8 seconds`,`About 80 seconds`,`About 8 minutes`],a:0,e:`The entire contents of the bottle are discharged within about 0.08 second after the discharge switch is closed.`},
+  {q:`How do most cargo compartment smoke detectors work?`,o:[`Photoelectric sensing – smoke scatters light onto a photodiode`,`Heat sensing – a thin wire melts when the hold temperature rises`,`Pressure sensing – smoke raises the air pressure inside the hold`,`Sound sensing – smoke produces a hissing noise inside the hold`],a:0,e:`Smoke particles scatter a light beam onto a photosensitive diode, which raises its current output and generates an alarm.`},
+  {q:`What must you do before working on a fire bottle?`,o:[`Remove the explosive cartridges and cap the squib`,`Heat the bottle to drive out any water inside it`,`Fill the bottle right up to the top with nitrogen`,`Discharge the bottle into the cargo hold to test it`],a:0,e:`The cartridges are explosive. Remove them before working on the bottle, and put a protective cap on the squib.`}
+ ],
+ 'AV.06.06':[
+  {q:`Where is aircraft fuel stored?`,o:[`In the wings, the fuselage and (on larger aircraft) the horizontal stabiliser`,`Only in the wings, close to the engines, on every type of aircraft`,`Only in the fuselage, close to the centre of gravity, on every aircraft type`,`In the engine nacelles and the landing gear legs, away from the wings`],a:0,e:`Tanks are in the wings, in the fuselage and on larger aircraft also in the horizontal stabiliser.`},
+  {q:`What is an integral fuel tank?`,o:[`A portion of the wing sealed off to form the tank`,`A rigid metal tank bolted inside the wing`,`A flexible rubber bag fitted inside the fuselage`,`A tank that hangs below the wing in a pod`],a:0,e:`With modern sealants, a portion of the wing is sealed off to form a fuel tank.`},
+  {q:`Where are most access panels on a transport aircraft's fuel tank?`,o:[`On the lower (bottom) surface of the wing`,`On the upper surface of the wing only`,`On the sides of the fuselage near the door`,`On the leading edge of the wing at the tip`],a:0,e:`Transport aircraft often have more than a dozen oval panels on the bottom of the wing. Most are on the lower side, some on the upper side.`},
+  {q:`Why is a fuel tank dangerous to enter?`,o:[`The fumes are explosive and poisonous`,`The tank is too small for a person`,`The tank has no lighting inside it`,`The tank is always very hot inside`],a:0,e:`Fumes from fuel in a tank are explosive and poisonous. A spark can cause an explosion.`},
+  {q:`Which clothing is NOT approved for fuel tank entry?`,o:[`Nylon, rayon, silk or wool`,`Approved clothing with rubber gloves`,`Cotton clothing that is treated for static`,`Anything that has been washed`],a:0,e:`Nylon, rayon, silk and wool can cause sparks and are not approved.`},
+  {q:`What is the difference between a fire-safe and a health-safe tank?`,o:[`Fire-safe needs a respirator; health-safe does not`,`Health-safe needs a respirator; fire-safe does not`,`Both need a respirator at all times`,`Neither needs a respirator at any time`],a:0,e:`A fire-safe tank is safe to work in using respirator equipment. A health-safe tank is safe without it.`},
+  {q:`How is air flow set up in a fuel tank?`,o:[`An air mover at one access door, with the opposite door removed`,`A fan blowing the air into the tank from both of its ends at once`,`Both access doors closed, with an air line run inside the tank`,`A small fan that is placed in the middle of the tank floor`],a:0,e:`Install an air mover in an access door at one end and remove an access door at the other end. In main tanks, pull the air inboard.`},
+  {q:`How should tools be kept inside a fuel tank when not in use?`,o:[`In non-static containers that have rounded corners`,`In open steel boxes that have sharp metal corners`,`In a thin plastic bag laid down on the tank floor`,`In the pockets of the overalls of the person working`],a:0,e:`Keep tools in non-static containers with rounded corners, and use only explosion-proof electrical equipment.`},
+  {q:`What are Airworthiness Limitation Inspections (ALI)?`,o:[`Mandatory inspections that prevent conditions creating an ignition source`,`Optional checks that are done at the end of each long flying tour`,`Inspections of the passenger seats, belts and the cabin ceiling lining`,`Checks of the cargo and baggage that is loaded on board before flight`],a:0,e:`ALIs are mandatory inspections to prevent conditions that could create an ignition source in the fuel system, e.g. fault current bonds and wiring insulation and clamping.`},
+  {q:`What are Critical Design Configuration Control Limitations (CDCCL)?`,o:[`Critical fuel system design features that must be maintained`,`Limits on how much fuel may be loaded in each tank`,`Limits on how fast the aircraft may fly with full tanks`,`Limits on the time that a tank may stay empty`],a:0,e:`CDCCLs are critical fuel system design features that must be maintained to minimise the creation of a fuel tank ignition source.`}
+ ]
+};
+const FINAL_COUNT = 10;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: What are the two main parts of an aircraft instrument system?`, a:`The sensing mechanism and the display mechanism. Information passes from the sensors to the indicators by electricity, or by direct pressure sensing through pneumatic lines or oil-filled transmission lines.`},
+ {q:`Q2: What basic principle allows gyroscopic instruments to operate?`, a:`A fast-spinning wheel with its weight at the rim shows two characteristics. Rigidity in space keeps the rotor fixed in its plane (used by the directional gyro and attitude indicator). Precession makes it move at 90° to an applied force (used by turn and slip indicators and turn coordinators).`},
+ {q:`Q3: What system supplies information to air data instruments?`, a:`The pitot-static system: a pitot tube that senses total (pitot) pressure and flush static ports that sense static pressure. The air data computer, or the instruments, use the pressures to give airspeed, altitude and vertical speed.`},
+ {q:`Q4: What type of compass is typically used as a standby compass?`, a:`A direct-reading magnetic compass: a floating card in a liquid-filled cast aluminium housing, with a lubber line, compensator magnets and a lamp. It needs a deviation card, and a compass swing after it is replaced.`},
+ {q:`Q5: What is the purpose of aircraft fire protection instrumentation?`, a:`To monitor the protected fire zones (engines and APU, cargo, lavatories, electronic bays, wheel wells, bleed air ducts) and warn the flight crew of overheat, fire or smoke, through continuous-loop detectors and smoke detectors. The crew then discharges the extinguisher bottles.`},
+ {q:`Q6: What is the purpose of fuel system instrumentation?`, a:`The notes give the instruments rather than a purpose statement. The fuel-quantity indicator shows the usable fuel in each tank in flight, the fuel-pressure indicator gives a low-pressure warning, and a fuel-flow indicator is fitted for turbojet and turboprop engines. Together they help the crew manage fuel safely. Fuel safety also depends on ALI and CDCCL maintenance.`}
+];
+const SUMMARY = [
+  `Introduces the fundamental concepts of aircraft flight instruments and their role in flight operation.`,
+  `Explains gyroscopic and air data instruments used to provide attitude, speed, and altitude information.`,
+  `Describes the arrangement and function of cockpit flight instruments, including standby instruments.`,
+  `Covers basic principles of fire protection and aircraft fuel system instrumentation.`,
+  `Provides essential foundation knowledge for system understanding, fault recognition, and flight safety awareness.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av06_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Each quiz has 10 questions. Pass mark is ${PASS_MARK}% (8 out of 10). You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+const ISA=[[0,'1013.25','14.7','1.225','0.077'],[10000,'696.8','10.11','0.905','0.056'],[20000,'465.6','6.75','0.653','0.041'],[30000,'300.9','4.36','0.458','0.029'],[40000,'187.6','2.72','0.302','0.019']];
+const GYROS=[
+  ['Directional gyro (heading indicator)','Position gyro','Rigidity in space'],
+  ['Attitude indicator (gyro horizon / artificial horizon)','Position gyro','Rigidity in space'],
+  ['Turn and slip indicator','Rate gyro','Precession'],
+  ['Turn coordinator','Rate gyro','Precession']
+];
+const ENGS={
+  all:['Tachometer (crankshaft or compressor speed)','Oil temperature indicator','Fuel-pressure indicator with low-pressure warning','Oil-pressure indicator with low-pressure warning','Fuel-quantity indicator (usable fuel in each tank)'],
+  tj:['Turbine or exhaust gas temperature indicator','Fuel-flow indicator','Thrust indicator'],
+  tp:['Turbine or exhaust gas temperature indicator','Fuel-flow indicator','Torque indicator']
+};
+function renderTools(){
+  const LAPSE=[['Jet Standard – 2°C per 1,000 ft',2],['ISA – 1.98°C per 1,000 ft',1.98],['Dry adiabatic – 3°C per 1,000 ft',3],['Saturated adiabatic – 1.5°C per 1,000 ft',1.5]];
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. For real maintenance always use the values and procedures in the approved manual (AMM) for your aircraft and equipment.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>Temperature converter</h3><div class="small">K = C + 273 · F = (9/5 × C) + 32 · C = (F − 32) × 5/9. Type a value in any one box.</div>
+     <label for="tc">Celsius (°C)</label><input type="number" id="tc" step="any" placeholder="e.g. 100">
+     <label for="tf">Fahrenheit (°F)</label><input type="number" id="tf" step="any" placeholder="e.g. 212">
+     <label for="tk">Kelvin (K)</label><input type="number" id="tk" step="any" placeholder="e.g. 373">
+     <div class="result" id="r1">Enter a temperature.</div></div>
+   <div class="card tool"><h3>Lapse rate calculator</h3><div class="small">Temperature at altitude = ground temperature − (lapse rate × altitude ÷ 1,000). Only valid in the troposphere, up to the tropopause.</div>
+     <label for="lg">Ground temperature (°C)</label><input type="number" id="lg" step="any" placeholder="e.g. 15">
+     <label for="la">Altitude (ft)</label><input type="number" id="la" step="any" min="0" placeholder="e.g. 10000">
+     <label for="lr">Lapse rate</label><select id="lr">${LAPSE.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('')}</select>
+     <div class="result" id="r2">Enter a temperature and an altitude.</div></div>
+   <div class="card tool"><h3>ISA table look-up</h3><div class="small">International Standard Atmosphere values from the notes.</div>
+     <label for="ia">Altitude</label><select id="ia">${ISA.map((r,i)=>`<option value="${i}">${r[0].toLocaleString('en-US')} ft</option>`).join('')}</select>
+     <div class="result" id="r3"></div></div>
+   <div class="card tool"><h3>Mach number</h3><div class="small">Mach number M = true airspeed (TAS) ÷ local speed of sound (LSS). Use the same units for both.</div>
+     <label for="mt">True airspeed (TAS)</label><input type="number" id="mt" step="any" min="0" placeholder="e.g. 480">
+     <label for="ms">Local speed of sound (LSS)</label><input type="number" id="ms" step="any" min="0" placeholder="e.g. 600">
+     <div class="result" id="r4">Enter both speeds.</div></div>
+   <div class="card tool"><h3>Pitot-static leak test checker</h3><div class="small">Reduce the system to indicate 1,000 ft on the altimeter, seal it, and watch for 1 minute. A loss of more than 100 ft is not permissible.</div>
+     <label for="ll">Altitude lost in 1 minute (ft)</label><input type="number" id="ll" step="any" min="0" placeholder="e.g. 60">
+     <div class="result" id="r5">Enter the altitude lost.</div></div>
+   <div class="card tool"><h3>Which gyro characteristic?</h3>
+     <label for="gy">Instrument</label><select id="gy">${GYROS.map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('')}</select>
+     <div class="result" id="r6"></div></div>
+   <div class="card tool"><h3>Power plant instruments finder</h3><div class="small">From the notes: instruments for the power plant, by engine type.</div>
+     <label for="en">Engine type</label><select id="en"><option value="tj">Turbojet engine</option><option value="tp">Turboprop engine</option><option value="all">Other engines (the basic set)</option></select>
+     <div class="result" id="r7" style="font-size:15px;font-weight:600;line-height:1.7"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r8"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(7))):'–';
+  const tshow=(c)=>{ if(c<-273){$('#r1').textContent='Below Absolute Zero (about −273°C) – not possible.';return;}
+    const f=9/5*c+32,k=c+273; $('#r1').innerHTML=`${fmt(c)}°C = ${fmt(f)}°F = ${fmt(k)} K`; return {c,f,k};};
+  $('#tc').oninput=()=>{const c=num('tc');if(c===null){$('#r1').textContent='Enter a temperature.';return;}const r=tshow(c);if(r){$('#tf').value=fmt(r.f);$('#tk').value=fmt(r.k);}};
+  $('#tf').oninput=()=>{const f=num('tf');if(f===null){$('#r1').textContent='Enter a temperature.';return;}const c=(f-32)*5/9;const r=tshow(c);if(r){$('#tc').value=fmt(r.c);$('#tk').value=fmt(r.k);}};
+  $('#tk').oninput=()=>{const k=num('tk');if(k===null){$('#r1').textContent='Enter a temperature.';return;}if(k<0){$('#r1').textContent='Below 0 K – not possible.';return;}const c=k-273;const r=tshow(c);if(r){$('#tc').value=fmt(r.c);$('#tf').value=fmt(r.f);}};
+  const lp=()=>{const g=num('lg'),a=num('la'),o=$('#r2'),L=LAPSE[+$('#lr').value];
+    if(g===null||a===null||a<0){o.textContent='Enter a temperature and an altitude.';return;}
+    const t=g-L[1]*a/1000; o.innerHTML=`${fmt(t)}°C at ${fmt(a)} ft<br><span style="font-weight:600;font-size:15px">${fmt(g)} − (${L[1]} × ${fmt(a/1000)}) = ${fmt(t)}°C. Only valid up to the tropopause.</span>`;};
+  ['lg','la'].forEach(i=>$('#'+i).oninput=lp); $('#lr').onchange=lp;
+  const isa=()=>{const r=ISA[+$('#ia').value];let s=`Pressure: ${r[1]} mb (${r[2]} psi)`;if(r[0]===0)s+=`<br>= 29.92 in Hg = 760 mm Hg`;s+=`<br>Density: ${r[3]} kg/cu m (${r[4]} lb/cu ft)`;$('#r3').innerHTML=s;};
+  $('#ia').onchange=isa; isa();
+  const mc=()=>{const t=num('mt'),s=num('ms'),o=$('#r4');
+    if(t===null||s===null||t<0||s<=0){o.textContent='Enter both speeds.';return;}
+    const m=t/s; o.innerHTML=`Mach ${fmt(Math.round(m*1000)/1000)}<br><span style="font-weight:600;font-size:15px">${m<1?'TAS is below the local speed of sound':(m===1?'TAS equals the local speed of sound':'TAS is above the local speed of sound')} (M = ${fmt(t)} ÷ ${fmt(s)})</span>`;};
+  ['mt','ms'].forEach(i=>$('#'+i).oninput=mc);
+  $('#ll').oninput=()=>{const v=num('ll'),o=$('#r5');if(v===null||v<0){o.textContent='Enter the altitude lost.';return;}
+    o.innerHTML=v>100?`<span style="color:var(--bad)">${fmt(v)} ft lost – NOT permissible (more than 100 ft). Find the leak – most occur at fittings.</span>`:`<span style="color:var(--ok)">${fmt(v)} ft lost – acceptable (100 ft or less).</span>`;};
+  const gy=()=>{const g=GYROS[+$('#gy').value];$('#r6').innerHTML=`${g[1]} – uses ${g[2].toLowerCase()}`;};
+  $('#gy').onchange=gy; gy();
+  const en=()=>{const v=$('#en').value;const l=ENGS.all.concat(v==='all'?[]:ENGS[v]);$('#r7').innerHTML=l.map(x=>'• '+x).join('<br>');};
+  $('#en').onchange=en; en();
+  const kv=()=>{$('#r8').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      const tt=tp.title.length>58?tp.title.slice(0,56)+'...':tp.title;
+      text(66,y,tp.id,9,true,GREY); text(104,y,tt,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
