@@ -625,7 +625,7 @@ function topicHTML(t){
   const done=!!S.topics[t.id];
   let body='';
   if(t.purpose) body+=`<div class="lo"><b>Purpose:</b> ${t.purpose}</div>`;
-  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.pts) body+=`<h4 style="margin:14px 0 6px">Key Points</h4><ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
   if(t.paras) body+=t.paras.map(p=>`<p class="pt">${p}</p>`).join('');
   if(t.table){
     body+=`<div class="tblwrap"><table class="t"><tr><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th></tr>`+
