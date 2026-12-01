@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AV.05 Aircraft Basic Electrical Systems – Trainee Tracker</title>
+<title>AV.05 Active-Recall Preview – Aircraft Basic Electrical Systems</title>
 <style>
 :root{
   --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
@@ -505,6 +505,14 @@ const QUESTIONS = {
   {q:`What does the helmet head-tracking system do?`,o:[`Senses head position so information aligns with the line of sight`,`Measures the pilot's pulse and breathing rate in flight`,`Records the pilot's voice for the flight data recorder`,`Locks the helmet to the seat during an emergency landing`],a:0,e:`It senses the pilot's head position accurately, so flight, targeting and weapons information is displayed and aligned with the line of sight.`}
  ]
 };
+
+/* ===== ACTIVE-RECALL LEARN ENRICHMENT ===== */
+const ACTIVE_PURPOSES={"Aircraft Wire":"Recognise aircraft wire construction, specifications and why stranded conductors are used.","Insulation":"Explain how insulation prevents leakage and protects conductors.","Wire Gauge":"Interpret American Wire Gauge sizes correctly.","Twisted Pair Wires":"Explain how twisted pairs reduce electromagnetic interference.","Shielding and Shielded Wire":"Explain how shielding controls EMI and how shields are grounded.","Coaxial Cable":"Identify coaxial cable construction and its use for radio-frequency signals.","Wire Identification":"Interpret aircraft wire markings and use approved manuals to confirm codes.","Circuit Breaker":"Explain overcurrent protection, trip-free operation and safe resetting.","Fuse":"Distinguish fuse types and calculate minimum spare-fuse requirements.","Aircraft Lightings":"Recognise aircraft lighting types and electrical safety precautions.","Relay":"Explain how a low-current control circuit switches a high-current load.","Switch":"Recognise switch types, ratings and installation considerations.","Transformer":"Relate turns ratio to voltage and current transformation.","Diodes and LEDs":"Explain one-way conduction, rectification and light emission.","Direct Current (DC)":"Recognise DC direction, sources and aircraft applications.","DC Source in Aircraft: Batteries":"Identify aircraft battery types, construction and backup functions.","AC Generation in Aircraft":"Identify the aircraft AC generators, buses, voltage and frequency.","Aircraft Inverter":"Explain how an inverter changes DC into AC.","External Power Supply":"Connect and use approved ground electrical power safely.","Auxiliary Power Unit (APU)":"Explain the APU generator as a secondary electrical-power source.","Emergency Power Unit (EPU)":"Explain emergency electrical or hydraulic power on applicable military aircraft.","Three-Phase Systems":"Explain why high-demand aircraft systems use three-phase power.","Busbars and Their Protection":"Explain aircraft power distribution and series circuit protection.","Electrostatic Discharge Sensitive Devices":"Identify ESDS devices and the difference between ESD and ESDS.","Damage Caused by Electrostatic Discharge":"Recognise immediate and latent microscopic ESD damage.","Grounding Personnel and Safe Handling":"Apply grounded mats, wrist straps and ESD-safe transport controls.","Identification of ESDS Devices":"Recognise ESDS labels and connector handling warnings.","Protection and Packaging":"Select approved static-dissipative packaging, shunts and connector covers.","Handling Outside Special Handling Areas":"Apply ESD precautions during line maintenance outside dedicated ESD areas.","F-16 Fighting Falcon":"Identify the roles of the F-16 MFDs and HUD.","AH-64D Apache Longbow":"Explain the IHADSS helmet-mounted display and head-tracking functions."};
+function arPlain(v){return String(v||'').replace(/<[^>]*>/g,'').replace(/^[–-]\s*/,'').replace(/\s+/g,' ').trim();}
+function arPoints(t){const a=[];(t.pts||[]).forEach(x=>a.push(x));(t.groups||[]).forEach(g=>(g.pts||[]).forEach(x=>a.push(x)));(t.tables||[]).forEach(tb=>(tb.rows||[]).forEach(r=>a.push(r.join(': '))));return a.map(arPlain).filter(x=>x.length>16);}
+function enrichLearnTopics(){SECTIONS.forEach(sec=>{const pool=QUESTIONS[sec.id]||[];sec.topics.forEach((t,i)=>{const pts=arPoints(t);t.purpose=ACTIVE_PURPOSES[t.title]||('Review the essential aircraft electrical-system principles for '+t.title.toLowerCase()+'.');t.keyPoints=pts.slice(0,5);t.remember=arPlain(t.warn||t.tip||'Follow approved maintenance data, electrical safety precautions and instructor directions.');const q=pool[i%Math.max(pool.length,1)];if(q)t.recall={q:q.q,options:q.o,answer:q.a,explanation:q.e};});});}
+enrichLearnTopics();
+
 const FINAL_COUNT = 20;
 const KNOWLEDGE_CHECK = [
  {q:`Q1: What is the difference between electrical and electronic components?`, a:`The notes do not give a single definition, but they show two groups. Electrical components – wire, insulation, shielding, circuit breakers, fuses, relays, switches, transformers and lights – carry, control, protect and distribute electrical power. Electronic components – diodes, LEDs, MOSFETs, CMOS ICs and printed circuit boards – are semiconductor devices that process signals. They are the ones sensitive to electrostatic discharge.`},
@@ -604,17 +612,16 @@ function tableHTML(tb){
   return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
 }
 function topicHTML(t){
-  const done=!!S.topics[t.id];
-  let body='';
-  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
-  if(t.tables) body+=t.tables.map(tableHTML).join('');
-  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
-  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
-    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
-    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
-    ${body}
-    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
-}
+    const done=!!S.topics[t.id];
+    let body='';
+    if(t.purpose) body+=`<div class="lo" style="margin:0 0 12px"><b>Purpose:</b> ${t.purpose}</div>`;
+    if(t.keyPoints&&t.keyPoints.length) body+=`<h4 style="margin:14px 0 6px">Key Points</h4><ul>${t.keyPoints.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+    if(t.remember) body+=`<div class="warnbox"><b>Remember:</b> ${t.remember}</div>`;
+    if(t.recall) body+=`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 10px">🧠 Quick Check</h4><p><b>${t.recall.q}</b></p>${t.recall.options.map((o,i)=>`<label style="display:block;margin:7px 0"><input type="radio" name="recall-${t.id}" value="${i}"> ${String.fromCharCode(65+i)}. ${o}</label>`).join('')}<button class="btn" style="margin-top:8px" onclick="checkRecall('${t.id}')">Check Answer</button><div id="recall-${t.id}" class="small" style="margin-top:8px"></div></div>`;
+    return `<div class="topic ${done?'done':''}" id="tp-${t.id}"><button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button><div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>${body}</div></div>`;
+  }
+  function checkRecall(id){const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id));const topic=sec&&sec.topics.find(t=>t.id===id);const selected=document.querySelector(`input[name="recall-${id}"]:checked`);const fb=document.getElementById(`recall-${id}`);if(!selected){fb.innerHTML='Please select an answer first.';return;}if(Number(selected.value)===topic.recall.answer)fb.innerHTML='<b style="color:#137333">✅ Correct.</b> '+topic.recall.explanation;else fb.innerHTML='<b style="color:#b3261e">❌ Not quite.</b> Review the Key Points above and try again.';}
+
 function bindChecks(){
   document.querySelectorAll('.chk').forEach(b=>{
     b.onclick=()=>{
@@ -628,7 +635,7 @@ function bindChecks(){
 }
 function renderLearn(opt){
   const open=opt&&opt.open;
-  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Review the Purpose and Key Points, read the Remember note, answer the Quick Check, then mark the topic complete.</p>`+
   `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
   SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
     <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
