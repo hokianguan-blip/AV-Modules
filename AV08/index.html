@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.08 Radar and Electronic Warfare Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.08</span>
+      <div><h1>Radar and Electronic Warfare Systems</h1><div class="sub">Avionics Module · 8 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.08 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.08) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.08';
+const MODULE_NAME = 'AV.08 Radar and Electronic Warfare Systems';
+const MODULE_HOURS = 8;
+const OUTCOMES = [
+  `Understand the basic principles of radar operation and signal behaviour.`,
+  `Recognise major radar operating modes and their purposes.`,
+  `Understand the basic architecture of airborne radar systems.`,
+  `Recognise the applications of airborne radar systems in aircraft operations.`,
+  `Understand the principles and role of electronic warfare (EW) in aircraft survivability.`
+];
+
+const SECTIONS = [
+  {id:'AV.08.01', title:`Basic Radar Principles`,
+   lo:`Understand what radar is and the basic concept of radio detection and ranging, and how radar transmits radio waves and receives reflected signals.`,
+   topics:[
+    {id:'8.1.01', title:`What is Radar?`, pts:[
+      `<b>RADAR</b> stands for <b>RA</b>dio <b>D</b>etection <b>A</b>nd <b>R</b>anging.`,
+      `Radar is an essential sensor found on almost all aircraft, military or commercial.`,
+      `It is used mainly to <b>sense the external environment</b> of the aircraft, so the flight crew has <b>situational awareness</b>.`]},
+    {id:'8.1.02', title:`Operating Frequencies of Airborne Radar`, pts:[
+      `Radar systems typically operate in a frequency range of a <b>few hundred MHz to tens of GHz</b>. The figure in the notes shows radar at <b>300 MHz to 30 GHz</b>, overlapping with communication and navigation aids.`,
+      `Airborne radar frequency bands are chosen to balance <b>range, resolution, antenna size and atmospheric attenuation</b>.`,
+      `A frequency of <b>1 GHz</b> has a wavelength of about <b>0.3 m</b>. So the <b>higher</b> the operating frequency, the <b>shorter the wavelength</b>, and the <b>smaller the antenna</b> needed.`],
+     tip:`Try the Frequency and wavelength converter in the Tools tab.`},
+    {id:'8.1.03', title:`Atmospheric Attenuation`, pts:[
+      `Another factor is <b>atmospheric attenuation</b> of the electromagnetic spectrum. The peaks of attenuation occur at the <b>resonant frequencies</b> of molecules in the atmosphere:`,
+      `– <b>Water (H<sub>2</sub>O)</b> at <b>22 GHz</b> and <b>185 GHz</b>`,
+      `– <b>Oxygen (O<sub>2</sub>)</b> at <b>60 GHz</b> and <b>120 GHz</b>`,
+      `Attenuation increases with frequency, especially around the absorption bands at <b>22 GHz</b> (water vapour) and <b>60 GHz</b> (oxygen). That is why <b>most radar applications are below 22 GHz</b>.`,
+      `Some radars do use <b>35 GHz</b> (between 22 and 60 GHz) and <b>94 GHz</b> (between 60 and 120 GHz). These are usually niche airborne uses, such as <b>small tracking radars used by missiles for guidance</b>, or <b>fire control radars of certain attack helicopters</b>.`],
+     tip:`Try the Radar frequency checker in the Tools tab.`},
+    {id:'8.1.04', title:`Basic Operating Principles of Radar`, pts:[
+      `<b>Electromagnetic energy is radiated</b> from the radar transmitter.`,
+      `The radiated energy <b>strikes an object</b>, such as another aircraft or the ground, and a portion of it is <b>reflected back as an echo</b>. The echo is received and processed to find the target <b>range and position</b>.`,
+      `The reflected energy is received by the <b>radar receiver</b>, where the signal is processed to decide whether there is a <b>genuine target</b>.`]}
+   ]},
+  {id:'AV.08.02', title:`Major Radar Operating Modes`,
+   lo:`Understand the difference between pulse and continuous-wave radar modes, and recognise how radar operating modes affect detection and tracking performance.`,
+   topics:[
+    {id:'8.2.01', title:`Radar Operating Modes and Pulse Modulation`, pts:[
+      `The notes list these radar operating modes: <b>Pulse radar</b>, <b>Pulse-Doppler radar</b> and <b>Continuous Wave (CW) / Frequency-Modulated Continuous-Wave (FMCW) radar</b>.`,
+      `In pulsed radar operation, the carrier frequency is <b>modulated by the envelope of rectangular pulses</b>.`,
+      `It is like underwater <b>sonar</b>: the rectangular pulses are "pings" sent out by the radar, which then <b>listens for the returns</b> of the reflected waves.`,
+      `Because it transmits, then listens, a pulse radar can use the <b>same antenna</b> for transmission and reception.`],
+     groups:[
+      {h:`The rectangular pulse (from the figure)`, pts:[
+        `<b>Pulse width</b> – how long each pulse lasts.`,
+        `<b>Listening time</b> – the gap between pulses, when the radar listens for returns.`,
+        `<b>Pulse repetition time</b> – the time from the start of one pulse to the start of the next.`]}]},
+    {id:'8.2.02', title:`The Doppler Effect`, pts:[
+      `The Doppler Effect is when the <b>frequency of a wave or signal differs</b> depending on the direction of a moving source – towards or away from the receiver.`,
+      `A moving target makes the echo frequency <b>increase if the target is approaching</b> the radar, and <b>decrease if it is receding</b>.`,
+      `The Doppler frequency shift is <b>proportional to radial velocity</b>. So a radar that measures the shift can give the <b>radial velocity</b> of a target.`,
+      `The shift also lets the radar <b>separate moving targets from stationary targets</b>, even when the echo from unwanted clutter is much more powerful than the echo from the wanted moving target.`,
+      `A pulse radar that uses the Doppler shift to eliminate stationary clutter is called a <b>moving-target indication (MTI) radar</b> or a <b>pulse Doppler radar</b>, depending on the signal waveform parameters.`],
+     tip:`Try the Doppler shift direction tool in the Tools tab.`},
+    {id:'8.2.03', title:`Continuous Wave (CW) Radar`, pts:[
+      `Continuous Wave radars <b>transmit electromagnetic energy continuously</b>.`,
+      `CW radar may use <b>separate transmit and receive antennas</b>, or a <b>shared antenna</b> with suitable isolation devices.`,
+      `A CW radar can find the target's <b>closure velocity</b> from the frequency shift of the return signal.`,
+      `<b>Pulse-Doppler</b> radar is commonly used in modern airborne systems. <b>FMCW</b> radar is typically used for <b>short-range sensing and range measurement</b>.`]}
+   ]},
+  {id:'AV.08.03', title:`Radar System Architecture`,
+   lo:`Understand the basic components of a radar system – transmitter, antenna, receiver and display – and recognise how they work together to form a radar system.`,
+   topics:[
+    {id:'8.3.01', title:`Signal Processing and the Radar Data Processor`, pts:[
+      `The notes show a generic radar architecture: a <b>radar data processor</b>, <b>signal data processor</b>, <b>exciter</b>, <b>transmitter</b>, <b>receiver</b>, <b>antenna</b> and <b>control and display</b>.`,
+      `<b>Signal processing unit:</b> processes the received signals to <b>detect targets</b> and extract parameters such as <b>range and velocity</b>. These are passed to higher-level functions for tracking and system control.`,
+      `<b>Radar data processor:</b> controls the overall operation of the radar. It manages <b>target tracking</b> and keeps the <b>track history</b>.`,
+      `It controls the <b>transmission and reception cycle</b>, and controls the <b>antenna</b> so it points where the user asks.`,
+      `It gets the antenna position from the antenna, and controls the antenna servo. It controls the signal data processor and gets target detection reports from it.`]},
+    {id:'8.3.02', title:`External Interfaces of the Radar Data Processor`, pts:[
+      `<b>Navigation data</b> comes from the navigation systems. This lets the radar find the <b>target's position with respect to the aircraft</b>.`,
+      `<b>Control and display:</b> lets the operator <b>control the radar</b>, and lets the radar <b>display the targets</b> it detected.`]},
+    {id:'8.3.03', title:`Exciter, Transmitter, Receiver and Antenna`, pts:[
+      `<b>Exciter</b> – creates the transmission waveform.`,
+      `<b>Transmitter</b> – amplifies the transmission waveform before it goes to the antenna.`,
+      `<b>Receiver</b> – receives the returned signal and <b>down converts</b> it using the reference signal from the exciter. The down converted signal goes to the signal data processor.`,
+      `<b>Antenna</b> – transmits and receives electromagnetic energy, and controls the <b>direction and scanning</b> of the radar beam.`,
+      `It converts the transmitter waveform into electromagnetic energy that travels through free air. It also converts incoming electromagnetic energy into <b>Radio Frequency (RF) signals</b> for the receiver.`]}
+   ]},
+  {id:'AV.08.04', title:`Applications of Airborne Radars`,
+   lo:`Understand the role of airborne radar systems in navigation, weather detection, terrain awareness and target detection, and how radar applications improve situational awareness and flight safety.`,
+   topics:[
+    {id:'8.4.01', title:`Frequency Spectrum of Airborne Radars`, pts:[
+      `The notes show a frequency spectrum of airborne radars. Reading from lower to higher frequency in the figure: <b>Radar Altimeter</b>, <b>Doppler Radar</b>, <b>Weather Radar</b>, <b>Synthetic Aperture Radar</b> and <b>Fire Control Radar</b>.`,
+      `They all sit within the radar band, above the communications and navigation aids.`]},
+    {id:'8.4.02', title:`Doppler Radar`, pts:[
+      `Doppler radar measures the aircraft's <b>ground speed</b> and its motion relative to the Earth. It may also support navigation functions.`,
+      `It transmits in <b>three or four beams</b> skewed to the front, rear and sides of the aircraft. Ground speed is calculated from the Doppler frequencies of each beam.`,
+      `<b>Advantages:</b> velocity is measured <b>directly with respect to the Earth's surface</b> (the air data system derives velocity from the air mass instead); accurate yet relatively inexpensive equipment; <b>no ground station infrastructure</b> needed.`],
+     groups:[
+      {h:`How ground speed is calculated`, pts:[
+        `The Doppler difference between <b>Beam 1 and Beam 2</b> gives the velocity component <b>along the flight path</b>.`,
+        `The difference between <b>Beam 2 and Beam 3</b> gives the component <b>normal to the flight path</b> – the effect of crosswind.`,
+        `From these two components, the <b>horizontal velocity relative to the ground</b> is calculated.`,
+        `The result can be compared with <b>inertial navigation system</b> readings for a more accurate estimate.`]},
+      {h:`Limits and use`, pts:[
+        `Doppler ground speed is accurate mainly at <b>low speeds and low altitudes</b>.`,
+        `So Doppler radar is typically used on <b>helicopters</b>, not on high-flying aircraft.`]}]},
+    {id:'8.4.03', title:`Radar Altimeter`, pts:[
+      `The radar altimeter measures the <b>altitude of the ground or sea with respect to the aircraft</b> – the height above the terrain directly below.`,
+      `This is different from a barometric or air data altimeter, which gives altitude with respect to <b>sea level</b>.`,
+      `It uses <b>FMCW modulation</b> to calculate the altitude above the terrain.`,
+      `Its information may go to a dedicated display, or to external systems such as the <b>flight management system, enhanced ground proximity warning system and autopilot</b>.`,
+      `It typically operates over a range of <b>0 ft to a maximum of 5,000 ft</b>.`,
+      `The zero reading is typically calibrated to compensate for the height difference between the <b>landing gear and the radar antennae</b>. The height shown is referenced from the antenna position.`]},
+    {id:'8.4.04', title:`Weather Radar`, pts:[
+      `The weather radar mainly <b>alerts the flight crew to bad weather or terrain</b> in the aircraft's flight path. It uses technology similar to Doppler radar, to track and display precipitation and weather intensity ahead.`,
+      `It can detect <b>rain, hail, snow or clouds</b>, and can classify the weather type to a degree by the <b>strength of the return signal</b>. For example, wet hail is the most reflective and drizzle the least.`,
+      `It scans the area ahead and calculates the range and Doppler returns. The Doppler returns show <b>strong turbulence or winds</b>.`,
+      `Weather radars use <b>pulse Doppler</b> modulation, to a maximum range of <b>180 nm</b>. Commonly used range settings are <b>30 to 80 nm</b>.`,
+      `The radar uses <b>aircraft attitude data to stabilise the antenna in pitch and roll</b>, so it keeps scanning the area of interest while the aircraft manoeuvres.`,
+      `The returns can be shown on a <b>dedicated display</b> or overlaid on the <b>navigation display</b>, with <b>colour coding</b> to ease interpretation.`],
+     tables:[{cap:`Weather display colours (from the notes)`, head:[`Colour`,`Weather condition`], rows:[
+       [`Green`,`<b>Light</b> precipitation and little or no turbulence. A possibility of reduced visibility.`],
+       [`Yellow`,`<b>Moderate</b> precipitation. A possibility of low visibility and moderate turbulence.`],
+       [`Red`,`<b>Heavy</b> precipitation, with a possibility of thunderstorms and severe turbulence, which is a threat to the aircraft structure.`]]}],
+     tip:`Try the Weather radar colours tool in the Tools tab.`},
+    {id:'8.4.05', title:`Fire Control Radar (FCR)`, pts:[
+      `The Fire Control Radar is mainly used on <b>military aircraft</b> to search and track aerial targets. It gives <b>target azimuth, target elevation, target velocity and target range</b>.`,
+      `It gives the information needed to calculate a <b>firing solution</b> – how to direct weapons to hit specific targets.`,
+      `The FCR is the <b>most advanced and versatile</b> class of airborne radar, with several operating modes:`],
+     groups:[
+      {h:`FCR modes`, pts:[
+        `<b>Air-to-air Search</b> – surveillance of the space of interest for possible aerial targets. The radar only detects the target position relative to own ship.`,
+        `<b>Air-to-air Tracking</b> – tracks high priority targets. The radar <b>continuously illuminates</b> the target to get its range and velocity. If necessary, it cues or guides weapon systems towards the target.`,
+        `<b>Air-to-air Track While Scan</b> – tracks high priority targets while also scanning for more. The radar must multitask, so tracking quality is <b>poorer</b> than in air-to-air tracking.`,
+        `<b>Air-to-ground Mapping</b> – uses a <b>wide beam</b> to scan the ground and map out its features.`]}]},
+    {id:'8.4.06', title:`Active Electronically Scanned Array (AESA) Radar`, pts:[
+      `AESA radars are <b>active, phased array</b> radars with both transmitter and receiver functions. They are made of many small, solid-state <b>transmit/receive modules (TRMs)</b>.`,
+      `They aim the beam by emitting separate radio waves from each module, which <b>interfere constructively</b> at certain angles in front of the antenna.`,
+      `They improve on older, passive, electronically scanned radars by <b>spreading their emissions across a band of frequencies</b>. This makes them very hard to detect over background noise.`],
+     groups:[
+      {h:`Advantages`, pts:[
+        `<b>Low probability of interception</b>, because the emissions are spread out.`,
+        `<b>High jamming resistance</b>, because the frequency spectrum is spread.`,
+        `<b>Reduced Radar Cross Section (RCS)</b>, as individual elements can be angled differently.`,
+        `Each element uses less power, so the <b>large high-voltage power unit is not needed</b>.`,
+        `<b>More reliable</b>: there are no moving mechanical parts.`,
+        `The whole radar is <b>not lost</b> when an individual element fails.`]},
+      {h:`Disadvantages`, pts:[
+        `The <b>field of view is fixed at 120 degrees</b>.`,
+        `A <b>high volume of signal processing and computation</b> is needed.`]}]}
+   ]},
+  {id:'AV.08.05', title:`Electronic Warfare`,
+   lo:`Understand electronic warfare as the use of the electromagnetic spectrum to gain advantage, and recognise the three basic principles of electronic warfare: detection, disruption and protection.`,
+   topics:[
+    {id:'8.5.01', title:`Electronic Warfare and the Electromagnetic Spectrum`, pts:[
+      `<b>Electronic Warfare (EW)</b> is the use of the <b>electromagnetic (EM) spectrum</b> to gain an advantage over an opponent in modern military operations.`,
+      `Many weapon systems depend on electromagnetic emissions: radio frequency, infrared and electro-optical signals. For communication, radar detection, missile guidance or navigation, <b>whoever controls or manipulates the EM spectrum often controls the battle</b>.`,
+      `Every radar, radio, data link, missile seeker and surveillance system emits or receives electromagnetic waves. In combat, controlling these signals is as important as controlling the airspace.`],
+     groups:[
+      {h:`The electromagnetic spectrum (as listed in the notes)`, pts:[
+        `<b>Radio waves</b> – communication and radar.`,
+        `<b>Microwaves</b> – radar and data links.`,
+        `<b>Infrared</b> – heat signals and IR missiles.`,
+        `<b>Visible light</b> – optical cameras.`,
+        `<b>Ultraviolet, X-ray and gamma rays</b> – not typically used in aircraft communication or radar.`]}]},
+    {id:'8.5.02', title:`The Three Basic EW Principles`, pts:[
+      `Modern fighters use EW in almost every mission – air-to-air, close air support, reconnaissance and suppression of enemy air defences (SEAD).`],
+     groups:[
+      {h:`1. See without being seen (detection)`, pts:[`Detect enemy signals early.`,`Avoid revealing your own emissions.`]},
+      {h:`2. Disrupt or confuse the enemy (disruption)`, pts:[`Jam or deceive enemy radars.`,`Prevent enemy missiles from guiding properly.`]},
+      {h:`3. Protect your own systems (protection)`, pts:[`Make sure your radar and radios still work even under jamming.`]}]},
+    {id:'8.5.03', title:`Electronic Support Measures (ESM)`, pts:[
+      `ESM is the <b>"detective"</b> function of EW. It is the branch of EW concerned with the <b>detection, interception, identification and location</b> of electromagnetic signals, for <b>situational awareness and threat warning</b>.`,
+      `It listens, scans and collects signals in the environment. The aircraft uses ESM to: detect a radar; identify the type of radar; estimate the radar's mode (search, track, missile guidance); find the direction of the radar; and <b>warn the pilot</b>.`,
+      `<b>Why it matters:</b> most radars give off detectable signals when transmitting. So an aircraft with ESM can react <b>before it is detected</b>. It is like hearing someone shout your name from far away, long before they see you.`]},
+    {id:'8.5.04', title:`Electronic Countermeasures (ECM) / Electronic Attack`, pts:[
+      `ECM is the <b>"fighting back"</b> part of EW, also known as <b>Electronic Attack (EA)</b>. It uses electromagnetic energy, directed energy or countermeasures to <b>disrupt, degrade, deceive or deny</b> an enemy's use of the EM spectrum.`,
+      `The goal is to <b>confuse, deceive, deny or defeat</b> the enemy's radar or missile. It makes it harder – or impossible – for the enemy to track, lock or guide a weapon to your aircraft.`],
+     groups:[
+      {h:`Examples`, pts:[
+        `<b>Noise jamming</b> – flooding a radar with fake signals.`,
+        `<b>Deception jamming</b> – tricking a radar into seeing false targets.`,
+        `<b>Flares</b> – distracting IR (heat-seeking) missiles.`,
+        `<b>Chaff</b> – creating large fake radar targets.`,
+        `<b>Active RF jammers (external pod)</b> – degrading or manipulating the radar signal to disrupt tracking and targeting.`]}]},
+    {id:'8.5.05', title:`Electronic Counter-Countermeasures (ECCM) / Electronic Protection`, pts:[
+      `ECCM is <b>self-defence against enemy jamming</b>, also known as <b>Electronic Protection (EP)</b>. It makes sure friendly systems <b>keep working</b> in the presence of enemy Electronic Attack, unintentional interference, or environmental electromagnetic hazards.`,
+      `If the enemy tries to jam your radar or radios, ECCM helps you continue to operate. It keeps friendly sensors working even in dense electronic warfare conditions.`],
+     groups:[
+      {h:`Examples`, pts:[
+        `<b>Frequency hopping</b> – rapidly changing frequencies.`,
+        `<b>LPI (Low Probability of Intercept) radar modes</b> – difficult for an RWR to detect.`,
+        `<b>Adaptive filters</b> – remove jamming signals.`,
+        `<b>Narrow beams</b> – reduce interference.`]}]},
+    {id:'8.5.06', title:`Radar Warning Receiver (RWR)`, pts:[
+      `The RWR is often the <b>first line of defence</b> for a fighter aircraft.`,
+      `A radar works like a flashlight that shines radio waves. If a radar points at you or scans near you, <b>you can detect its "light"</b> even if the radar operator has not detected your aircraft yet.`,
+      `The RWR <b>listens</b> for radar signals; <b>analyses</b> their frequency, strength and modulation; <b>recognises</b> the type of radar from <b>threat libraries</b>; and <b>alerts</b> the pilot with visual symbols and audio tones. The notes show the AN/APR-36(V) display.`,
+      `Most radar-guided missiles and SAMs rely on search radars, tracking radars, target illuminators and active missile seekers.`,
+      `If the RWR sees a radar change from <b>search to track</b> mode, the aircraft is probably being targeted. If it detects <b>missile guidance</b> signals, the situation is critical.`],
+     groups:[
+      {h:`Simplified threat progression`, pts:[
+        `<b>Search mode</b> – the radar is scanning for targets.`,
+        `<b>Track mode</b> – the radar is focusing on one aircraft.`,
+        `<b>Lock-on</b> – exact position and velocity are known.`,
+        `<b>Missile launch</b> – the guidance radar becomes more intense.`,
+        `The RWR warns the pilot at each stage, so countermeasures can be used in time.`]}],
+     tip:`Try the RWR threat progression tool in the Tools tab.`},
+    {id:'8.5.07', title:`Countermeasures Dispensing System (CMDS): Chaff and Flares`, pts:[
+      `The CMDS deploys <b>decoys</b> that confuse radar-guided or infrared-guided missiles.`],
+     groups:[
+      {h:`Chaff (radar decoys)`, pts:[
+        `Chaff is <b>tiny metallic strips or fibres</b> that reflect radar energy.`,
+        `When released, the chaff cloud creates a <b>stronger radar return than the aircraft</b>, and causes the radar or missile seeker to "lock on" to the false target.`,
+        `It is most effective against <b>SAM systems, airborne radar missiles and tracking radars</b>.`]},
+      {h:`Flares (infrared decoys)`, pts:[
+        `Heat-seeking missiles track the <b>hottest object</b> in view, usually the engine exhaust.`,
+        `Flares burn <b>hotter than the aircraft's engines</b>, giving a stronger infrared signature. The missile locks onto the flare instead of the aircraft.`]},
+      {h:`Modes of the CMDS`, pts:[
+        `<b>Automatic</b> – activated by RWR threat detection.`,
+        `<b>Semi-auto</b> – the pilot confirms the dispense.`,
+        `<b>Manual</b> – the pilot triggers the dispenser.`,
+        `It can also dispense in preplanned patterns, depending on the <b>missile type, range, direction and expected seeker behaviour</b>.`]}]},
+    {id:'8.5.08', title:`ECM Pod (EL/L-8212)`, pts:[
+      `The ECM pod is an <b>externally mounted jamming pod</b> that protects against enemy radar systems. The notes show one on wing station 2.`,
+      `<b>Basic principles of jamming:</b> prevent tracking; create false ranges and angles; <b>break lock</b>; prevent missile guidance.`,
+      `Because it is external, it can be <b>upgraded or modified without changing the aircraft structure</b>.`],
+     groups:[
+      {h:`Types of jamming`, pts:[
+        `<b>Noise jamming</b> – overloading the radar with random signals.`,
+        `<b>Deception jamming</b> – creating ghost targets.`,
+        `<b>Range gate pull-off</b> – making the radar track a false range.`,
+        `<b>Velocity gate pull-off</b> – making the radar track a different speed.`]},
+      {h:`When an ECM pod is used`, pts:[
+        `Penetration missions.`,
+        `Escort jamming.`,
+        `Strike package protection.`,
+        `Operating near sophisticated SAM systems.`]}]},
+    {id:'8.5.09', title:`AESA Radar (APG-83) and its ECCM Features`, pts:[
+      `AESA radars are made of <b>hundreds to thousands of small transmit-receive modules (TRMs)</b>.`,
+      `Unlike older radars, AESA beams are <b>steered electronically</b>, are faster, are harder to detect, and resist jamming better.`,
+      `Think of it as a searchlight made of thousands of tiny LEDs, each able to adjust brightness and direction independently.`,
+      `It reduces the probability of detection through advanced waveform and emission control.`],
+     groups:[
+      {h:`ECCM features for survival`, pts:[
+        `<b>Frequency agility</b> – changes frequency hundreds of times per second.`,
+        `<b>LPI</b> (Low Probability of Intercept) – hard for the enemy RWR to detect.`,
+        `<b>Multiple beams</b> – can track many targets at once.`,
+        `<b>High update rate</b> – more accurate against manoeuvring targets.`,
+        `<b>Adaptive nulling</b> – cancels enemy jamming sources.`]}]},
+    {id:'8.5.10', title:`Advanced Interference Blanker Unit (AIBU)`, pts:[
+      `The AIBU supports EW systems. It <b>protects sensitive EW receivers</b> (such as the RWR, MWS and ECM receivers) from being <b>saturated by friendly emissions</b>.`,
+      `It makes sure the EW suite can detect threats <b>without internal interference</b>, and keeps <b>electromagnetic compatibility</b> between EW and non-EW avionics.`,
+      `It makes sure that the several transmitters on the aircraft <b>do not interfere with each other</b>.`,
+      `<b>Why it is needed:</b> a modern fighter has radar, IFF, data links, radios, ECM pods, radar altimeters and missile seekers. Many use <b>overlapping frequencies</b>. If they transmit at the same time, they can blind each other.`],
+     groups:[
+      {h:`How the AIBU works (simple)`, pts:[
+        `A system, e.g. the radar, tells the AIBU: <b>"I am transmitting now."</b>`,
+        `The AIBU tells other sensitive receivers: <b>"Stop listening for a moment."</b>`,
+        `The transmission happens.`,
+        `The receivers go back to normal operation.`]},
+      {h:`This prevents`, pts:[`False signals.`,`Damaged receivers.`,`Missed detections in EW systems.`]}]}
+   ]}
+];
+
+const KEYVALS = [
+  [`Radar frequency range (notes' figure)`,`300 MHz to 30 GHz (a few hundred MHz to tens of GHz)`],
+  [`1 GHz wavelength`,`About 0.3 m. Higher frequency = shorter wavelength = smaller antenna`],
+  [`Atmospheric attenuation peaks`,`Water (H2O): 22 GHz and 185 GHz. Oxygen (O2): 60 GHz and 120 GHz`],
+  [`Why most radar is below 22 GHz`,`Atmospheric attenuation increases with frequency, especially near 22 GHz (water vapour) and 60 GHz (oxygen)`],
+  [`Niche radar frequencies`,`35 GHz and 94 GHz – small missile tracking radars, fire control radars of some attack helicopters`],
+  [`Doppler effect on the echo`,`Approaching target: frequency increases. Receding target: frequency decreases`],
+  [`Doppler radar beams`,`Three or four beams, skewed to the front, rear and sides. Used mainly on helicopters`],
+  [`Radar altimeter range`,`0 ft to a maximum of 5,000 ft, using FMCW. Height above terrain, not sea level`],
+  [`Weather radar range`,`Maximum 180 nm; commonly 30 to 80 nm. Pulse Doppler modulation`],
+  [`Weather colours`,`Green = light; Yellow = moderate; Red = heavy (thunderstorms, severe turbulence)`],
+  [`Fire control radar target data`,`Target azimuth, elevation, velocity and range`],
+  [`AESA field of view`,`Fixed at 120 degrees`],
+  [`Three basic EW principles`,`See without being seen; disrupt or confuse the enemy; protect your own systems`],
+  [`ESM`,`The "detective" – detect, intercept, identify and locate signals; warn the pilot`],
+  [`ECM (Electronic Attack)`,`The "fighting back" – confuse, deceive, deny or defeat the enemy radar or missile`],
+  [`ECCM (Electronic Protection)`,`Self-defence against jamming – frequency hopping, LPI, adaptive filters, narrow beams`],
+  [`RWR threat progression`,`Search, then Track, then Lock-on, then Missile launch`],
+  [`CMDS modes`,`Automatic (RWR threat), Semi-auto (pilot confirms), Manual (pilot triggers)`],
+  [`Chaff / flares`,`Chaff reflects radar energy (radar decoy). Flares burn hotter than the engines (IR decoy)`],
+  [`AIBU`,`Stops onboard transmitters blinding each other: "I am transmitting" then receivers "stop listening"`]
+];
+
+/* Each section quiz has exactly 10 questions. Correct answer is first in each list (a:0); the app shuffles the order. */
+const QUESTIONS = {
+ 'AV.08.01':[
+  {q:`What does RADAR stand for?`,o:[`RAdio Detection And Ranging`,`RAdio Direction And Reception`,`Range And Distance Analysis Receiver`,`Rapid Aircraft Detection And Reporting`],a:0,e:`RADAR stands for RAdio Detection And Ranging.`},
+  {q:`What is the main purpose of radar on an aircraft?`,o:[`To sense the external environment for situational awareness`,`To measure the electrical power that is used by the engines`,`To send voice messages to the controllers on the ground`,`To record the sounds that are heard inside the cockpit`],a:0,e:`Radar is an essential sensor that senses the external environment of the aircraft, so the flight crew has situational awareness.`},
+  {q:`In which frequency range do radar systems typically operate, according to the notes' figure?`,o:[`300 MHz to 30 GHz`,`3 kHz to 300 kHz`,`300 GHz to 3 THz`,`30 THz to 300 THz`],a:0,e:`Radar typically operates from a few hundred MHz to tens of GHz – the figure shows 300 MHz to 30 GHz.`},
+  {q:`About what wavelength does a 1 GHz signal have?`,o:[`About 0.3 m`,`About 3 m`,`About 3 cm`,`About 30 m`],a:0,e:`1 GHz translates to a wavelength of approximately 0.3 m.`},
+  {q:`What happens to the antenna size needed if the radar operating frequency is increased?`,o:[`The wavelength is shorter, so a smaller antenna is needed`,`The wavelength is longer, so a smaller antenna is needed`,`The wavelength is shorter, so a larger antenna is needed`,`The wavelength is longer, so a larger antenna is needed`],a:0,e:`For a higher operating frequency the wavelength decreases and the required antenna size decreases correspondingly.`},
+  {q:`Which molecules cause the attenuation peaks at 22 GHz and 185 GHz?`,o:[`Water (H2O)`,`Oxygen (O2)`,`Nitrogen (N2)`,`Carbon dioxide (CO2)`],a:0,e:`Water at 22 GHz and 185 GHz; oxygen at 60 GHz and 120 GHz.`},
+  {q:`Why are most radar applications found below 22 GHz?`,o:[`Atmospheric attenuation increases with frequency, especially near 22 and 60 GHz`,`Atmospheric attenuation decreases with frequency, so lower ones are not used`,`Antennas for frequencies above 22 GHz are always too large to fit on aircraft`,`Radio waves above 22 GHz cannot pass through the metal skin of an aircraft`],a:0,e:`Attenuation increases with frequency, particularly around absorption bands such as 22 GHz (water vapour) and 60 GHz (oxygen).`},
+  {q:`Which niche uses are given for the 35 GHz and 94 GHz radar frequencies?`,o:[`Small missile tracking radars and fire control radars of some attack helicopters`,`Large weather radars and radar altimeters that are fitted to civil airliners`,`Long-range search radars that are fitted to large transport aircraft`,`Doppler navigation radars that are fitted to high-flying fighter aircraft`],a:0,e:`These are usually limited to niche platforms, such as small tracking radars used by missiles for guidance, or fire control radars of certain attack helicopters.`},
+  {q:`What is the first step in the basic operation of a radar?`,o:[`Electromagnetic energy is radiated from the transmitter`,`The receiver processes the echo to find a genuine target`,`The echo is reflected back from another aircraft`,`The display shows the target position to the crew`],a:0,e:`Energy is radiated from the transmitter, strikes an object, and a portion is reflected back as an echo to the receiver.`},
+  {q:`What does the echo received by the radar let it determine?`,o:[`The target range and position`,`The target colour and size`,`The engine type of the target`,`The speed of sound at the target`],a:0,e:`The echo is received and processed to determine target range and position.`}
+ ],
+ 'AV.08.02':[
+  {q:`In pulsed radar, the carrier frequency is modulated by the envelope of what?`,o:[`Rectangular pulses`,`Sine waves that rise and fall smoothly`,`Triangular waves with a steady slope`,`Random noise from a signal source`],a:0,e:`In pulsed radar operation, the carrier frequency is modulated by the envelope of rectangular pulses.`},
+  {q:`A pulsed radar is described as being like which underwater device?`,o:[`Sonar, which sends pings and listens for returns`,`A hydrophone, which only listens for sounds`,`A depth gauge, which reads the water pressure`,`A compass, which shows the direction of north`],a:0,e:`The rectangular pulses are like pings sent out by sonar, which then listens for the returns of the reflected waves.`},
+  {q:`Why can a pulse radar use the same antenna for transmission and reception?`,o:[`It sends a pulse, then listens for the returns between pulses`,`It sends and receives at exactly the same moment in time`,`It sends on one frequency and receives on a different frequency`,`It has a second receiving antenna hidden inside the first one`],a:0,e:`It sends out a pulse and then listens, so the same antenna can be used for both.`},
+  {q:`In the rectangular pulse figure, what is the "listening time"?`,o:[`The gap between pulses, when the radar listens for returns`,`The length of time that each single pulse lasts for`,`The time from the start of one pulse to the next one`,`The time that the target takes to travel to the radar`],a:0,e:`Pulse width is the length of a pulse, pulse repetition time is start-to-start, and listening time is the gap when the radar listens for returns.`},
+  {q:`What happens to the echo frequency when a target is approaching the radar?`,o:[`It increases`,`It decreases`,`It stays the same`,`It becomes zero`],a:0,e:`A moving target makes the echo frequency increase if it is approaching, and decrease if it is receding.`},
+  {q:`To what is the Doppler frequency shift proportional?`,o:[`The radial velocity of the target`,`The physical size of the target`,`The paint colour of the target`,`The cruising altitude of the target`],a:0,e:`The Doppler shift is proportional to radial velocity, so measuring it gives the target's radial velocity.`},
+  {q:`What else can the Doppler shift be used for?`,o:[`To separate moving targets from stationary clutter`,`To tell the type of weather in front of the radar`,`To measure the air pressure around the aircraft`,`To find the temperature of the target engine`],a:0,e:`It can separate moving targets from stationary targets, even when the clutter echo is much more powerful than the wanted echo.`},
+  {q:`What is a pulse radar that uses the Doppler shift to eliminate stationary clutter called?`,o:[`A moving-target indication (MTI) or pulse Doppler radar`,`A continuous-wave (CW) radar with a shared antenna`,`A frequency-modulated continuous-wave (FMCW) altimeter`,`An active electronically scanned array (AESA) radar`],a:0,e:`It is called an MTI radar or pulse Doppler radar, depending on the signal waveform parameters.`},
+  {q:`How does a Continuous Wave (CW) radar transmit?`,o:[`It transmits electromagnetic energy continuously`,`It transmits one pulse every few seconds`,`It transmits only when a target is detected`,`It transmits only while the antenna is stationary`],a:0,e:`Continuous Wave radars, as the name suggests, transmit continuously. They may use separate transmit and receive antennas, or a shared antenna with isolation devices.`},
+  {q:`For what is FMCW radar typically used?`,o:[`Short-range sensing and range measurement`,`Long-range surveillance of weather ahead`,`Tracking of many targets at the same time`,`Mapping of ground features from a high altitude`],a:0,e:`Pulse-Doppler is commonly used in modern airborne systems, while FMCW is typically used for short-range sensing and range measurement.`}
+ ],
+ 'AV.08.03':[
+  {q:`Which unit creates the transmission waveform?`,o:[`The exciter`,`The receiver`,`The antenna`,`The display`],a:0,e:`The exciter creates the transmission waveform.`},
+  {q:`What does the transmitter do?`,o:[`Amplifies the waveform before it goes to the antenna`,`Creates the first waveform out of a reference signal`,`Shows the detected targets to the operator on a screen`,`Turns the returned signals into tracks of the targets`],a:0,e:`The transmitter amplifies the waveform from the exciter before sending it to the antenna.`},
+  {q:`What does the receiver do with the returned signal?`,o:[`Down converts it using the exciter's reference signal`,`Amplifies it before it goes out of the antenna`,`Stores it in the track history of the data processor`,`Displays it directly on the screen of the cockpit`],a:0,e:`The receiver down converts the returned signal using the reference signal from the exciter, then sends it to the signal data processor.`},
+  {q:`What does the antenna do?`,o:[`Transmits and receives energy, and controls beam direction and scanning`,`Creates the waveform and keeps a track history of all the targets`,`Processes the signals to extract the range and velocity of targets`,`Shows the targets and lets the operator control the whole radar`],a:0,e:`The antenna transmits and receives electromagnetic energy and controls the direction and scanning of the beam.`},
+  {q:`What does the antenna turn incoming electromagnetic energy into?`,o:[`Radio Frequency (RF) signals for the receiver`,`Heat that is carried away through the airframe`,`Light signals for the display unit in the cockpit`,`Sound signals for the headset worn by the pilot`],a:0,e:`It converts incoming electromagnetic energy into RF signals that are processed by the receiver.`},
+  {q:`What does the signal processing unit do?`,o:[`Processes received signals to detect targets and extract range and velocity`,`Controls the transmission and reception cycle of the whole radar system`,`Creates the waveform that the transmitter amplifies for the antenna`,`Points the antenna in whichever direction the user asks for it to point`],a:0,e:`It processes the received signals to detect targets and extract parameters such as range and velocity, which are passed on for tracking and control.`},
+  {q:`Which unit controls the overall operation of the radar?`,o:[`The radar data processor`,`The exciter unit`,`The transmitter`,`The antenna`],a:0,e:`The radar data processor controls overall operation – target tracking, track history, and the transmission and reception cycle.`},
+  {q:`Which unit manages target tracking and keeps the track history?`,o:[`The radar data processor`,`The signal data processor`,`The receiver`,`The control and display`],a:0,e:`The radar data processor manages target tracking and maintains track history.`},
+  {q:`Why does the radar data processor take navigation data from the navigation systems?`,o:[`To find the target position with respect to the aircraft`,`To create the transmission waveform for the exciter`,`To amplify the signals before they reach the antenna`,`To shield the receiver from friendly emissions`],a:0,e:`Navigation data allows the radar to determine the target's position with respect to the aircraft.`},
+  {q:`What does the "control and display" unit allow?`,o:[`The operator to control the radar, and the radar to display detected targets`,`The radar to choose its own frequency without any input from the operator`,`The aircraft to measure its ground speed in three or four separate directions`,`The crew to listen in to the signals that are sent out by enemy radars`],a:0,e:`Control and display lets the operator control the radar and lets the radar display the detected targets.`}
+ ],
+ 'AV.08.04':[
+  {q:`What does Doppler radar measure?`,o:[`The aircraft's ground speed and motion relative to the Earth`,`The height of the aircraft above the terrain that is below it`,`The strength of the rain and the turbulence that is ahead of it`,`The range and velocity of aerial targets for use by weapons`],a:0,e:`Doppler radar measures the aircraft's ground speed and motion relative to the Earth, and may support navigation.`},
+  {q:`How many beams does a Doppler radar transmit?`,o:[`Three or four, skewed to the front, rear and sides`,`One narrow beam, pointed straight down at the ground`,`Two beams, pointed straight ahead and straight up`,`Six beams, spread out evenly in every direction`],a:0,e:`It transmits in three or four beams skewed to the front, rear and sides of the aircraft.`},
+  {q:`What is an advantage of Doppler radar over the air data system?`,o:[`It measures velocity directly with respect to the Earth's surface`,`It measures velocity with respect to the moving mass of the air`,`It needs ground station equipment to work out the right answer`,`It stays accurate at high speed and at very high altitude`],a:0,e:`Velocity is measured directly with respect to the Earth's surface, unlike the air data system, which derives it from the air mass. It also needs no ground station infrastructure.`},
+  {q:`Why is Doppler radar typically used on helicopters?`,o:[`It is accurate mainly at low speeds and low altitudes`,`It is accurate mainly at high speeds and high altitudes`,`It is too heavy to be fitted on high-flying aircraft`,`It only works when the aircraft is hovering`],a:0,e:`Doppler groundspeed accuracy is largely limited to low speeds and altitudes, so it is used on helicopters rather than high-flying aircraft.`},
+  {q:`What does a radar altimeter measure?`,o:[`The height above the terrain directly below the aircraft`,`The height above sea level, as measured by air pressure`,`The speed of the aircraft with respect to the ground`,`The distance to the nearest weather ahead of the aircraft`],a:0,e:`It measures altitude with respect to the ground or sea below, not with respect to sea level like a barometric altimeter.`},
+  {q:`Which modulation and typical range does a radar altimeter use?`,o:[`FMCW, from 0 ft to a maximum of 5,000 ft`,`Pulse Doppler, from 0 ft to a maximum of 180 ft`,`FMCW, from 0 ft to a maximum of 180 nm`,`Pulse Doppler, from 0 nm to a maximum of 5,000 nm`],a:0,e:`The radar altimeter uses FMCW modulation and typically operates from 0 ft to a maximum of 5,000 ft.`},
+  {q:`What is the maximum range of a weather radar, and the commonly used range settings?`,o:[`180 nm maximum; commonly 30 to 80 nm`,`18 nm maximum; commonly 3 to 8 nm`,`1,800 nm maximum; commonly 300 to 800 nm`,`180 ft maximum; commonly 30 to 80 ft`],a:0,e:`Weather radars use pulse Doppler modulation to a maximum range of 180 nm, but 30 to 80 nm is commonly used.`},
+  {q:`What does a red area on the weather radar display mean?`,o:[`Heavy precipitation, with possible thunderstorms and severe turbulence`,`Light precipitation and little or no turbulence at all in the area`,`Moderate precipitation, and a possibility of low visibility ahead`,`Clear air with no precipitation, and no turbulence in the area`],a:0,e:`Green = light; yellow = moderate; red = heavy precipitation with the possibility of thunderstorms and severe turbulence, a threat to the aircraft structure.`},
+  {q:`Which fire control radar mode continuously illuminates a high priority target?`,o:[`Air-to-air tracking`,`Air-to-air search`,`Air-to-air track while scan`,`Air-to-ground mapping`],a:0,e:`In air-to-air tracking, the radar continuously illuminates the target to derive range and velocity, and can cue weapons. Track while scan tracks as well as scans, with poorer tracking quality.`},
+  {q:`Which of these is a disadvantage of AESA radar?`,o:[`The field of view is fixed at 120 degrees`,`It has moving mechanical parts that wear out`,`It needs a large high-voltage power unit`,`It is easy for enemy receivers to detect`],a:0,e:`Disadvantages: a fixed 120° field of view, and a high volume of signal processing. Its advantages include low probability of interception, jamming resistance and no moving parts.`}
+ ],
+ 'AV.08.05':[
+  {q:`What is Electronic Warfare (EW)?`,o:[`The use of the electromagnetic spectrum to gain an advantage over an opponent`,`The use of guns and missiles to destroy the aircraft of an opponent`,`The use of satellites to send messages between the friendly forces`,`The use of radar to measure the weather ahead of an aircraft`],a:0,e:`EW is the use of the electromagnetic (EM) spectrum to gain an advantage over an opponent in modern military operations.`},
+  {q:`Which are the three basic principles of electronic warfare?`,o:[`See without being seen; disrupt or confuse the enemy; protect your own systems`,`Search, track and lock on to the enemy; launch a missile; return to base`,`Transmit, receive and display the signals; store them; send them to the ground`,`Detect weather, avoid terrain and measure the altitude; warn the crew`],a:0,e:`Detection (see without being seen), disruption (disrupt or confuse the enemy) and protection (protect your own systems).`},
+  {q:`What is Electronic Support Measures (ESM) described as?`,o:[`The "detective" – detecting, identifying and locating signals to warn the pilot`,`The "fighting back" – jamming the radars of the enemy aircraft and missiles`,`The "self-defence" – keeping friendly radars working while under enemy jamming`,`The "decoy" – releasing chaff and flares in a preplanned pattern in the sky`],a:0,e:`ESM is the detective function: detection, interception, identification and location of electromagnetic signals for situational awareness and threat warning.`},
+  {q:`What is the goal of Electronic Countermeasures (ECM, or Electronic Attack)?`,o:[`To confuse, deceive, deny or defeat the enemy's radar or missile`,`To keep the friendly radars working while they are under jamming`,`To listen for enemy radar signals without being detected by them`,`To measure the strength of the signals that are received by radars`],a:0,e:`ECM, also called Electronic Attack, uses EM energy or countermeasures to disrupt, degrade, deceive or deny an enemy's use of the spectrum.`},
+  {q:`Which is an example of an ECCM (Electronic Protection) technique?`,o:[`Frequency hopping, which rapidly changes the frequencies`,`Noise jamming, which floods a radar with fake signals`,`Chaff, which makes a large fake radar target`,`Flares, which draw away the heat-seeking missiles`],a:0,e:`ECCM examples: frequency hopping, LPI radar modes, adaptive filters and narrow beams. Noise jamming, chaff and flares are ECM.`},
+  {q:`The RWR detects a radar changing from "search" to "track" mode. What does this suggest?`,o:[`The aircraft is probably being targeted`,`The enemy radar has lost all of its power`,`The enemy radar is looking for another target`,`The aircraft has left the range of the radar`],a:0,e:`A change from search to track mode is a sign the aircraft is being targeted. If missile guidance signals are detected, the situation is critical.`},
+  {q:`What does the RWR do?`,o:[`Listens for radar signals, recognises the type from threat libraries, and alerts the pilot`,`Sends out jamming signals to confuse the enemy radars that are tracking the aircraft`,`Releases chaff and flares whenever a missile threat is detected close to the aircraft`,`Stops the onboard transmitters from interfering with each other during transmissions`],a:0,e:`The RWR listens, analyses frequency, strength and modulation, recognises the radar type from threat libraries, and alerts the pilot with symbols and audio tones.`},
+  {q:`How does chaff work?`,o:[`Tiny metal strips reflect radar energy, giving a stronger return than the aircraft`,`A hot flame burns hotter than the engine, drawing away heat-seeking missiles`,`A jamming pod floods the enemy radar with random signals from outside`,`A receiver is told to stop listening while the other transmitters work`],a:0,e:`Chaff is tiny metallic strips or fibres that reflect radar energy, creating a stronger radar return than the aircraft and causing the radar or seeker to lock on to the false target.`},
+  {q:`Which jamming technique makes a radar track a false range?`,o:[`Range gate pull-off`,`Velocity gate pull-off`,`Noise jamming`,`Frequency agility`],a:0,e:`Range gate pull-off makes the radar track a false range; velocity gate pull-off makes it track a different speed. Noise jamming overloads the radar with random signals.`},
+  {q:`What does the Advanced Interference Blanker Unit (AIBU) do?`,o:[`Tells sensitive receivers to stop listening while another system transmits`,`Detects and identifies the radars of enemy missile systems that are nearby`,`Dispenses chaff and flares in a preplanned pattern when a threat is close`,`Jams the radars of the enemy from a pod that is carried outside the aircraft`],a:0,e:`A system tells the AIBU it is transmitting, and the AIBU tells other sensitive receivers to stop listening for a moment, so onboard transmitters do not blind each other.`}
+ ]
+};
+const FINAL_COUNT = 10;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: What type of waves are used by radar systems?`, a:`Radio waves – electromagnetic energy. Airborne radars typically operate from a few hundred MHz to tens of GHz (the notes' figure shows 300 MHz to 30 GHz).`},
+ {q:`Q2: What is the main difference between pulse radar and continuous-wave radar?`, a:`A pulse radar sends short rectangular pulses and listens for the returns between them, so it can use the same antenna for transmitting and receiving. A continuous-wave radar transmits energy continuously, and can find a target's closure velocity from the frequency shift of the return. It may use separate transmit and receive antennas, or a shared antenna with isolation devices.`},
+ {q:`Q3: Name four basic components of a radar system.`, a:`The transmitter, the antenna, the receiver and the display (control and display). The notes' architecture also includes the exciter, the signal data processor and the radar data processor.`},
+ {q:`Q4: How do airborne radar systems improve flight safety?`, a:`Weather radar alerts the flight crew to bad weather ahead, shown in colours for light, moderate and heavy precipitation. The radar altimeter gives the height above the terrain below to the flight management system, the ground proximity warning system and the autopilot. Doppler radar gives ground speed for navigation. Fire control radar helps military crews detect and track targets. All of this improves situational awareness.`},
+ {q:`Q5: What are the three basic principles of electronic warfare?`, a:`See without being seen (detect enemy signals early and avoid revealing your own emissions); disrupt or confuse the enemy (jam or deceive radars and stop missiles guiding properly); and protect your own systems (keep your radar and radios working even under jamming). In EW terms: ESM, ECM and ECCM.`}
+];
+const SUMMARY = [
+  `Introduces fundamental radar principles and how radar systems detect objects using radio waves.`,
+  `Explains radar operating modes and their impact on detection capabilities.`,
+  `Describes the architecture of airborne radar systems and interaction of major components.`,
+  `Covers the applications of airborne radar in flight safety, navigation, and mission support.`,
+  `Introduces electronic warfare concepts, highlighting protection and survivability in contested electromagnetic environments.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av08_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Each quiz has 10 questions. Pass mark is ${PASS_MARK}% (8 out of 10). You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+const C_LIGHT=3e8; /* m/s – the notes: 1 GHz is about 0.3 m */
+const ABSORB=[['water vapour (H2O)',22],['oxygen (O2)',60],['oxygen (O2)',120],['water vapour (H2O)',185]];
+const NICHE=[35,94];
+const WX={
+  g:['Green','#9bd18c','Light precipitation and little or no turbulence. A possibility of reduced visibility.'],
+  y:['Yellow','#ffe94d','Moderate precipitation. A possibility of low visibility and moderate turbulence.'],
+  r:['Red','#e8392e','Heavy precipitation, with a possibility of thunderstorms and severe turbulence – a threat to the aircraft structure.']
+};
+const STAGES={
+  s:['Search mode','The radar is scanning for targets. The RWR detects the radar signal.'],
+  t:['Track mode','The radar is focusing on ONE aircraft. If the RWR sees search change to track, you are probably being targeted.'],
+  l:['Lock-on','Exact position and velocity are known to the enemy radar.'],
+  m:['Missile launch','The guidance radar becomes more intense. The situation is critical. Use countermeasures in time.']
+};
+const EWT=[
+  ['Detecting and identifying an enemy radar (RWR)','ESM','Detect, identify, locate and warn the pilot – the "detective" (the RWR does this: it listens, analyses and recognises radar types).'],
+  ['Noise jamming','ECM','Electronic Attack – flooding a radar with fake or random signals.'],
+  ['Deception jamming','ECM','Electronic Attack – tricking a radar into seeing false targets (ghost targets).'],
+  ['Range gate pull-off','ECM','Electronic Attack – making the radar track a false range.'],
+  ['Velocity gate pull-off','ECM','Electronic Attack – making the radar track a different speed.'],
+  ['Chaff','ECM','Electronic Attack – tiny metal strips reflect radar energy and make a large fake radar target.'],
+  ['Flares','ECM','Electronic Attack – burn hotter than the engines to distract IR (heat-seeking) missiles.'],
+  ['Active RF jammer (external ECM pod)','ECM','Electronic Attack – degrades or manipulates the radar signal to disrupt tracking and targeting.'],
+  ['Frequency hopping','ECCM','Electronic Protection – rapidly changing frequencies so jamming is hard.'],
+  ['Frequency agility (AESA)','ECCM','Electronic Protection – changes frequency hundreds of times per second.'],
+  ['LPI (Low Probability of Intercept) mode','ECCM','Electronic Protection – hard for the enemy RWR to detect.'],
+  ['Adaptive filters','ECCM','Electronic Protection – remove jamming signals.'],
+  ['Adaptive nulling (AESA)','ECCM','Electronic Protection – cancels enemy jamming sources.'],
+  ['Narrow beams','ECCM','Electronic Protection – reduce interference.']
+];
+function renderTools(){
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. They are for learning only – for real work always use the approved manuals and your instructor's directions.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>Frequency and wavelength</h3><div class="small">The notes: 1 GHz is a wavelength of about 0.3 m. So wavelength (m) = 0.3 ÷ frequency (GHz). Type a value in either box.</div>
+     <label for="wf">Frequency (GHz)</label><input type="number" id="wf" step="any" min="0" placeholder="e.g. 10">
+     <label for="wl">Wavelength (metres)</label><input type="number" id="wl" step="any" min="0" placeholder="e.g. 0.03">
+     <div class="result" id="r1" style="font-size:15px;line-height:1.6">Enter a frequency or a wavelength.</div></div>
+   <div class="card tool"><h3>Radar frequency checker</h3><div class="small">Is it in the typical radar range (300 MHz to 30 GHz)? Where are the nearest atmospheric absorption peaks?</div>
+     <label for="rf">Frequency (GHz)</label><input type="number" id="rf" step="any" min="0" placeholder="e.g. 10">
+     <div class="result" id="r2" style="font-size:15px;line-height:1.6">Enter a frequency.</div></div>
+   <div class="card tool"><h3>Doppler shift direction</h3><div class="small">What happens to the echo frequency?</div>
+     <label for="dp">The target is…</label><select id="dp"><option value="a">Approaching the radar</option><option value="r">Receding from the radar</option></select>
+     <div class="result" id="r3" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Weather radar colours</h3>
+     <label for="wx">Colour on the display</label><select id="wx">${Object.entries(WX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+     <div class="result" id="r4" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>RWR threat progression</h3>
+     <label for="st">Stage</label><select id="st">${Object.entries(STAGES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+     <div class="result" id="r5" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>ESM, ECM or ECCM?</h3><div class="small">Choose a technique to see which part of electronic warfare it belongs to.</div>
+     <label for="ew">Technique</label><select id="ew">${EWT.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('')}</select>
+     <div class="result" id="r6" style="font-size:15px;line-height:1.6"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r7"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(6))):'–';
+  const lenTxt=m=>m>=1?`${fmt(m)} m`:(m>=0.01?`${fmt(m*100)} cm`:`${fmt(m*1000)} mm`);
+  // Frequency <-> wavelength
+  const wShow=(g)=>{ const m=C_LIGHT/(g*1e9); $('#r1').innerHTML=`${fmt(g)} GHz ↔ wavelength ${lenTxt(m)} (${fmt(m)} m)<br><span style="font-weight:600;font-size:14px">Higher frequency = shorter wavelength = smaller antenna.</span>`; return m;};
+  $('#wf').oninput=()=>{const g=num('wf');if(g===null||g<=0){$('#r1').textContent='Enter a frequency or a wavelength.';return;}const m=wShow(g);$('#wl').value=fmt(m);};
+  $('#wl').oninput=()=>{const m=num('wl');if(m===null||m<=0){$('#r1').textContent='Enter a frequency or a wavelength.';return;}const g=C_LIGHT/m/1e9;wShow(g);$('#wf').value=fmt(g);};
+  // Radar frequency checker
+  const rf=()=>{const g=num('rf'),o=$('#r2');
+    if(g===null||g<=0){o.textContent='Enter a frequency.';return;}
+    let lines=[];
+    if(g<0.3) lines.push(`<b>Below</b> the typical radar range (300 MHz to 30 GHz).`);
+    else if(g>30) lines.push(`<b>Above</b> the typical radar range (300 MHz to 30 GHz).`);
+    else lines.push(`<b>Within</b> the typical radar range (300 MHz to 30 GHz).`);
+    const nic=NICHE.find(n=>Math.abs(g-n)<=n*0.03);
+    if(nic) lines.push(`${nic} GHz is a <b>niche</b> radar frequency: small tracking radars used by missiles for guidance, or fire control radars of certain attack helicopters.`);
+    else if(g<22 && g>=0.3) lines.push(`Below 22 GHz – where most radar applications are found.`);
+    else if(g>=22 && g<=30) lines.push(`Between 22 and 30 GHz – close to the 22 GHz water vapour absorption peak.`);
+    let best=ABSORB[0];ABSORB.forEach(a=>{if(Math.abs(g-a[1])<Math.abs(g-best[1]))best=a;});
+    const d=Math.abs(g-best[1]);
+    lines.push(d<=best[1]*0.03?`<b>Very close</b> to the ${best[1]} GHz ${best[0]} absorption peak – high atmospheric attenuation.`:`Nearest absorption peak: ${best[1]} GHz, ${best[0]} (${fmt(d)} GHz away).`);
+    o.innerHTML=lines.join('<br>');};
+  $('#rf').oninput=rf;
+  // Doppler
+  const dp=()=>{$('#r3').textContent=$('#dp').value==='a'?'The echo frequency INCREASES. The shift is proportional to the radial velocity.':'The echo frequency DECREASES. The shift is proportional to the radial velocity.';};
+  $('#dp').onchange=dp; dp();
+  // Weather
+  const wx=()=>{const w=WX[$('#wx').value];$('#r4').innerHTML=`<span class="sw" style="background:${w[1]}"></span><b>${w[0]}</b> – ${w[2]}`;};
+  $('#wx').onchange=wx; wx();
+  // RWR
+  const st=()=>{const s=STAGES[$('#st').value];$('#r5').innerHTML=`<b>${s[0]}</b> – ${s[1]}`;};
+  $('#st').onchange=st; st();
+  // EW
+  const ew=()=>{const e=EWT[+$('#ew').value];$('#r6').innerHTML=`<b>${e[1]}</b><br><span style="font-weight:600;font-size:14px">${e[2]}</span>`;};
+  $('#ew').onchange=ew; ew();
+  const kv=()=>{$('#r7').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      const tt=tp.title.length>58?tp.title.slice(0,56)+'...':tp.title;
+      text(66,y,tp.id,9,true,GREY); text(104,y,tt,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
