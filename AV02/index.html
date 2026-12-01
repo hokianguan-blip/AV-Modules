@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AV.02 EWIS and Related Accessories – Trainee Tracker</title>
+<title>AV.02 Active-Recall Preview – EWIS and Related Accessories</title>
 <style>
 :root{
   --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
@@ -708,6 +708,32 @@ const QUESTIONS = {
   {q:`What does a 26 VDC fuse holder indicating cap look like?`,o:[`Flat and white`,`Domed`,`Flat (not white)`,`Domed and white`],a:0,e:`115 VAC caps are domed; 26 VAC caps are flat; 26 VDC caps are flat and white.`}
  ]
 };
+
+/* ===== ACTIVE-RECALL LEARN ENRICHMENT ===== */
+const ACTIVE_PURPOSES={"Joints, Bolts and Bolt Assembly":"Select and install aircraft joint fasteners correctly.","Screws":"Secure components using the correct screw type and installation method.","Nuts and Anchor Nuts":"Select and use aircraft nuts and anchor nuts correctly.","Self-Locking Nuts":"Maintain a secure threaded connection under vibration.","Washers":"Provide bearing, spacing, locking or surface protection in a fastener assembly.","Locking Devices":"Prevent screw-type fasteners from loosening in service.","Wire Locking":"Prevent drilled fasteners from rotating loose.","Sealing Compounds – Types, Mixing and Curing":"Select, mix and cure aircraft sealing compounds correctly.","Sealant Application Procedure":"Prepare surfaces and apply aircraft sealant correctly.","O-Rings and Backup Rings":"Install seals that prevent leakage and extrusion.","Precautions and Defects":"Prepare for wiring-loom inspection and recognise common defects.","Types of Inspection and Criteria":"Distinguish GVI, DET and SDI inspection levels.","Wire Looms and Inspection of Wire Bundles":"Form, support and inspect aircraft wire bundles safely.","Wire Groups, Bundles and Routing":"Route and separate wiring to reduce common-cause damage.","Cable Protection, Drainage and Support":"Protect wiring from heat, moisture, movement and mechanical damage.","Cable Clamps, Loop Clamps and Standoffs":"Support cable bundles and prevent chafing or contact.","Bend Radius, Looms and Ties":"Form and secure wiring looms without damaging cables.","Lacing, High Vibration Areas and Breakouts":"Secure wiring correctly in vibration zones and at breakouts.","Installation of Cable Bundles":"Install cable bundles with correct access, protection and clearance.","Cable Clamps and Conduit":"Secure bundles and protect them inside approved conduit.","Particular Recommendations and Reinstallation":"Preserve approved EWIS routing, separation and cleanliness during maintenance.","General Cleaning and Contamination":"Control electrical-system contamination before cleaning.","Internal and External Contamination":"Remove contamination according to its source and location.","Typical Cleaning Method and Recommendations":"Clean aircraft wiring systematically and safely.","Solvent Safety":"Handle cleaning solvents safely and in controlled quantities.","Types of Solvent":"Choose an approved cleaning material for known contamination.","Cleaning a Contaminated Bundle":"Clean surface or deep bundle contamination without losing support.","Types of Contamination and Safety Checks":"Determine contamination depth and verify circuit safety before energising.","Degreasing Agents":"Remove grease, oil, carbon and hydraulic contamination from compatible components.","Protection and First Aid":"Select PPE and respond correctly to degreaser exposure.","Wire Protection, Insulation and Sleeving":"Protect EWIS against abrasion, heat and electromagnetic interference.","Component (Circuit) Protection and Fuses":"Protect wiring and equipment from excessive current.","Circuit Breakers":"Interrupt and isolate overloaded or short-circuited electrical circuits."};
+function plainText(v){return String(v||'').replace(/<[^>]*>/g,'').replace(/^[–-]\s*/,'').replace(/\s+/g,' ').trim();}
+function topicSourcePoints(t){
+  const a=[];
+  (t.pts||[]).forEach(x=>a.push(x));
+  (t.groups||[]).forEach(g=>(g.pts||[]).forEach(x=>a.push(x)));
+  (t.tables||[]).forEach(tb=>(tb.rows||[]).forEach(r=>a.push(r.join(': '))));
+  return a.map(plainText).filter(x=>x.length>16);
+}
+function enrichLearnTopics(){
+  SECTIONS.forEach(sec=>{
+    const pool=QUESTIONS[sec.id]||[];
+    sec.topics.forEach((t,i)=>{
+      const points=topicSourcePoints(t);
+      t.purpose=ACTIVE_PURPOSES[t.title]||('Review the essential practices for '+t.title.toLowerCase()+'.');
+      t.keyPoints=points.slice(0,5);
+      t.remember=plainText(t.warn||t.tip||'Follow the approved AMM, SWPM/ESPM, task instructions and instructor directions.');
+      const q=pool[i%Math.max(pool.length,1)];
+      if(q) t.recall={q:q.q,options:q.o,answer:q.a,explanation:q.e};
+    });
+  });
+}
+enrichLearnTopics();
+
 const FINAL_COUNT = 20;
 const KNOWLEDGE_CHECK = [
  {q:`Q1: What is the purpose of wire locking and O-ring installation when securing aircraft components?`, a:`Wire locking keeps nuts, bolts and screws from unscrewing – the wire is new, taut and routed to oppose loosening. A correctly installed O-ring (with the right pinch, in an undamaged groove) seals against leakage. Together they prevent loosening, leakage or failure.`},
@@ -811,15 +837,28 @@ function tableHTML(tb){
 function topicHTML(t){
   const done=!!S.topics[t.id];
   let body='';
-  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
-  if(t.tables) body+=t.tables.map(tableHTML).join('');
-  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  if(t.purpose) body+=`<div class="lo" style="margin:0 0 12px"><b>Purpose:</b> ${t.purpose}</div>`;
+  if(t.keyPoints&&t.keyPoints.length) body+=`<h4 style="margin:14px 0 6px">Key Points</h4><ul>${t.keyPoints.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.remember) body+=`<div class="warnbox"><b>Remember:</b> ${t.remember}</div>`;
+  if(t.recall){
+    body+=`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 10px">🧠 Quick Check</h4><p><b>${t.recall.q}</b></p>${t.recall.options.map((opt,i)=>`<label style="display:block;margin:7px 0"><input type="radio" name="recall-${t.id}" value="${i}"> ${String.fromCharCode(65+i)}. ${opt}</label>`).join('')}<button class="btn" style="margin-top:8px" onclick="checkRecall('${t.id}')">Check Answer</button><div id="recall-${t.id}" class="small" style="margin-top:8px"></div></div>`;
+  }
   return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
     <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
     <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
-    ${body}
-    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+    ${body}</div></div>`;
 }
+
+function checkRecall(id){
+  const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id));
+  const topic=sec&&sec.topics.find(t=>t.id===id);
+  const selected=document.querySelector(`input[name="recall-${id}"]:checked`);
+  const feedback=document.getElementById(`recall-${id}`);
+  if(!selected){feedback.innerHTML='Please select an answer first.';return;}
+  if(Number(selected.value)===topic.recall.answer){feedback.innerHTML='<b style="color:#137333">✅ Correct.</b> '+topic.recall.explanation;}
+  else{feedback.innerHTML='<b style="color:#b3261e">❌ Not quite.</b> Review the Key Points above and try again.';}
+}
+
 function bindChecks(){
   document.querySelectorAll('.chk').forEach(b=>{
     b.onclick=()=>{
@@ -833,7 +872,7 @@ function bindChecks(){
 }
 function renderLearn(opt){
   const open=opt&&opt.open;
-  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Review the Purpose and Key Points, read the Remember note, answer the Quick Check, then mark the topic complete.</p>`+
   `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (18 hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
   SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
     <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
