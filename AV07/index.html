@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.07 Aircraft Radio Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.07</span>
+      <div><h1>Aircraft Radio Systems</h1><div class="sub">Avionics Module · 8 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.07 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.07) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.07';
+const MODULE_NAME = 'AV.07 Aircraft Radio Systems';
+const MODULE_HOURS = 8;
+const OUTCOMES = [
+  `Understand the basic principles of radio wave propagation used in aviation communications.`,
+  `Identify the function and installation considerations of aircraft radio antennas.`,
+  `Understand the operation and purpose of aircraft communication systems.`,
+  `Understand the function and importance of the Cockpit Voice Recorder (CVR).`,
+  `Understand the role of static dischargers in reducing radio interference.`,
+  `Recognise the importance of bonding, insulation, shielding, and suppression in preventing electromagnetic interference.`
+];
+
+const SECTIONS = [
+  {id:'AV.07.01', title:`Radio Waves Propagation`,
+   lo:`Understand radio wave propagation and how radio waves travel through the atmosphere, and identify factors that affect radio signal strength and quality, including line-of-sight limitations.`,
+   topics:[
+    {id:'7.1.01', title:`Radio Propagation`, pts:[
+      `Radio propagation is the behaviour of radio waves as they travel, or are propagated, from one point to another, or into various parts of the atmosphere.`,
+      `As a form of <b>electromagnetic radiation</b>, radio waves are affected by <b>reflection, refraction, diffraction, absorption, polarization and scattering</b>.`,
+      `Aircraft radio systems mainly use <b>line-of-sight</b> propagation (VHF/UHF) and, for long-range communication, <b>skywave</b> propagation (HF).`,
+      `<b>Line-of-sight</b> means radio waves travel in a straight line from the transmitting antenna to the receiving antenna, with slight bending due to atmospheric refraction.`,
+      `Many factors affect how radio waves propagate. They are decided by the <b>medium</b> the waves travel through and the <b>objects</b> that may appear in the path.`,
+      `The properties of the path the radio signals propagate along govern the <b>level and quality of the received signal</b>.`],
+     groups:[
+      {h:`Four types of propagation (from the figure in the notes)`, pts:[
+        `<b>Ground wave</b> – travels following the contour of the Earth.`,
+        `<b>Skywave</b> – reflected by the charged particles in the ionosphere.`,
+        `<b>Troposcatter</b> – scattered by the turbulence in the troposphere.`,
+        `<b>Line-of-sight</b> – travels directly, in practically a straight line.`]}]},
+    {id:'7.1.02', title:`The Radio Spectrum and Aviation Frequencies`, pts:[
+      `In aviation, a variety of radio waves are used for communication. The figures in the notes show the radio spectrum, including the range of common aviation radio frequencies and their uses.`,
+      `The bands run from Very Low Frequency (VLF) at 3 kHz up to Extremely High Frequency (EHF) at 300 GHz.`,
+      `VHF communication (118–137 MHz) uses line-of-sight. HF communication (2–30 MHz) uses sky waves for long range.`],
+     tables:[{cap:`Radio bands and aviation uses (from the chart in the notes)`, head:[`Band`,`Range`,`Aviation uses shown in the chart`], rows:[
+       [`EHF – Extremely high`,`30 to 300 GHz`,`None shown`],
+       [`SHF – Super high`,`3 to 30 GHz`,`Weather radar 9.375 GHz · Doppler NAV 8.8 GHz · Radar altimeter 4.3 GHz`],
+       [`UHF – Ultra high`,`300 MHz to 3 GHz`,`GPS 1.6 GHz · Transponder 1030 and 1090 MHz · DME 960–1215 MHz · Glideslope 328–336 MHz`],
+       [`VHF – Very high`,`30 to 300 MHz`,`VHF comm 118–137 MHz · VHF NAV (VOR) 108–118 MHz · FM broadcast 88–108 MHz · Marker beacons 75 MHz`],
+       [`HF – High`,`3 to 30 MHz`,`HF comm 2–30 MHz`],
+       [`MF – Medium`,`300 kHz to 3 MHz`,`AM broadcast 550–1800 kHz · NDBs 190–535 kHz · ADF 200–1600 kHz`],
+       [`LF – Low`,`30 to 300 kHz`,`Loran C 100 kHz`],
+       [`VLF – Very low`,`3 to 30 kHz`,`None shown`]]}],
+     tip:`Try the Frequency band finder in the Tools tab.`}
+   ]},
+  {id:'AV.07.02', title:`Radio Antenna`,
+   lo:`Understand the purpose and function of aircraft radio antennas, and recognise the importance of correct antenna location and handling during maintenance.`,
+   topics:[
+    {id:'7.2.01', title:`Aircraft Antennas and Their Location`, pts:[
+      `An aircraft has many radio antennas installed on its fuselage. They must be <b>handled with care</b> during all maintenance activities.`,
+      `Before removing any antenna, refer to the correct <b>Aircraft Maintenance Manual (AMM)</b> for that antenna.`,
+      `The <b>Technical Order (TO)</b> gives a comprehensive guide to removal and installation procedures.`],
+     groups:[
+      {h:`Navigation antennas shown on the A330 figure`, pts:[
+        `Radar, TCAS, GPS 1 and 2, ADF 1 and 2.`,
+        `ATC 1 and 2, DME 1 and 2, marker.`,
+        `LOC (dual), glide slope (dual), radio altimeter 1 and 2.`]},
+      {h:`Types of aircraft antenna (the figure in the notes)`, pts:[
+        `The figure shows an <b>ELT</b> antenna, a <b>SATCOM</b> antenna, an <b>ADF</b> antenna and a <b>VHF</b> antenna on top of the fuselage.`]}],
+     warn:`Always refer to the Aircraft Maintenance Manual (AMM) for maintenance procedures.`},
+    {id:'7.2.02', title:`Antenna Replacement Procedure (Example)`, pts:[
+      `<b>Isolate power:</b> disconnect the correct circuit breaker(s) and <b>collar</b> the pulled breakers. This isolates electrical power, to prevent injury to personnel and damage to avionics equipment.`,
+      `<b>Remove sealant:</b> antennas on the fuselage typically have aerodynamic sealant on their flanges. Remove it with an <b>approved sealant removal tool</b>. Do not use a sharp tool on the aircraft skin – prevent scribe marks.`,
+      `<b>After removal:</b> install proper <b>dust caps</b> on the connectors. Clean the antenna flange and base with an approved cleaning solvent.`,
+      `Cover all opened aircraft skin with protection, to prevent <b>water and Foreign Object Debris (FOD)</b> ingression. Discard all debris and clean the work area.`,
+      `Install a <b>component holding tag</b> on the removed antenna.`,
+      `<b>New antenna:</b> make sure all <b>gaskets and corrosion inhibiting compound</b> are available. Refer to the correct AMM before installation, and make sure the circuit breakers are pulled and tagged.`,
+      `Clean the area with approved solvent. Install new gasket(s), apply corrosion inhibiting compound, and install the antenna as the AMM says.`,
+      `Apply aerodynamic sealant, and make sure it is <b>fully cured</b>.`,
+      `A <b>Return-to-Service (RTS) test</b> must be done by authorised and qualified maintenance personnel, as approved procedures say, after installation or replacement of an antenna.`]}
+   ]},
+  {id:'AV.07.03', title:`Aircraft Communication Systems`,
+   lo:`Understand the basic operation of aircraft radio communication systems, and identify common systems such as VHF, HF and satellite communications.`,
+   topics:[
+    {id:'7.3.01', title:`Very High Frequency (VHF) Communication`, pts:[
+      `The VHF communication system gives <b>primary line-of-sight voice and data communication</b> between aircraft and ground stations. It also allows communication between aircraft.`,
+      `It operates in the VHF aeronautical frequency range of <b>118.000 MHz to 136.975 MHz</b>.`],
+     groups:[
+      {h:`Each VHF system has`, pts:[
+        `A VHF antenna.`,
+        `A VHF communication transceiver.`,
+        `A Radio Tuning Panel (RTP) or Radio Management Panel (RMP).`]},
+      {h:`The figures in the notes`, pts:[
+        `A Radio Management Panel (A330) and a Radio Tuning Panel (B777), each with <b>active</b> and <b>standby</b> frequency windows.`,
+        `The A320 AMM figure showing the VHF antenna locations and installation.`]}]},
+    {id:'7.3.02', title:`High Frequency (HF) Communication`, pts:[
+      `The HF communication system allows voice communication over <b>longer distances than line-of-sight</b> radio systems. It is used to talk to ground stations, or to other aircraft on long over-water flights.`,
+      `It operates in the HF aeronautical communication band between <b>2.000 MHz and 29.999 MHz</b>.`,
+      `HF uses <b>sky waves</b> for long range. The HF signals pass into the <b>ionized layers</b> of the atmosphere, which refract the signals back towards the Earth.`,
+      `Sky wave distances depend on <b>frequency, time of day and aircraft altitude</b>. <b>Skips</b> are the areas between sky wave reflections.`,
+      `For short range, HF signals also go directly to ground stations and other aircraft (the direct ground wave).`],
+     groups:[
+      {h:`The HF communication system has`, pts:[
+        `A common HF antenna.`,
+        `An HF antenna coupler.`,
+        `An HF communication transceiver.`,
+        `A Radio Tuning Panel (RTP) or Radio Management Panel (RMP).`]},
+      {h:`Location (the figure in the notes)`, pts:[
+        `The HF communication antenna and the left and right HF antenna couplers are in the <b>vertical stabiliser</b>.`]}]},
+    {id:'7.3.03', title:`Maintenance Tips: VHF and HF Antennas and Transceivers`, pts:[
+      `<b>Ground test:</b> when you do the VHF or HF communication test, make sure the airplane is <b>not in or near any large metal structures</b>. On the ground, communication is degraded by aircraft position, or blocked by RF signal attenuation from ground equipment and structures. If the voice quality is not satisfactory, move the airplane to a better position and run the test again.`,
+      `<b>Top VHF antenna:</b> make sure the coaxial connector does not go back through the hole in the fuselage – attach it to something to prevent this. Do <b>not pull on the antenna coaxial cable</b>. Carefully move the antenna and disconnect the coaxial connector, to prevent damage to the cable.`,
+      `<b>Transceivers:</b> when you remove a VHF or HF transceiver, do <b>not touch the connector pins</b> or other conductors. Electrostatic discharge can damage the transceiver.`],
+     warn:`<b>Do not transmit with the HF system while you refuel or defuel</b> – an explosion can cause injuries and damage.<br><b>Keep personnel at least 6 feet away</b> from the vertical stabilizer when the HF system transmits – RF energy can injure people.<br><b>Remove electrical power</b> from each HF system before you open the access panel for the HF antenna coupler – HF signals can cause electrical shock.`},
+    {id:'7.3.04', title:`Selective Calling (SelCal)`, pts:[
+      `The SelCal system tells the flight crew that there is a <b>call from a ground station</b> on a communication transceiver.`,
+      `It monitors all incoming signals, so the flight crew does <b>not need to continuously monitor</b> the radio channels.`,
+      `Each aircraft has a <b>different SelCal code</b>. A ground station sends this code with a signal to contact an aircraft. When the aircraft receives its own code, several <b>flight deck indications</b> come on to alert the crew. The notes show a SelCal placard with the aircraft's code.`,
+      `To reset the indications, the crew pushes the <b>CALL</b> light on the audio control panel, or pushes the microphone switch for the related radio.`],
+     groups:[
+      {h:`The SelCal decoder`, pts:[
+        `Monitors audio from the communication transceivers.`,
+        `Identifies the SelCal signal that is the same as its own code.`,
+        `Causes the flight deck indications for a call.`]}]},
+    {id:'7.3.05', title:`Satellite Communication (SatCom)`, pts:[
+      `The SatCom system uses a satellite network, ground stations and aircraft satellite communication equipment to send and receive <b>data and voice messages</b>.`,
+      `It gives <b>higher quality</b> data and voice signals for passengers and crew, over <b>longer distances</b> than VHF or HF.`,
+      `<b>Satellites act as relay stations</b> between the ground stations and the aircraft.`,
+      `The ground station connects the SatCom system to the ground-based <b>ACARS</b> and to public telephone networks.`],
+     warn:`Remove the power from the SatCom high gain antenna – RF energy can injure people. The high gain antenna weighs about 70 pounds (32 kg): take care when you move it, because if it falls, injury and damage can occur.`},
+    {id:'7.3.06', title:`Emergency Locator Transmitter (ELT)`, pts:[
+      `The ELT system <b>automatically sends emergency signals</b> when it senses a large change in the aircraft velocity.`,
+      `The flight crew can also start the ELT <b>manually</b> at the flight deck with a switch on a control panel.`,
+      `It sends homing signals to Search and Rescue (SAR) crews on the VHF and UHF emergency channels.`,
+      `It sends a <b>swept tone</b> on the VHF and UHF emergency channels (<b>121.5 and 243.0 MHz</b>). It also sends <b>digital data every 50 seconds on the 406 MHz</b> channel.`,
+      `The ELT also sends emergency signals to <b>satellite receivers</b>. The satellites send the signal to a ground station. Satellite systems find the ELT location using <b>Doppler shift</b> and signal processing.`,
+      `The ground station sends the information to the <b>Mission Control Centre (MCC)</b>, which sends alert data to a <b>Rescue Coordination Centre (RCC)</b>.`,
+      `The figure of the Honeywell RESCU 406 AFN shows an aluminium case of about 3 kg, a lithium battery (5 cells) with 50 hours of operation, usually located in the rear fuselage.`],
+     groups:[
+      {h:`The ELT system has`, pts:[
+        `The Emergency Locator Transmitter.`,
+        `A mount/programming unit.`,
+        `A control panel (the figure shows ON, ARMED and TEST/RESET positions).`,
+        `A blade antenna.`]}]},
+    {id:'7.3.07', title:`Aircraft Communications, Addressing and Reporting System (ACARS)`, pts:[
+      `ACARS is a <b>two-way digital data link</b> for sending <b>short messages</b> between the aircraft and ground stations, through the <b>VHF-3</b> communication system. When the VHF link is not available, it uses <b>satellite (SATCOM)</b> to Ground Earth Stations (GES).`,
+      `It sends or receives automatically or manually generated reports and messages. It supports <b>operational, maintenance and system status data</b> between the aircraft and ground support systems.`,
+      `It collects fault logs and pilot reports in real time, as well as real-time warnings and failures in aircraft systems. It automatically reports vital flight and routine information.`,
+      `The information is relayed through ground stations to a <b>central computer</b> (Singapore for SITA, or Chicago for ARINC), where the data is converted into airline messages.`,
+      `A ground network (<b>SITA for Europe, ARINC for the USA</b>) sends the data from the ground receiver to the airline's main base.`,
+      `<b>ARINC</b> (Aeronautical Radio Incorporated) operates ACARS. <b>SITA</b> (Societe Internationale de Telecommunications Aeronautiques) operates AIRCOM.`],
+     groups:[
+      {h:`The aircraft system in the figure`, pts:[
+        `Satcom and VHF connect to the <b>ACARS Management Unit</b>.`,
+        `The unit is linked to the aircraft systems, a printer, and the MCDU in the flight deck.`]}]}
+   ]},
+  {id:'AV.07.04', title:`Cockpit Voice Recorder (CVR)`,
+   lo:`Understand the function and purpose of the Cockpit Voice Recorder, and recognise the importance of CVR data for incident and accident investigation.`,
+   topics:[
+    {id:'7.4.01', title:`Function and Components of the CVR`, pts:[
+      `When it is activated, manually or automatically, the voice recorder system <b>continuously records</b> these flight deck sounds: <b>flight crew communications, conversations and aural warnings</b>.`,
+      `The system keeps the <b>last 120 minutes</b> of audio. The recorded audio is used for <b>post-incident inspection</b>.`],
+     groups:[
+      {h:`The voice recorder system has`, pts:[
+        `The cockpit voice recorder unit – usually located at the <b>aft cabin</b>.`,
+        `The cockpit voice recorder panel – in the <b>flight deck</b>.`,
+        `The cockpit voice recorder microphone – in the <b>flight deck</b>.`]}]},
+    {id:'7.4.02', title:`CVR Panel Functions and Underwater Locator Beacon`, pts:[
+      `The <b>erase</b> function is enabled only when the aircraft is <b>on the ground</b>, under safe conditions such as the <b>parking brake set</b> and <b>weight-on-wheels</b>.`,
+      `The <b>test</b> switch starts a test of the voice recorder system.`,
+      `The panel also has a status light and a headphone jack (the figure in the notes).`,
+      `An <b>Underwater Locator Beacon (ULB)</b> is on the front panel of the CVR. It <b>activates automatically when submerged</b> and sends location signals for search and recovery operations.`],
+     tip:`CVR data is important for incident and accident investigation.`}
+   ]},
+  {id:'AV.07.05', title:`Static Dischargers`,
+   lo:`Understand how static electricity is generated on aircraft in flight, and the function of static dischargers in reducing radio frequency interference.`,
+   topics:[
+    {id:'7.5.01', title:`Static Electricity`, pts:[
+      `Static electricity is created by the <b>friction of air</b> with an aircraft in flight. The charge stays still until it builds up enough to discharge – and Radio Frequency Interference (RFI) is usually generated when it does, as the accumulated charge is neutralised.`,
+      `Aircraft can build up <b>positive or negative</b> static charges in flight, from interaction with air, precipitation and atmospheric conditions.`,
+      `High electrostatic potentials can build up on aircraft surfaces during flight, which may lead to electrical discharge.`]},
+    {id:'7.5.02', title:`Static Dischargers`, pts:[
+      `The airplane has static dischargers to <b>reduce the amount of static electricity</b> on the airplane surfaces. This makes sure there is <b>little or no interference</b> with the radio receiver antennas.`,
+      `They give a <b>controlled discharge path</b> to dissipate accumulated electrical charge from the aircraft surfaces.`,
+      `The <b>rod</b> is made of a <b>resistive (conducting) material</b> connected to a <b>metal base</b>. The base has an electrical connection with the airplane surface.`,
+      `There are <b>trailing edge</b> and <b>tip</b> dischargers. Tip dischargers are slightly smaller than trailing edge dischargers.`,
+      `Static dischargers will <b>not work if they are not properly bonded</b> to the aircraft.`],
+     groups:[
+      {h:`Static discharger maintenance tasks`, pts:[
+        `Removal and installation of the static discharger.`,
+        `Removal and installation of the static discharger base.`,
+        `Inspection/check of the static discharger base.`,
+        `Inspection/check of the static discharger.`]}]},
+    {id:'7.5.03', title:`Static Discharger Removal`, pts:[
+      `<b>Step 1</b> – Depressurize the main hydraulic system.`,
+      `<b>Step 2</b> – Remove electrical power.`,
+      `<b>Step 3</b> – Access the defective static discharger.`,
+      `<b>Step 4</b> – Loosen the static discharger setscrew [2].`,
+      `<b>Step 5</b> – Remove the discharger [1] from the discharger base.`,
+      `<b>Step 6</b> – If necessary, put the main hydraulic system back to its usual condition.`,
+      `The notes show tip dischargers with screw or rivet installation.`],
+     warn:`Make sure hydraulic pressure is removed and hydraulic and electrical power are not supplied – otherwise the flight control surfaces can move and injure people or damage equipment. Make sure personnel and equipment are clear of the elevator surfaces before you remove hydraulic pressure to the PCUs – the surface lowers slowly.`},
+    {id:'7.5.04', title:`Static Discharger Installation and Megohmmeter Test`, pts:[
+      `<b>Step 1</b> – Depressurize the main hydraulic system. <b>Step 2</b> – Remove electrical power.`,
+      `<b>Step 3</b> – Inspect and test the discharger before installation. Do a <b>visual inspection</b>. <b>Replace</b> the discharger if it is broken or damaged, or if the metal pins are <b>broken, blunt or bent</b>.`,
+      `<b>Step 4</b> – Install the setscrew into the discharger, then install the discharger [1] into the discharger base. Tighten the setscrew [2] to the <b>AMM value</b>, and make sure the discharger is attached correctly on the base.`],
+     groups:[
+      {h:`Megohmmeter precautions (possible fuel vapours)`, pts:[
+        `Use a megohmmeter such as the <b>COM-6457</b> or equivalent: <b>500 VDC</b> test voltage and a maximum <b>5 milliampere</b> short circuit current.`,
+        `<b>Do not use</b> the megohmmeter in the area adjacent to or below a wing fuel tank vent – a <b>five foot (1.524 m) diameter column</b>, from the vent to the ground.`,
+        `<b>Do not use</b> it <b>0 to 18 inches (457 mm) above the ground</b> in the area around the airplane.`]},
+      {h:`Test in a safe location`, pts:[
+        `Move the static discharger to a safe location for the test.`,
+        `The area is well ventilated.`,
+        `Metal work stands are grounded.`,
+        `The megohmmeter is plugged into a grounded receptacle.`,
+        `The megohmmeter is insulated from the metal work stands.`]}],
+     warn:`Obey the megohmmeter precautions – if you do not, an explosion or fire can occur. Also, do not use the compound with plastic-based materials: it will not bond correctly, the discharger will come off, and equipment can be damaged.`},
+    {id:'7.5.05', title:`Lightning and the Lightning Strike Inspection`, pts:[
+      `Lightning strikes can affect airline operations and cause delays. Strikes to aircraft are relatively common, but rarely cause a significant effect on continued safe operation. Lightning protection helps avoid delays and reduces the significance of a strike.`,
+      `Aircraft may <b>intercept or trigger</b> lightning discharges, with current entering and leaving at extremities such as leading and trailing edges. The lightning current travels along the aircraft and exits to the ground.`,
+      `In metal structures, lightning damage usually shows as <b>pits, burn marks or small circular holes</b>, grouped in one place or spread over a large area. <b>Burned or discoloured skin</b> also shows lightning damage.`,
+      `Direct effects include <b>melt-through, resistive heating, pitting, burn marks around fasteners</b> and missing structure at extremities such as the vertical stabiliser, wing tips and horizontal stabiliser edges.`,
+      `The structure can also be <b>crushed by shock waves</b>. <b>Bonding straps</b> can be crushed by the high electromagnetic forces – another sign of a strike.`,
+      `If lightning strikes an aircraft, a <b>lightning-strike conditional inspection</b> must be done to find the <b>entrance and exit points</b>. Examine the structure carefully to find all the damage.`]}
+   ]},
+  {id:'AV.07.06', title:`Bonding and Insulation`,
+   lo:`Understand the purpose of bonding and insulation in aircraft electrical systems, and recognise how proper bonding reduces static charge build-up and interference.`,
+   topics:[
+    {id:'7.6.01', title:`Purpose of Bonding`, pts:[
+      `<b>Bonding</b> is the electrical connection between aircraft metal components, to keep them at <b>equal electrical potential</b> and give a <b>low-resistance path</b> for current.`,
+      `Bonding connections are made of screws, nuts, washers, clamps and <b>bonding jumpers</b>.`,
+      `Bonding also gives the low-resistance <b>return path</b> for single-wire electrical systems.`,
+      `The low-resistance path equalises electrical potential and safely dissipates electrical charge when the aircraft is grounded.`,
+      `An aircraft can be highly charged with static electricity in flight. If it is not properly bonded, the metal parts do not all hold the same charge, and a <b>difference of potential</b> exists between metal surfaces.`,
+      `If the resistance between insulated metal surfaces is high enough, charges can build up, and the potential difference could become high enough to cause a <b>spark</b>. This is a <b>fire hazard</b> and causes <b>radio interference</b>.`,
+      `Bonding also gives <b>lightning protection</b>, letting the current pass through the airframe with minimum arcing.`,
+      `<b>Static dischargers will not work</b> if they are not properly bonded. There must be a conductive path from all parts of the airplane to the dischargers.`]},
+    {id:'7.6.02', title:`Bonding Techniques`, pts:[
+      `Bond or ground parts to the <b>primary aircraft structure</b>, where practicable.`,
+      `Make bonding or grounding connections so that <b>no part of the structure is weakened</b>.`,
+      `Bond parts <b>individually</b>, if possible.`,
+      `Install bonding or grounding connections against <b>smooth, clean surfaces</b>.`,
+      `Install them so that vibration, expansion, contraction or relative movement in normal service does not break or loosen the connection.`,
+      `Install them in <b>protected areas</b> whenever possible.`,
+      `Keep bonding jumpers <b>as short as practicable</b>, so that the resistance of each connection does not exceed <b>0.003 ohm</b>.`,
+      `The jumper must not interfere with moving parts such as surface controls, and normal movement must not damage the jumper.`]},
+    {id:'7.6.03', title:`Testing Bonds and Grounds`, pts:[
+      `The resistance across a bonding or grounding jumper must be <b>0.1 ohm or less</b> for general electrical bonding, whether using jumpers or where metal parts are directly attached.`,
+      `Where bonding of <b>Radio Frequency (RF) components</b> is required, the resistance should be a maximum of <b>0.0025 ohm (2.5 milliohms)</b> (reference MIL-STD-464).`,
+      `The test is made <b>after the mechanical connection is completed</b>. It is a <b>milli-ohmmeter</b> reading of the overall resistance between the cleaned areas of the object and the structure.`],
+     tip:`Try the Bond resistance checker in the Tools tab.`},
+    {id:'7.6.04', title:`Bonding Test`, pts:[
+      `For a bond with a jumper, or a designated ground wire, the <b>control point</b> used to measure the resistance must be:`,
+      `– In the <b>cleaned area</b> for the terminal`,
+      `– <b>0.25 inch maximum</b> from the terminal`,
+      `<b>Two points</b> are used to calibrate the meter to <b>zero ohms</b>: one point on one side of the cleaned area, and the other on the opposite side of the same cleaned area.`,
+      `The notes show types of aircraft bonding jumper, the electrical bonding process, and a bonding meter (Megger BT51).`],
+     warn:`Do not use a bonding meter on a squib or an electro-explosive device.`},
+    {id:'7.6.05', title:`Insulation Test`, pts:[
+      `All the current sent along a conductive wire should reach its destination, but in the real world some is lost. Wires are covered with a resistant sheathing, but some current can still escape – like a leak in a water pipe.`,
+      `<b>Testing</b> shows whether the insulation is performing at an effective and safe level. Routine testing can find problems before they cause injury or equipment failure.`,
+      `Insulation can deteriorate from <b>excess heat or cold, moisture, vibration, dirt, oil and corrosive vapours</b>, so routine insulation testing is needed.`,
+      `The test measures the <b>resistance to current flow</b> across the insulation.`,
+      `A <b>high</b> resistance means very little current is escaping. A <b>low</b> resistance means a significant amount of current may be leaking through and along the insulation.`,
+      `By applying a given voltage to a conductor, Ohm's Law (R = V / I) gives a numerical resistance value. The notes show a Megger insulation tester (MIT420).`]}
+   ]},
+  {id:'AV.07.07', title:`Shielding and Suppression`,
+   lo:`Understand the causes of electromagnetic interference (EMI), and how shielding and suppression techniques reduce radio interference.`,
+   topics:[
+    {id:'7.7.01', title:`Electromagnetic Interference (EMI)`, pts:[
+      `<b>Electromagnetic Interference (EMI)</b>, also called <b>Radio-Frequency Interference (RFI)</b> when in the radio frequency range, is a disturbance made by an external source that affects an electrical circuit by <b>electromagnetic induction, electrostatic coupling or conduction</b>.`,
+      `The disturbance may degrade the performance of the circuit, or even stop it working.`,
+      `EMI from passenger-carried <b>Portable Electronic Devices (PEDs)</b> on commercial aircraft has been reported as responsible for unusual events in flight.`,
+      `PEDs produce <b>uncontrolled electromagnetic emissions</b> that could interfere with aircraft systems. Aircraft systems are tested to rigorous electromagnetic standards, to control their electromagnetic characteristics and compatibility.`,
+      `<b>Noise</b>, or interference, is undesirable electrical signals that distort or interfere with the wanted signal. It can be <b>transient</b> (temporary) or constant. Unpredictable transient noise is caused by, for example, <b>lightning</b>.`,
+      `It is important to keep interference to a minimum, to avoid signal loss and data transmission problems.`,
+      `EMI is reduced using <b>shielding, filtering, grounding, bonding and proper cable routing</b>.`]},
+    {id:'7.7.02', title:`Shielded Wire`, pts:[
+      `To protect against the unwanted effect of interference, wires may be <b>shielded</b>.`,
+      `The insulated wire is covered with a <b>braid of tinned copper or aluminium</b>, and this braid is often covered with an abrasion-resisting <b>nylon outer cover</b>.`,
+      `The shielding may be grounded at <b>one or both ends</b>, depending on the system design, to control EMI.`]},
+    {id:'7.7.03', title:`EMI Shielding and Coaxial Cable`, pts:[
+      `EMI shields stop electromagnetic waves being emitted by whole designs or circuits.`,
+      `A shield is made by putting a <b>metallic barrier</b> in the path of the electromagnetic waves, between the source of the radiation and the device to be protected.`,
+      `One use of EMI shielding is <b>cable shielding</b>, commonly used for data and signal cables.`,
+      `A <b>coaxial cable</b> has an inner single copper conductor, an insulating layer, then another conductive layer (a fine woven braid for flexibility, or thin metallic foil), then a thin outer insulating jacket.`,
+      `Coaxial cables are used in a frequency range of <b>20 kHz to 50 GHz</b>.`,
+      `To keep electrical interference out of your coaxial cabling, keep coaxial cables and coaxial cable splitters <b>at least six inches from electrical cables</b>.`]},
+    {id:'7.7.04', title:`EMI Suppression Filters`, pts:[
+      `<b>Shields</b> contain EMI within an area, and also stop EM radiation from entering that area. <b>Filters</b> control EM energy travelling through conductors.`,
+      `Filters target specific noise sources, and are placed at specific points in a circuit to control current flow at various frequencies.`,
+      `An EMI filter has two kinds of component that work together: <b>capacitors</b> and <b>inductors</b>.`,
+      `<b>Capacitors</b> give a <b>low-impedance path</b> for high-frequency noise, diverting the unwanted interference to <b>ground</b>.`,
+      `<b>Inductors</b> <b>oppose rapid changes in current</b> and restrict the flow of high-frequency interference.`,
+      `They redirect high-frequency current that would cause interference away from a circuit and feed it into inductors arranged in series. Ideally the inductors diminish the interference to nothing.`]},
+    {id:'7.7.05', title:`Twisted Pairs`, pts:[
+      `The simplest way to reduce <b>magnetically induced interference</b> is to use <b>twisted pair</b> wires. This applies to both shielded (STP) and unshielded (UTP) cables.`,
+      `Twisting forces the wires close together, <b>reducing the loop area</b> and so the induced voltage. Because the currents flow in minimum loop areas, magnetic field generation is also reduced.`,
+      `Twisted pairs work better as the <b>number of twists per unit length</b> increases.`]}
+   ]}
+];
+
+const KEYVALS = [
+  [`VHF communication range`,`118.000 MHz to 136.975 MHz (line-of-sight)`],
+  [`HF communication range`,`2.000 MHz to 29.999 MHz (sky waves, long range)`],
+  [`VHF navigation (VOR) range`,`108 to 118 MHz`],
+  [`ELT emergency frequencies`,`Swept tone on 121.5 and 243.0 MHz; digital data on 406 MHz every 50 seconds`],
+  [`CVR recording time`,`The last 120 minutes of audio`],
+  [`CVR erase function`,`Only on the ground, under safe conditions: parking brake set and weight-on-wheels`],
+  [`HF transmission safety distance`,`At least 6 feet from the vertical stabilizer`],
+  [`HF warning`,`Do not transmit with HF while refuelling or defuelling`],
+  [`SatCom high gain antenna weight`,`About 70 pounds (32 kg) – take care when moving it`],
+  [`ACARS ground networks`,`SITA (Europe), ARINC (USA). Central computers: Singapore (SITA), Chicago (ARINC)`],
+  [`Megohmmeter for static dischargers`,`500 VDC test voltage, maximum 5 mA short circuit current`],
+  [`Megohmmeter – do not use`,`Below or next to a wing fuel tank vent (5 ft / 1.524 m diameter column), or 0 to 18 inches (457 mm) above the ground around the airplane`],
+  [`Bonding jumper – each connection`,`Not more than 0.003 ohm`],
+  [`General electrical bond`,`0.1 ohm or less`],
+  [`RF component bond`,`0.0025 ohm (2.5 milliohms) maximum (MIL-STD-464)`],
+  [`Bond test control point`,`In the cleaned area, 0.25 inch maximum from the terminal`],
+  [`Bonding meter warning`,`Do not use on a squib or electro-explosive device`],
+  [`Coaxial cable frequency range`,`20 kHz to 50 GHz`],
+  [`Coaxial cable separation`,`At least six inches from electrical cables`],
+  [`EMI reduced by`,`Shielding, filtering, grounding, bonding and proper cable routing`]
+];
+
+/* Each section quiz has exactly 10 questions. Correct answer is first in each list (a:0); the app shuffles the order. */
+const QUESTIONS = {
+ 'AV.07.01':[
+  {q:`What is radio propagation?`,o:[`The behaviour of radio waves as they travel from one point to another`,`The way a radio wave is first made inside a transmitter circuit`,`The speed at which a receiver can be tuned from one channel to another`,`The strength of a signal at the output stage of a transmitting antenna`],a:0,e:`Radio propagation is the behaviour of radio waves as they travel, or are propagated, from one point to another, or into various parts of the atmosphere.`},
+  {q:`Which phenomena affect radio waves, as a form of electromagnetic radiation?`,o:[`Reflection, refraction, diffraction, absorption, polarization and scattering`,`Rotation, compression, expansion, magnetisation, vibration and erosion`,`Conduction, convection, evaporation, condensation, freezing and melting`,`Induction, rectification, amplification, oscillation, filtering and mixing`],a:0,e:`Radio waves are affected by reflection, refraction, diffraction, absorption, polarization and scattering.`},
+  {q:`Which type of propagation do VHF and UHF aircraft radio systems mainly use?`,o:[`Line-of-sight propagation`,`Skywave propagation from the ionosphere`,`Ground wave propagation along the Earth`,`Scattering by turbulence in the troposphere`],a:0,e:`VHF/UHF systems mainly use line-of-sight propagation. HF uses skywave propagation for long range.`},
+  {q:`Which type of propagation do HF systems use for long-range communication?`,o:[`Skywave propagation, refracted by the ionosphere`,`Line-of-sight propagation along a straight path`,`Ground wave propagation along the aircraft skin`,`Direct waves that pass through the Earth itself`],a:0,e:`For long-range communication, HF uses skywave propagation.`},
+  {q:`What does line-of-sight propagation mean?`,o:[`Waves travel directly from the transmitting to the receiving antenna`,`Waves bounce off the ionosphere and return to the Earth again`,`Waves follow the curve of the Earth for very long distances`,`Waves are scattered in every direction by the weather overhead`],a:0,e:`Radio waves travel in a straight line from the transmitting antenna to the receiving antenna, with slight bending due to atmospheric refraction.`},
+  {q:`What governs the level and quality of a received radio signal?`,o:[`The properties of the path the radio signal propagates along`,`The colour and the paint finish on the aircraft antenna`,`The number of crew who are listening to the radio set`,`The age of the radio set that is mounted in the aircraft`],a:0,e:`The properties of the path – the medium and the objects in it – govern the level and quality of the received signal.`},
+  {q:`What reflects a skywave back towards the Earth?`,o:[`Charged particles in the ionosphere`,`Turbulence in the lower troposphere`,`The curved contour of the Earth's surface`,`The cloud layer that is found at low altitude`],a:0,e:`A skywave is reflected by the charged particles in the ionosphere.`},
+  {q:`What is troposcatter?`,o:[`Waves scattered by turbulence in the troposphere`,`Waves reflected by the charged ionosphere layers`,`Waves that follow the contour of the Earth`,`Waves that travel in practically a straight line`],a:0,e:`Troposcatter is scattered by the turbulence in the troposphere.`},
+  {q:`Which aviation use is shown at 1030 and 1090 MHz on the frequency chart?`,o:[`The transponder`,`The glideslope`,`The marker beacons`,`The weather radar`],a:0,e:`The transponder uses 1030 and 1090 MHz (UHF).`},
+  {q:`Which frequency range is shown for VHF communication on the aviation chart?`,o:[`118 to 137 MHz`,`108 to 118 MHz`,`88 to 108 MHz`,`190 to 535 kHz`],a:0,e:`VHF comm is 118–137 MHz. VHF NAV (VOR) is 108–118 MHz, FM broadcast 88–108 MHz and NDBs 190–535 kHz.`}
+ ],
+ 'AV.07.02':[
+  {q:`Before removing any antenna, what must you refer to?`,o:[`The correct Aircraft Maintenance Manual (AMM) for that antenna`,`The colour code that is printed on the nearest of the labels`,`The notes that the last technician left behind in the hangar`,`The checklist that the flight crew used on the last sortie`],a:0,e:`Refer to the correct AMM for the antenna. The Technical Order (TO) gives a comprehensive removal and installation guide.`},
+  {q:`Why are the circuit breakers disconnected and collared before antenna work?`,o:[`To isolate power and prevent injury and damage to avionics`,`To stop the antenna from moving while it is being unbolted`,`To save the battery power while the aircraft is parked`,`To clear any fault messages from the maintenance computer`],a:0,e:`This isolates electrical power, to prevent injury to personnel and damage to avionics equipment.`},
+  {q:`How is aerodynamic sealant removed from an antenna flange?`,o:[`With an approved sealant removal tool – never a sharp tool`,`With a sharp scriber, taking great care not to cut the skin`,`With a wire brush that is rubbed across the aircraft skin`,`With a hot air gun that is held close to the antenna flange`],a:0,e:`Use an approved sealant removal tool. Do not use a sharp tool on the aircraft skin – prevent scribe marks.`},
+  {q:`What is fitted to the connectors after the antenna is removed?`,o:[`Proper dust caps on the connectors`,`A coat of aerodynamic sealant on each pin`,`A turn of insulation tape around the cable`,`A new ground wire fitted to the pins`],a:0,e:`Install proper dust caps on the connectors after the antenna is removed.`},
+  {q:`Why is the opened aircraft skin covered during antenna work?`,o:[`To prevent water and FOD from getting in`,`To stop the sealant from curing far too quickly`,`To keep the skin from losing its paint colour`,`To hide the open hole from the next inspector`],a:0,e:`Cover all opened skin to prevent water and Foreign Object Debris (FOD) ingression.`},
+  {q:`What is fitted to the removed antenna?`,o:[`A component holding tag`,`A coat of corrosion inhibiting compound`,`A new gasket on each of the flanges`,`A strip of the aerodynamic sealant`],a:0,e:`Install a component holding tag on the removed antenna.`},
+  {q:`What must be ready before a new antenna is installed?`,o:[`New gaskets and corrosion inhibiting compound`,`A spare set of VHF transceivers on board`,`A fully charged battery on the ground power`,`A second technician with a sharp scraper tool`],a:0,e:`Make sure all gaskets and corrosion inhibiting compound are available, then follow the AMM.`},
+  {q:`After the aerodynamic sealant is applied, what must you make sure?`,o:[`It is fully cured`,`It is left wet so it can spread`,`It is wiped off the flange again`,`It is painted over while it is wet`],a:0,e:`Apply aerodynamic sealant and ensure the sealant is fully cured.`},
+  {q:`Which test is done after an antenna is installed or replaced?`,o:[`A Return-to-Service (RTS) test by authorised, qualified personnel`,`A visual check by the person who fitted the new antenna`,`A static discharger test with a megohmmeter on the skin`,`A leak test of the pitot and static lines on the aircraft`],a:0,e:`An RTS test must be done by authorised and qualified maintenance personnel, as approved procedures say.`},
+  {q:`Which antennas are shown on the A330 navigation antennas figure?`,o:[`Radar, TCAS, GPS, ADF, DME, marker and radio altimeter antennas`,`Only the VHF and HF communication antennas on the fuselage`,`Only the static dischargers on the wing and tail trailing edges`,`Only the ELT and the CVR microphone inside the flight deck`],a:0,e:`The figure shows radar, TCAS, GPS 1/2, ADF 1/2, ATC 1/2, DME 1/2, marker, LOC, glide slope and radio altimeter 1/2 antennas.`}
+ ],
+ 'AV.07.03':[
+  {q:`What is the VHF aeronautical communication frequency range?`,o:[`118.000 to 136.975 MHz`,`2.000 to 29.999 MHz`,`121.5 to 243.0 MHz`,`960 to 1215 MHz`],a:0,e:`VHF communication operates from 118.000 MHz to 136.975 MHz. HF is 2.000 to 29.999 MHz.`},
+  {q:`How does HF communication reach beyond line-of-sight?`,o:[`Sky waves are refracted back to Earth by ionized layers`,`Signals follow the straight line between the two antennas`,`Signals pass through the Earth between the two stations`,`Satellites relay the signals between the two stations`],a:0,e:`HF signals pass into the ionized layers of the atmosphere, which refract them toward the Earth.`},
+  {q:`In HF communication, what are "skips"?`,o:[`The areas between sky wave reflections`,`The short breaks in a long voice message`,`The points where an antenna is grounded to the skin`,`The channels that a radio skips when it is scanning`],a:0,e:`Skips are the areas between sky wave reflections.`},
+  {q:`What is the warning about the HF system and refuelling?`,o:[`Do not transmit with HF while refuelling or defuelling – an explosion can occur`,`Do not tune the VHF set while the engines are running on the ground at idle`,`Do not switch on the ELT while the aircraft is parked inside of the hangar`,`Do not use the SelCal decoder while any of the aircraft doors are open`],a:0,e:`Do not transmit with the HF system while you refuel or defuel – an explosion can injure personnel and damage equipment.`},
+  {q:`How far must personnel stay from the vertical stabilizer when the HF system transmits?`,o:[`At least 6 feet`,`At least 6 inches`,`At least 60 feet`,`At least 16 feet`],a:0,e:`Keep a minimum of 6 feet away – RF energy from the HF antenna can injure personnel.`},
+  {q:`Why must you not touch the connector pins of a VHF or HF transceiver?`,o:[`Electrostatic discharge can damage the transceiver`,`The pins carry a high voltage that can burn the skin`,`Skin oil makes the pins stick when plugging them in`,`The pins are very sharp and can cut the fingers`],a:0,e:`If you touch these conductors, electrostatic discharge can damage the transceiver.`},
+  {q:`What does the SelCal system do?`,o:[`Tells the crew a ground station is calling, so they need not monitor the radio all the time`,`Records all of the conversations on the flight deck for use after an incident`,`Sends the location of the aircraft to the rescue centres after a crash occurs`,`Prints out short messages from the ground on the printer in the flight deck`],a:0,e:`SelCal informs the flight crew of a call from a ground station, so they do not need to continuously monitor the radio channels.`},
+  {q:`How does the SatCom system send voice and data messages?`,o:[`Through satellites that act as relay stations to ground stations`,`Through ground waves that follow the curve of the Earth`,`Through sky waves that reflect from the ionosphere`,`Through line-of-sight links between two nearby aircraft`],a:0,e:`Satellites act as relay stations between the ground stations and the aircraft.`},
+  {q:`What signals does an ELT send?`,o:[`A swept tone on 121.5 and 243.0 MHz, and digital data on 406 MHz`,`Voice messages on 118 to 137 MHz and data on 2 to 30 MHz`,`Digital data on 1030 and 1090 MHz and tones on 960 MHz`,`A steady tone on 108 to 118 MHz and data on 75 MHz`],a:0,e:`The ELT sends a swept tone on 121.5 and 243.0 MHz, and digital data every 50 seconds on 406 MHz.`},
+  {q:`What is ACARS?`,o:[`A two-way digital data link for short messages between aircraft and ground`,`A voice system that calls one aircraft using its own special code`,`A system that records the sounds that are heard on the flight deck`,`A radio that sends out a distress signal after an aircraft crash`],a:0,e:`ACARS is a two-way digital data link for short messages, through VHF-3 or by satellite when VHF is not available.`}
+ ],
+ 'AV.07.04':[
+  {q:`Which flight deck sounds does the voice recorder system record?`,o:[`Flight crew communications, conversations and aural warnings`,`Engine noise, cabin announcements and the passengers' talk`,`Only the radio messages that are sent to the ground station`,`Only the aural warnings that sound in the flight deck`],a:0,e:`It records flight crew communications, conversations and aural warnings.`},
+  {q:`How much audio does the system keep?`,o:[`The last 120 minutes of audio`,`The last 12 minutes of audio`,`The last 20 hours of audio`,`Every minute of the whole flight`],a:0,e:`The system keeps the last 120 minutes of audio. It is used for post-incident inspection.`},
+  {q:`When does the voice recorder record?`,o:[`Continuously, once it is activated manually or automatically`,`Only at the moment when the pilot presses the microphone switch`,`Only at the moment when an aural warning sounds in the cockpit`,`Only while the aircraft is flying above ten thousand feet of altitude`],a:0,e:`When activated, manually or automatically, it continuously records the flight deck sounds.`},
+  {q:`Which are the three components of the voice recorder system?`,o:[`The recorder unit, the panel and the microphone`,`The recorder unit, an antenna and a transponder`,`The microphone, a decoder unit and an ELT panel`,`The data unit, a printer and a control display`],a:0,e:`The cockpit voice recorder unit, panel and microphone.`},
+  {q:`Where is the cockpit voice recorder unit usually located?`,o:[`In the aft cabin`,`Behind the pilot seats`,`In the nose compartment`,`On top of the wing`],a:0,e:`The CVR unit is usually located at the aft cabin.`},
+  {q:`Where are the CVR panel and microphone?`,o:[`In the flight deck`,`In the aft cabin area`,`In the wheel well area`,`In the cargo hold area`],a:0,e:`The CVR panel and microphone are in the flight deck.`},
+  {q:`When is the erase function of the CVR enabled?`,o:[`Only on the ground under safe conditions, e.g. parking brake set`,`At any time, from the flight deck panel while in flight`,`Only while the engines are running at idle on the ground`,`Only after the unit has been removed from the aircraft`],a:0,e:`Erase is enabled only when the aircraft is on the ground under safe conditions, such as parking brake set and weight-on-wheels.`},
+  {q:`What does the test switch on the CVR panel do?`,o:[`Starts a test of the voice recorder system`,`Erases the last 120 minutes of recorded audio`,`Plays the recorded audio over the headphone jack`,`Switches the recorder on and off during the flight`],a:0,e:`The test switch starts a test of the voice recorder system.`},
+  {q:`Where is the Underwater Locator Beacon (ULB) located?`,o:[`On the front panel of the CVR`,`On the rear fairing of the aircraft`,`Inside the flight deck microphone`,`On the ELT control panel`],a:0,e:`The ULB is on the front panel of the Cockpit Voice Recorder.`},
+  {q:`What does the Underwater Locator Beacon do?`,o:[`It activates when submerged and sends location signals for recovery`,`It sends location signals to satellites during every flight`,`It sounds an aural warning in the flight deck after a crash`,`It records the position of the aircraft every fifty seconds`],a:0,e:`The ULB activates automatically when submerged and transmits location signals for search and recovery operations.`}
+ ],
+ 'AV.07.05':[
+  {q:`How is static electricity created on an aircraft in flight?`,o:[`By the friction of the air with the aircraft`,`By the heat from the engines when they are running`,`By the batteries when they are charged on the ground`,`By the radio transmitters when they send out messages`],a:0,e:`Static electricity is created by the friction of air with an aircraft in flight.`},
+  {q:`What is the purpose of static dischargers?`,o:[`To reduce static on the surfaces so that radio receivers have little interference`,`To store the static electricity so that the aircraft batteries can be charged up`,`To feed the static electricity straight into the radio transmitters in flight`,`To raise the static charge on the skin so that the antennas work much better`],a:0,e:`They reduce static electricity on the airplane surfaces, so there is little or no interference with the radio receiver antennas.`},
+  {q:`What is the rod of a static discharger made of?`,o:[`A resistive (conducting) material joined to a metal base`,`A plain steel rod joined to the skin by a plastic base`,`A ceramic rod joined to a rubber base on the skin`,`A hollow copper tube that is joined to the antenna`],a:0,e:`The rod is a resistive (conducting) material connected to a metal base, which has an electrical connection with the airplane surface.`},
+  {q:`Which static dischargers are slightly smaller?`,o:[`Tip dischargers`,`Trailing edge dischargers`,`Both are exactly the same size`,`Neither type comes in different sizes`],a:0,e:`Tip dischargers are slightly smaller than trailing edge dischargers.`},
+  {q:`Why are hydraulic pressure and electrical power removed before removing a discharger?`,o:[`The flight control surfaces can move and injure people`,`The static discharger can short out the hydraulic lines`,`The aircraft battery can discharge through the wing tip`,`The radio antennas can transmit while the work is done`],a:0,e:`If hydraulic pressure or power is supplied, the flight control surfaces can move, causing injuries or damage.`},
+  {q:`When must a static discharger be replaced?`,o:[`When it is broken or damaged, or the pins are broken, blunt or bent`,`When it is more than one year old, even if the pins are sharp`,`When it has been touched by a person who was not wearing gloves`,`When it has been tested with the megohmmeter in a safe place`],a:0,e:`Replace the discharger if it is broken or damaged, or the metal pins are broken, blunt or bent.`},
+  {q:`What are the megohmmeter specifications for testing a static discharger?`,o:[`500 VDC test voltage and a maximum 5 mA short circuit current`,`5 VDC test voltage and a maximum 500 mA short circuit current`,`50 VDC test voltage and a maximum 50 mA short circuit current`,`5,000 VDC test voltage and a maximum 5 A short circuit current`],a:0,e:`Use the COM-6457 or equivalent: 500 VDC test voltage and a maximum 5 milliampere short circuit current.`},
+  {q:`Where must a megohmmeter NOT be used?`,o:[`0 to 18 inches above the ground around the airplane`,`In a well-ventilated area that has grounded metal stands`,`On a bench that is insulated from the metal work stands`,`In a safe place that is away from any wing fuel tank vents`],a:0,e:`Do not use it 0 to 18 inches (457 mm) above the ground around the airplane, or in the 5-foot column below a wing fuel tank vent.`},
+  {q:`What must be done after lightning strikes an aircraft?`,o:[`A lightning-strike conditional inspection, to find entrance and exit points`,`A routine walk-around check that is done before the next flight`,`A test of every antenna with a megohmmeter on the aircraft skin`,`A check of the CVR recording from the flight deck of the aircraft`],a:0,e:`A lightning-strike conditional inspection must be done to find the entrance and exit points, and all the damage.`},
+  {q:`How does lightning damage usually show on metal structure?`,o:[`As pits, burn marks or small circular holes, or burned or discoloured skin`,`As smooth polished skin together with straight scratches in the paint`,`As loose rivets that are found only on the lower side of the fuselage`,`As wet patches of fuel that are found on the leading edge of the wings`],a:0,e:`Lightning damage shows as pits, burn marks or small circular holes, and burned or discoloured skin.`}
+ ],
+ 'AV.07.06':[
+  {q:`What is bonding?`,o:[`An electrical connection between metal parts, to keep equal potential`,`A glue joint that holds the skin panels onto the aircraft frame`,`A layer of paint that insulates the metal parts from each other`,`A coating that stops corrosion from forming on the metal parts`],a:0,e:`Bonding is the electrical connection between aircraft metal components, to maintain equal electrical potential and give a low-resistance path for current.`},
+  {q:`What can happen if an aircraft is not properly bonded?`,o:[`A potential difference can build up high enough to cause a spark`,`The aircraft will always be too heavy to leave the ground`,`The static dischargers will carry twice as much current`,`The radio antennas will transmit on the wrong frequency`],a:0,e:`A difference of potential could become high enough to cause a spark – a fire hazard and a cause of radio interference.`},
+  {q:`What do static dischargers need in order to work?`,o:[`A conductive path from all parts of the aircraft to them`,`A separate battery supply to each one of the dischargers`,`A plastic base between each discharger and the skin`,`A radio signal from the antenna to switch them on`],a:0,e:`Static dischargers will not function if they are not properly bonded. There must be a conductive path from all parts of the aircraft to them.`},
+  {q:`Bonding jumpers are kept short so each connection does not exceed…`,o:[`0.003 ohm`,`0.03 ohm`,`0.3 ohm`,`3 ohm`],a:0,e:`Keep jumpers as short as practicable, so the resistance of each connection does not exceed 0.003 ohm.`},
+  {q:`What is the resistance limit across a jumper for general electrical bonding?`,o:[`0.1 ohm or less`,`1 ohm or less`,`10 ohm or less`,`100 ohm or less`],a:0,e:`General electrical bonding must be 0.1 ohm or less.`},
+  {q:`What is the maximum resistance where bonding of RF components is required?`,o:[`0.0025 ohm (2.5 milliohms)`,`0.025 ohm (25 milliohms)`,`0.25 ohm (250 milliohms)`,`2.5 ohm (2,500 milliohms)`],a:0,e:`For RF components the maximum is 0.0025 ohm (2.5 milliohms) – reference MIL-STD-464.`},
+  {q:`How is a bond tested?`,o:[`With a milli-ohmmeter reading after the mechanical connection is done`,`With a megohmmeter reading before the bonding jumper is fitted`,`With a visual check only, as no meter reading is needed`,`With a voltmeter reading while the aircraft is in flight`],a:0,e:`The test is made after the mechanical connection is completed, with a milli-ohmmeter reading of the overall resistance between the cleaned areas and the structure.`},
+  {q:`Where must the control point for a bonding test be?`,o:[`In the cleaned area, 0.25 inch maximum from the terminal`,`On the painted skin, 2.5 inches from the terminal`,`On the terminal itself, as close to the bolt as it can be`,`On the far side of the structure, away from the cleaned area`],a:0,e:`The control point must be in the cleaned area for the terminal, 0.25 inch maximum from the terminal.`},
+  {q:`What is the warning about using a bonding meter?`,o:[`Do not use it on a squib or an electro-explosive device`,`Do not use it on a jumper that is under 0.25 inch long`,`Do not use it on a surface that has been cleaned first`,`Do not use it within six feet of the vertical stabilizer`],a:0,e:`Do not use a bonding meter on a squib or an electro-explosive device.`},
+  {q:`In an insulation test, what does a low resistance reading indicate?`,o:[`A significant amount of current may be leaking through the insulation`,`The insulation is in perfect condition and no current is lost`,`The conductor inside the wire is thicker than it should be`,`The wire is carrying more current than its rated value`],a:0,e:`A high resistance means little current escapes. A low resistance means a significant amount of current may be leaking through and along the insulation.`}
+ ],
+ 'AV.07.07':[
+  {q:`What is electromagnetic interference (EMI)?`,o:[`A disturbance from an external source that affects an electrical circuit`,`A power supply that is used to charge the main aircraft battery on the ground`,`A tool that is used to measure the resistance of a bond on the aircraft skin`,`A radio signal that is sent on purpose by a ground station to an aircraft`],a:0,e:`EMI is a disturbance generated by an external source that affects an electrical circuit by electromagnetic induction, electrostatic coupling or conduction.`},
+  {q:`Why are passenger Portable Electronic Devices (PEDs) a concern?`,o:[`They give uncontrolled emissions that could interfere with aircraft systems`,`They are always safe, because aircraft systems are never affected by them`,`They make the aircraft antennas stronger whenever they are switched on`,`They are the only cause of lightning strikes that happen on aircraft`],a:0,e:`PEDs produce uncontrolled electromagnetic emissions that could interfere with aircraft systems.`},
+  {q:`How is a shielded wire made?`,o:[`An insulated wire covered with a braid of tinned copper or aluminium`,`A bare wire that is wrapped in a layer of tape and a small metal cap`,`A solid copper bar that is held firmly in place by a plastic clamp`,`A twisted pair of two wires that has no outer cover or sheath at all`],a:0,e:`The insulated wire is covered with a braid of tinned copper or aluminium, often with an abrasion-resisting nylon outer cover.`},
+  {q:`Where may the shielding of a wire be grounded?`,o:[`At one or both ends, depending on the system design`,`At the middle of the cable only, never at the ends`,`At the radio antenna end only, never at the equipment`,`Nowhere – a shield is always left floating`],a:0,e:`Shielding may be grounded at one or both ends depending on system design requirements.`},
+  {q:`How is an EMI shield produced?`,o:[`By a metallic barrier between the radiation source and the device`,`By a coat of gloss paint over all the wiring in the flight deck`,`By a bonding jumper that is joined across the hinge of a door`,`By a fuse that is placed in series with the supply wire there`],a:0,e:`Shielding is a metallic barrier put in the path of the electromagnetic waves, between the source and the device to be protected.`},
+  {q:`In which frequency range are coaxial cables used?`,o:[`20 kHz to 50 GHz`,`200 Hz to 500 MHz`,`200 kHz to 500 GHz`,`2 MHz to 50 THz`],a:0,e:`Coaxial cables are used in a frequency range of 20 kHz to 50 GHz.`},
+  {q:`How far should coaxial cables be kept from electrical cables?`,o:[`At least six inches`,`At least six feet`,`Touching, so they share a shield`,`In the same loom as the cables`],a:0,e:`Keep coaxial cables and splitters at least six inches from electrical cables.`},
+  {q:`How is EMI reduced?`,o:[`By shielding, filtering, grounding, bonding and proper cable routing`,`By painting, polishing, sealing, cleaning and keeping the wiring dry`,`By heating, cooling, venting, pressurising and draining the cables`,`By weighing, balancing, rigging, lubricating and torqueing the parts`],a:0,e:`EMI is reduced using shielding, filtering, grounding, bonding and proper cable routing.`},
+  {q:`What do the capacitors in an EMI filter do?`,o:[`Give a low-impedance path that diverts high-frequency noise to ground`,`Store the noise and then release it again into the signal wire`,`Block the noise by oscillating at the same frequency as it does`,`Raise the voltage of the noise until it reaches the ground`],a:0,e:`Capacitors provide a low-impedance path for high-frequency noise, diverting it to ground. Inductors oppose rapid changes in current.`},
+  {q:`Why do twisted pair wires reduce magnetically induced interference?`,o:[`Twisting reduces the loop area, so the induced voltage is reduced`,`Twisting increases the loop area so that more voltage is induced`,`Twisting makes the two wires carry more current than before`,`Twisting joins the two wires directly to the aircraft structure`],a:0,e:`Twisting forces the wires close together, reducing the loop area and so the induced voltage. More twists per unit length work better.`}
+ ]
+};
+const FINAL_COUNT = 10;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: Radio waves are a form of what type of energy?`, a:`Electromagnetic radiation (electromagnetic energy). As a form of electromagnetic radiation, radio waves are affected by reflection, refraction, diffraction, absorption, polarization and scattering.`},
+ {q:`Q2: What is the primary function of an aircraft radio antenna?`, a:`The notes do not give one definition. They show that antennas on the fuselage send and receive the radio waves for the aircraft's communication and navigation systems (VHF, HF, SATCOM, ELT, ADF, GPS, DME and others). They must be located and handled correctly – always follow the AMM.`},
+ {q:`Q3: What is the purpose of aircraft communication systems?`, a:`To send and receive voice and data between aircraft and ground stations, or between aircraft: VHF (line-of-sight), HF (long range by sky waves), SelCal (alerts the crew to a ground call), SatCom (via satellites), ELT (emergency location) and ACARS (short data messages).`},
+ {q:`Q4: What is the function of the Cockpit Voice Recorder (CVR)?`, a:`To continuously record flight crew communications, conversations and aural warnings, and keep the last 120 minutes of audio. The audio is used for post-incident inspection and investigation.`},
+ {q:`Q5: What is the purpose of static dischargers?`, a:`To reduce the amount of static electricity on the aircraft surfaces by giving a controlled discharge path, so that there is little or no interference with the radio receiver antennas.`},
+ {q:`Q6: What hazard can occur if aircraft parts are not properly bonded?`, a:`A difference of potential can exist between metal surfaces. If it becomes high enough it can cause a spark – a fire hazard and a cause of radio interference. Static dischargers also do not work without proper bonding.`},
+ {q:`Q7: What is electromagnetic interference (EMI)?`, a:`A disturbance generated by an external source that affects an electrical circuit by electromagnetic induction, electrostatic coupling or conduction. It can degrade the circuit's performance, or even stop it working. In the radio frequency range it is called RFI.`}
+];
+const SUMMARY = [
+  `Introduces the principles of radio wave propagation and their role in aviation communication.`,
+  `Explains the function and installation of aircraft antennas.`,
+  `Covers aircraft communication systems, including voice and data transmission.`,
+  `Describes the purpose and operation of the Cockpit Voice Recorder (CVR).`,
+  `Explains how static dischargers, bonding, insulation, shielding, and suppression reduce interference and support reliable radio communication.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av07_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Each quiz has 10 questions. Pass mark is ${PASS_MARK}% (8 out of 10). You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+const BANDS=[['VLF – Very low frequency',3e3,3e4],['LF – Low frequency',3e4,3e5],['MF – Medium frequency',3e5,3e6],['HF – High frequency',3e6,3e7],['VHF – Very high frequency',3e7,3e8],['UHF – Ultra high frequency',3e8,3e9],['SHF – Super high frequency',3e9,3e10],['EHF – Extremely high frequency',3e10,3e11]];
+/* [name, low Hz, high Hz]  – when low = high it is a single frequency (matched within 0.5%) */
+const USES=[
+  ['Weather radar (9.375 GHz)',9.375e9,9.375e9],['Doppler NAV (8.8 GHz)',8.8e9,8.8e9],['Radar altimeter (4.3 GHz)',4.3e9,4.3e9],
+  ['GPS (1.6 GHz)',1.6e9,1.6e9],['Transponder (1030 MHz)',1030e6,1030e6],['Transponder (1090 MHz)',1090e6,1090e6],['DME (960–1215 MHz)',960e6,1215e6],['Glideslope (328–336 MHz)',328e6,336e6],
+  ['VHF comm (118–137 MHz)',118e6,137e6],['VHF NAV – VOR (108–118 MHz)',108e6,118e6],['FM broadcast (88–108 MHz)',88e6,108e6],['Marker beacons (75 MHz)',75e6,75e6],
+  ['HF comm (2–30 MHz)',2e6,30e6],['AM broadcast (550–1800 kHz)',550e3,1800e3],['NDBs (190–535 kHz)',190e3,535e3],['ADF (200–1600 kHz)',200e3,1600e3],['Loran C (100 kHz)',100e3,100e3]
+];
+const BONDS={gen:['General electrical bond',0.1],rf:['RF component bond (MIL-STD-464)',0.0025],jmp:['Bonding jumper – each connection',0.003]};
+const MEGO={
+  vent:['Below or next to a wing fuel tank vent (inside the 5 ft / 1.524 m diameter column, from the vent to the ground)','no'],
+  gnd:['Around the airplane, 0 to 18 inches (457 mm) above the ground','no'],
+  safe:['Moved to a safe location – well ventilated, metal work stands grounded, megohmmeter in a grounded receptacle and insulated from the stands','yes']
+};
+const SYSTEMS={
+  vhf:['VHF communication','Line-of-sight voice and data between aircraft and ground stations (and between aircraft). 118.000–136.975 MHz. Parts: VHF antenna, transceiver and RTP/RMP.'],
+  hf:['HF communication','Long-range voice by sky waves refracted by the ionosphere. 2.000–29.999 MHz. Parts: antenna, antenna coupler, transceiver and RTP/RMP. Do not transmit while refuelling; stay 6 ft from the vertical stabilizer.'],
+  sel:['SelCal','Tells the crew a ground station is calling the aircraft by its own code, so they need not monitor the radio all the time. Reset with the CALL light or the mic switch.'],
+  sat:['SatCom','Voice and data through satellites that relay between ground stations and the aircraft; better quality and longer distance than VHF or HF. High gain antenna weighs about 70 lb (32 kg).'],
+  elt:['ELT','Automatic emergency signals on a large change in velocity, or started manually. Swept tone on 121.5 and 243.0 MHz; digital data every 50 s on 406 MHz. Satellites, MCC then RCC.'],
+  acars:['ACARS','Two-way digital data link for short messages (operational, maintenance, system status) through VHF-3, or by SATCOM when VHF is not available. ARINC (USA), SITA (Europe).'],
+  cvr:['CVR','Records flight crew communications, conversations and aural warnings; keeps the last 120 minutes. Erase only on the ground with parking brake set. ULB on the front panel.']
+};
+const PROPS={
+  gw:['Ground wave','Travels following the contour of the Earth.'],
+  sky:['Skywave','Reflected by the charged particles in the ionosphere. Used by HF for long range.'],
+  ts:['Troposcatter','Scattered by the turbulence in the troposphere.'],
+  los:['Line-of-sight','Travels directly in practically a straight line. Used by VHF/UHF.']
+};
+function renderTools(){
+  const opt=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v[0]}</option>`).join('');
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. For real maintenance always use the values and procedures in the approved manual (AMM) for your aircraft and equipment.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>Frequency band finder</h3><div class="small">Type a frequency to see its radio band and the aviation uses in the notes' chart that match it.</div>
+     <label for="fv">Frequency</label><input type="number" id="fv" step="any" min="0" placeholder="e.g. 121.5">
+     <label for="fu">Unit</label><select id="fu"><option value="1">Hz</option><option value="1e3">kHz</option><option value="1e6" selected>MHz</option><option value="1e9">GHz</option></select>
+     <div class="result" id="r1" style="font-size:15px;line-height:1.6">Enter a frequency.</div></div>
+   <div class="card tool"><h3>Bond resistance checker</h3><div class="small">General electrical bond 0.1 Ω or less · RF component bond 0.0025 Ω (2.5 mΩ) maximum · bonding jumper 0.003 Ω per connection.</div>
+     <label for="bt">Type of bond</label><select id="bt">${opt(BONDS,'gen').replace(/<option value="(\w+)"/g,'<option value="$1"')}</select>
+     <label for="bv">Meter reading</label><input type="number" id="bv" step="any" min="0" placeholder="e.g. 0.002">
+     <label for="bu">Unit</label><select id="bu"><option value="1" selected>ohm (Ω)</option><option value="1e-3">milliohm (mΩ)</option></select>
+     <div class="result" id="r2">Enter a reading.</div></div>
+   <div class="card tool"><h3>Megohmmeter location check</h3><div class="small">For static discharger tests: 500 VDC, maximum 5 mA. Where may it be used?</div>
+     <label for="mg">Where is the test being done?</label><select id="mg">${opt(MEGO,'vent')}</select>
+     <div class="result" id="r3" style="font-size:15px;line-height:1.6"></div></div>
+   <div class="card tool"><h3>Communication system finder</h3>
+     <label for="sy">System</label><select id="sy">${opt(SYSTEMS,'vhf')}</select>
+     <div class="result" id="r4" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Propagation types</h3>
+     <label for="pr">Type</label><select id="pr">${opt(PROPS,'los')}</select>
+     <div class="result" id="r5" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r6"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(7))):'–';
+  // Frequency band finder
+  const fb=()=>{const v=num('fv'),o=$('#r1');
+    if(v===null||v<=0){o.textContent='Enter a frequency.';return;}
+    const f=v*parseFloat($('#fu').value);
+    const band=BANDS.find(b=>f>=b[1]&&f<b[2]);
+    const uses=USES.filter(u=>u[1]===u[2]?Math.abs(f-u[1])<=u[1]*0.005:(f>=u[1]&&f<=u[2])).map(u=>u[0]);
+    let s=band?`<b>${band[0]}</b>`:`<b>Outside the chart (3 kHz to 300 GHz)</b>`;
+    s+=uses.length?`<br>Aviation uses: ${uses.join('; ')}`:`<br>No aviation use in the notes' chart at this frequency.`;
+    o.innerHTML=s;};
+  $('#fv').oninput=fb; $('#fu').onchange=fb;
+  // Bond checker
+  const bc=()=>{const v=num('bv'),o=$('#r2'),b=BONDS[$('#bt').value];
+    if(v===null||v<0){o.textContent='Enter a reading.';return;}
+    const ohm=v*parseFloat($('#bu').value), lim=b[1], good=ohm<=lim+1e-12;
+    o.innerHTML=`<span style="color:${good?'var(--ok)':'var(--bad)'}">${good?'Within limit':'NOT within limit'}</span><br><span style="font-weight:600;font-size:15px">Reading ${fmt(ohm)} Ω (${fmt(ohm*1000)} mΩ). Limit for ${b[0].toLowerCase()}: ${fmt(lim)} Ω (${fmt(lim*1000)} mΩ).${good?'':' Re-check the connection.'}</span>`;};
+  ['bv'].forEach(i=>$('#'+i).oninput=bc); $('#bt').onchange=bc; $('#bu').onchange=bc;
+  // Megohmmeter
+  const mg=()=>{const m=MEGO[$('#mg').value];$('#r3').innerHTML=m[1]==='no'?`<span style="color:var(--bad)">DO NOT use the megohmmeter here – explosion or fire can occur.</span>`:`<span style="color:var(--ok)">Acceptable, if all of these are true.</span><br><span style="font-weight:600;font-size:14px">Well ventilated · grounded metal stands · grounded receptacle · meter insulated from the stands.</span>`;};
+  $('#mg').onchange=mg; mg();
+  const sy=()=>{const s=SYSTEMS[$('#sy').value];$('#r4').textContent=s[1];}; $('#sy').onchange=sy; sy();
+  const pr=()=>{const s=PROPS[$('#pr').value];$('#r5').textContent=s[1];}; $('#pr').onchange=pr; pr();
+  const kv=()=>{$('#r6').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      const tt=tp.title.length>58?tp.title.slice(0,56)+'...':tp.title;
+      text(66,y,tp.id,9,true,GREY); text(104,y,tt,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
