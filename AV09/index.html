@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.09 Aircraft Navigation Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.09</span>
+      <div><h1>Aircraft Navigation Systems</h1><div class="sub">Avionics Module · 12 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.09 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.09) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.09';
+const MODULE_NAME = 'AV.09 Aircraft Navigation Systems';
+const MODULE_HOURS = 12;
+const OUTCOMES = [
+  `Understand the principles and functions of aircraft navigation systems used to determine aircraft position and guidance.`,
+  `Identify common radio-based and satellite-based navigation aids installed on aircraft.`,
+  `Understand the operating principles of approach, landing, and situational-awareness navigation systems.`,
+  `Recognize the role of navigation systems in flight safety, collision avoidance, and mission effectiveness.`
+];
+
+const SECTIONS = [
+  {id:'AV.09.01', title:`Fundamental Radio Navigation`,
+   lo:`Explain the principles of radio navigation systems including ADF, VOR and DME, and how they determine aircraft position.`,
+   topics:[
+    {id:'9.1.01', title:`Automatic Direction Finder (ADF)`, pts:[
+      `The ADF is an airborne radio-navigation instrument (for marine and aircraft use). It <b>automatically and continuously displays the relative bearing</b> to a ground-based <b>Non-Directional Beacon (NDB)</b>.`,
+      `The ADF system typically has a <b>receiver</b> with a <b>loop antenna</b> and a <b>sense antenna</b>. Redundancy depends on the aircraft configuration.`,
+      `The ADF receiver calculates the <b>relative bearing</b> of the station <b>with respect to the aircraft heading</b>, and sends the data to the Navigation Displays (NDs).`,
+      `The figure in the notes labels the angles: <b>magnetic north</b>, <b>magnetic heading</b>, <b>relative bearing</b> and <b>magnetic bearing to the station</b>.`],
+     tip:`Try the ADF bearing calculator in the Tools tab.`},
+    {id:'9.1.02', title:`ADF Antenna: Removal and Installation`, pts:[
+      `The notes show the left and right ADF antennas on the fuselage (an antenna, an O-ring, a coaxial connector, a filler plate and 12 mounting bolts).`,
+      `<b>Tighten the mounting bolts by hand</b> to the correct torque value. Using <b>power or air tools</b> can damage the antenna surface.`,
+      `Be careful with the <b>sealant removal tool</b> when you break the seal. Too much force can damage the <b>airplane skin, the antenna cable or the antenna</b>.`,
+      `<b>Lift the antenna only as far as necessary</b> to disconnect the cable. <b>Do not pull the cable</b> – damage to the antenna cable can occur.`]},
+    {id:'9.1.03', title:`Very High Frequency Omnidirectional Range (VOR)`, pts:[
+      `The VOR is a <b>ground-based, short-range</b> radio navigation system. It lets the aircraft find its <b>magnetic bearing (radial) to or from a fixed station</b>.`,
+      `The VOR ground stations transmit an <b>omnidirectional signal</b> and a <b>directional signal</b>. Together they give <b>magnetic radial information from 0 to 359 degrees</b>.`,
+      `The VOR system receives the station <b>reference</b> and <b>variable</b> signals and calculates the magnetic bearing. The data goes to various systems for display and navigation.`,
+      `The VOR also supplies <b>station audio and identifier signals</b> to the flight deck speakers and headsets.`]},
+    {id:'9.1.04', title:`Distance Measuring Equipment (DME)`, pts:[
+      `The DME supplies the <b>slant range</b> (line of sight) distance between the aircraft and the ground station. It also supplies station audio and identifier signals to the flight interphone speakers and headsets.`,
+      `DME systems may have <b>one or more interrogators and antennas</b>, depending on aircraft design and redundancy.`,
+      `The <b>DME interrogator transmits pulses to a ground station</b> and measures the <b>time delay of the reply</b> to calculate the slant range.`,
+      `The DME antennas are on the exterior of the aircraft: a <b>left DME antenna</b> and a <b>right DME antenna</b>.`,
+      `The figure in the notes shows a slant distance of 13.0 nm at about 12,000 ft altitude, with the actual distance over the ground about 12.8 nm.`],
+     tip:`Slant range is a little longer than the distance over the ground. Try the DME slant range tool in the Tools tab.`},
+    {id:'9.1.05', title:`DME Antenna: Removal, Installation and Test Set`, pts:[
+      `The notes show a DME antenna with a coaxial connector, an O-ring, the antenna, 4 bolts, a moisture tube and sleeve, a doubler and an aerodynamic fillet seal.`,
+      `Be careful with the <b>sealant removal tool</b>. Too much force can damage the airplane skin, the antenna's electrical cable or the antenna.`,
+      `<b>Lift the antenna only as far as necessary</b> to disconnect the cable. Damage can occur if you pull the cable.`,
+      `<b>Tighten the bolts by hand</b> to the correct torque value. Power or air tools can damage the antenna surface.`],
+     warn:`Do not operate the DME test set when the test antenna is less than 15 inches from the DME antenna. Damage to the test set can occur.`}
+   ]},
+  {id:'AV.09.02', title:`Satellite Navigation`,
+   lo:`Describe the operation of satellite navigation systems such as GPS and their role in modern aircraft navigation.`,
+   topics:[
+    {id:'9.2.01', title:`Global Positioning System (GPS)`, pts:[
+      `The GPS uses <b>navigation satellites</b> to give the aircraft <b>position, velocity and timing data</b> for onboard avionics systems and displays.`,
+      `It calculates: <b>latitude, longitude, altitude, accurate time and ground speed</b>.`,
+      `Aircraft GPS systems may use <b>one or more antennas</b>, depending on system design and redundancy.`,
+      `GPS antennas are typically installed on the <b>upper fuselage</b>, to keep a <b>clear line-of-sight to the satellites</b>.`,
+      `The notes show a forward GPS antenna and an aft GPS antenna (STA 623 and STA 665) with an antenna, 4 screws, a coaxial connector and an O-ring.`]},
+    {id:'9.2.02', title:`GPS Antenna: Removal and Installation`, pts:[
+      `Be careful with the <b>sealant removal tools</b>. Too much force can damage the airplane skin, the coaxial cable or the antenna.`,
+      `<b>Move the antenna the least distance necessary</b> to disconnect the coaxial connector. Pulling the cable with too much force can damage it.`],
+     warn:`Do not get solvents in your mouth, eyes or on your skin. Do not breathe the fumes. Solvents are hazardous materials – they may be flammable or harmful to the environment. Refer to the product Material Safety Data Sheets (MSDS) and local requirements for proper handling.`}
+   ]},
+  {id:'AV.09.03', title:`Approach and Landing Systems`,
+   lo:`Understand the Instrument Landing System, the marker beacon and the radio altimeter, and how they give lateral, vertical, position and height information on approach and landing.`,
+   topics:[
+    {id:'9.3.01', title:`Instrument Landing System (ILS)`, pts:[
+      `The ILS gives <b>lateral and vertical guidance to the runway</b> on approach. It uses signals from a <b>glideslope</b> ground station and a <b>localiser</b> ground station.`,
+      `The <b>glideslope</b> station transmits a signal for <b>vertical descent guidance</b>.`,
+      `The <b>localizer</b> station transmits a signal for <b>lateral guidance</b>, to line the aircraft up with the <b>runway centreline</b>.`,
+      `The ILS gives a station audio identifier (<b>Morse code</b>) signal to the flight interphone speakers and headsets.`,
+      `The figures in the notes show the localizer signal with <b>90 Hz</b> and <b>150 Hz</b> areas, a glideslope of <b>3°</b>, and a localizer approach area of 6 to 11 km.`],
+     groups:[
+      {h:`ILS components`, pts:[
+        `<b>VHF navigation antenna</b> (for the localizer).`,
+        `<b>UHF glideslope antenna(s)</b>.`,
+        `<b>Receiver(s)</b>.`,
+        `<b>Display interface</b>.`]}]},
+    {id:'9.3.02', title:`Marker Beacon (MB)`, pts:[
+      `The Marker Beacon System (MBS) gives <b>visual and aural indications</b> when the aircraft flies <b>over marker beacon transmitters</b>.`,
+      `It has an <b>antenna</b> and a <b>receiver</b>. The antenna is on the <b>bottom of the fuselage</b>.`,
+      `The information is shown on the <b>Primary Flight Display (PFD)</b>. The notes show an "OM" indication on the PFD.`],
+     tables:[{cap:`Marker beacons (from the figure in the notes)`, head:[`Marker`,`Tone`,`Position and use`], rows:[
+       [`Outer (OM)`,`400 Hz (dashes)`,`4–7 NM from the runway threshold. Final approach fix for non-precision approach.`],
+       [`Middle (MM)`,`1300 Hz (dots and dashes)`,`About 3,500 ft (1 km) from the threshold. CAT I decision height; normal ILS missed approach point.`],
+       [`Inner (IM)`,`3000 Hz (dots)`,`200–1,500 ft from the threshold. CAT II and CAT III decision heights.`]]}],
+     tip:`Try the Marker beacon finder in the Tools tab.`},
+    {id:'9.3.03', title:`Radio Altimeter (RADALT)`, pts:[
+      `The military Radio Altimeter measures the aircraft's <b>height above the terrain directly below</b> it. It has a range of <b>0 to 5,000 feet</b>.`,
+      `The flight crew and other aircraft systems use radio altitude during <b>approach and landing</b>.`,
+      `The system has a <b>transceiver</b>, a <b>transmit antenna</b> and a <b>receive antenna</b>. Both antennas are on the <b>bottom of the fuselage</b>.`,
+      `The transmit antenna sends <b>Radio Frequency (RF) signals to the ground</b>. The receive antenna receives the <b>reflected RF signals</b> and sends them to the transceiver's receiver circuits.`],
+     warn:`Do not paint on the radio altimeter antenna surfaces.`}
+   ]},
+  {id:'AV.09.04', title:`Surveillance and Collision Avoidance`,
+   lo:`Explain surveillance and collision avoidance systems including ATC transponders, TCAS and IFF.`,
+   topics:[
+    {id:'9.4.01', title:`ATC / Mode S Transponder`, pts:[
+      `ATC ground stations <b>interrogate</b> the airborne ATC / Mode S transponder. The transponder <b>replies</b> with <b>4-digit coded (squawk code)</b> information, including the aircraft's <b>identifier and altitude</b>, for the ground station to use.`,
+      `On the ground radar display, the ATC operator sees radar returns, aircraft identity, altitude and surveillance data.`,
+      `The operator also sees <b>Enhanced Surveillance</b> downlink data from the aircraft: <b>magnetic heading, air speed (indicated air speed and Mach number), ground speed, roll angle, selected altitude, true track angle and vertical rate</b>.`,
+      `The Mode S transponder replies to interrogations from <b>ground stations</b> and from other aircraft systems such as <b>TCAS</b>.`,
+      `Transponders with the <b>Extended Squitter</b> function give <b>continuous, automatic broadcasts</b> of critical flight data (GPS position, altitude, velocity and unique aircraft identification) to ground stations and other aircraft.`],
+     groups:[
+      {h:`Components of the ATC system`, pts:[`Top and bottom antenna.`,`Transponder unit.`,`Control panel.`]}]},
+    {id:'9.4.02', title:`ATC Antenna and Control Panel: Handling`, pts:[
+      `The notes show the top ATC antenna (STA 560.5) and the bottom ATC antenna (STA 480.0).`,
+      `Be careful with the <b>sealant removal tool</b>. Too much force can damage the airplane skin, the coaxial cable or the antenna.`,
+      `<b>Move the antenna the smallest distance necessary</b> to disconnect the coaxial connector. Damage can occur if you pull the cable.`,
+      `<b>Install the bolts by hand.</b> Do not use power or pneumatic tools – they can damage the antenna surface.`,
+      `<b>Control panel:</b> do not touch the TCAS/ATC control panel before you do the procedure for devices that are sensitive to <b>electrostatic discharge</b>. ESD can damage the panel.`],
+     warn:`Do not get solvents in your mouth, eyes or on your skin. Do not breathe the fumes. Refer to the MSDS and local requirements.`},
+    {id:'9.4.03', title:`Traffic Alert and Collision Avoidance System (TCAS)`, pts:[
+      `TCAS gives <b>independent airborne collision avoidance advisories</b> to the flight crew. It is an airborne system that <b>coordinates avoidance manoeuvres</b> with other suitably equipped aircraft.`,
+      `It supplies a <b>traffic display</b> and <b>visual and aural vertical commands</b> to the flight crew. All commercial airlines and some general aviation aircraft have TCAS.`,
+      `TCAS <b>interrogates nearby transponders</b> and uses the replies, with onboard processing, to find the <b>relative position and altitude</b> of traffic. It also uses inputs from other onboard systems to calculate traffic avoidance data.`],
+     groups:[
+      {h:`TCAS components`, pts:[
+        `<b>TCAS directional antenna</b> – there are two: one on <b>top</b> of the fuselage and one on the <b>bottom</b>.`,
+        `<b>TCAS computer</b>.`]},
+      {h:`The TCAS traffic display (from the figure)`, pts:[
+        `<b>Our aircraft</b> is at the centre. The selected display range is shown (12 nm in the figure).`,
+        `<b>Traffic Advisory</b> – a yellow circle: traffic at the same altitude (00).`,
+        `<b>Resolution Advisory</b> – a red square: e.g. 700 feet above (+07) and descending.`,
+        `<b>Non-threat traffic</b> – diamonds: e.g. 1,000 feet below (−10) in close proximity, or 2,000 feet below (−20).`]}],
+     tip:`Try the TCAS symbol finder in the Tools tab.`},
+    {id:'9.4.04', title:`Identification Friend or Foe (IFF): Purpose`, pts:[
+      `IFF is mainly a <b>military</b> identification system used to tell <b>friendly platforms from unknown or potentially hostile</b> ones. Some transponder modes are shared with civil surveillance systems.`,
+      `It is a key <b>combat identification (CID)</b> tool in command and control structures, and plays a critical role in <b>preventing friendly-fire incidents</b> and maintaining situational awareness. It is used by both military and civilian aircraft.`,
+      `IFF is designed to <b>positively identify friendly aircraft, vehicles or forces</b>; <b>reduce the risk of misidentification and friendly fire</b>; <b>support command and control decision-making</b> with reliable identity data; and <b>assist military air defence and civilian ATC</b>.`,
+      `<b>IFF cannot positively identify enemies</b> – it only confirms friendlies, or reports "no valid friendly reply".`]},
+    {id:'9.4.05', title:`How IFF Works`, pts:[
+      `IFF works by <b>challenge and response</b>.`],
+     groups:[
+      {h:`a. Interrogator`, pts:[`A ground or airborne interrogator sends a <b>coded radio signal</b>, at a specific radar frequency, to query nearby aircraft or platforms.`]},
+      {h:`b. Transponder`, pts:[
+        `A friendly aircraft or vehicle with an IFF transponder receives the interrogation and replies with a <b>coded response showing friendly status</b>.`,
+        `It may add other data depending on the mode (identity, altitude, mission codes and so on).`]},
+      {h:`c. Cryptographic protection`, pts:[
+        `Modern systems use <b>cryptographic computers</b> that <b>encrypt outgoing interrogations</b> and <b>validate incoming transponder replies</b>.`,
+        `This stops adversaries <b>spoofing friendly codes</b>.`]},
+      {h:`The figure in the notes`, pts:[`The interrogation is at <b>1030 MHz</b> and the reply at <b>1090 MHz</b>, both air-to-air and air-to-ground.`]}]},
+    {id:'9.4.06', title:`Components of an IFF System`, groups:[
+      {h:`a. Interrogators`, pts:[`Devices that transmit the challenge signals. Found on <b>air defence radars, airborne platforms and naval vessels</b>.`]},
+      {h:`b. Transponders`, pts:[`Responding units installed on <b>military aircraft, UAVs, ships and some armoured vehicles</b>.`]},
+      {h:`c. Combined Interrogator/Transponder (CIT)`, pts:[`Integrated units used on mobile platforms to <b>reduce system size and weight</b>.`]},
+      {h:`d. Cryptographic computers`, pts:[`Used to <b>secure all challenge-response exchanges</b>.`]},
+      {h:`e. IFF antennas`, pts:[`Specialised antennas that support multiple IFF modes and work with radar / <b>Secondary Surveillance Radar (SSR)</b> systems.`]}]},
+    {id:'9.4.07', title:`Operational Modes of IFF`, pts:[
+      `Modern IFF uses several modes for different purposes:`],
+     tables:[{cap:`IFF modes (from the notes)`, head:[`Mode`,`Purpose`,`Used by`], rows:[
+       [`Mode 1`,`Security identity – basic military identification`,`Military`],
+       [`Mode 2`,`Personal identity (e.g. aircraft tail number) – basic military identification`,`Military`],
+       [`Mode 3/A`,`Air traffic identity`,`Military and civil`],
+       [`Mode C`,`Altitude reporting`,`Military and civil`],
+       [`Mode S`,`Selective interrogation`,`Military and civil`]]}],
+     groups:[
+      {h:`Summary from the notes`, pts:[`IFF is a secure, radar-based electronic identification method that confirms friendly forces and improves safety in military and civil aviation. It uses coded interrogations and encrypted transponder replies.`]}],
+     tip:`Try the IFF mode finder in the Tools tab.`}
+   ]},
+  {id:'AV.09.05', title:`Weather and Situational Awareness`,
+   lo:`Describe weather and situational awareness systems such as weather radar and their operational importance.`,
+   topics:[
+    {id:'9.5.01', title:`Weather Radar (WXR)`, pts:[
+      `The Weather Radar (WXR) system mainly gives <b>visual indications of precipitation and weather intensity ahead of the aircraft</b>. Some systems may also support <b>limited terrain mapping</b>.`,
+      `The system transmits <b>Radio Frequency (RF) pulses</b> and <b>scans a forward sector</b> with a <b>directional antenna</b>.`,
+      `<b>Precipitation reflects the transmitted pulses</b> back to the aircraft.`,
+      `<b>Terrain returns</b> may be detected in <b>limited operating modes</b>.`,
+      `The WXR data is shown on the <b>Navigation Display (ND)</b>.`]}
+   ]},
+  {id:'AV.09.06', title:`Advanced, Military and Visual Systems`,
+   lo:`Identify the basic components and maintenance considerations of aircraft navigation systems, including installation and handling precautions, and recognise the Head-Up Display and related optical sighting systems.`,
+   topics:[
+    {id:'9.6.01', title:`Optical Sighting System: the Head-Up Display (HUD)`, pts:[
+      `The HUD is a <b>primary flight and weapons cueing display</b> used in many military aircraft. It projects <b>flight, targeting and weapon-aiming information</b> onto a <b>transparent optical combiner</b>, so the pilot can aim <b>without looking down</b>.`,
+      `The HUD overlays a <b>weapon-aiming reticle</b> on the outside world scene, using a combiner optical system. The reticle must be <b>precisely boresighted</b> to the aircraft's weapon system for accurate targeting.`,
+      `HUD symbology helps with <b>gun employment, missile cueing, bomb release solutions and navigation to targets</b>.`,
+      `When <b>radar tracking</b> is established, the HUD shows target and engagement data such as <b>range, closure rate and tracking cues</b>, depending on the mode.`,
+      `The HUD may show a <b>predicted impact or aiming cue</b> for visual weapon employment. The pilot lines up the HUD aiming cue with the target for an accurate engagement solution.`,
+      `Modern HUDs can show <b>FLIR imagery</b> with symbology, which helps sighting <b>at night and in poor visibility</b>.`]},
+    {id:'9.6.02', title:`Core Optical Sighting Functions`, groups:[
+      {h:`Target acquisition`, pts:[`Once radar locks a target, the HUD shows <b>heading, closure rate, range and tracking data</b>, so the pilot keeps continuous visual and fire-control awareness.`]},
+      {h:`Weapon aiming and impact prediction`, pts:[`The HUD may show a <b>Predicted Impact Point (PIP)</b> or other aiming cue, to support accurate weapon delivery.`]},
+      {h:`Navigation / display modes`, pts:[`Radar search mode gives tracking cues based on <b>Doppler shift</b>. <b>Non-attack modes</b> show flight path, horizon line, altitude, airspeed and other essential flight parameters.`]}]},
+    {id:'9.6.03', title:`Evolution of the HUD System`, groups:[
+      {h:`Early optical modules`, pts:[`A standalone HUD optical block with <b>manually controlled luminance</b> and a standby sight.`,`Optical film-camera wedge assemblies (now replaced by solid-state recorders).`]},
+      {h:`Upgraded HUDs`, pts:[`Better reliability and wider field-of-view electronics.`,`<b>FLIR symbology overlay</b> for LANTIRN operations.`]},
+      {h:`Modern I-HUD2 (Elbit Systems)`, pts:[`<b>Night Vision Imaging Systems (NVIS) compatible</b> HUD with better raster image quality.`,`Higher brightness, lower power and better maintainability.`]},
+      {h:`Wide Field-of-View HUD`, pts:[`Better resolution, optimised for <b>night and IR sensor integration</b>.`]}]},
+    {id:'9.6.04', title:`HUD Components, Symbology and Functionality`, groups:[
+      {h:`HUD optical architecture`, pts:[
+        `The HUD uses a <b>beamsplitter/combiner</b> to overlay flight and weapon symbology on the outside-world scene.`,
+        `The accuracy of the aiming reticle depends heavily on <b>proper boresighting</b> between the HUD optics and the weapons system.`]},
+      {h:`Symbology for air-to-air operations`, pts:[`Aiming reticle / funnel / LCOS cues.`,`Closure rate and target vector symbols.`,`Dead point / <b>Predicted Impact Point (PIP)</b> for gun engagements.`,`Radar lock tracking gates.`]},
+      {h:`Symbology for air-to-ground operations`, pts:[`<b>CCRP/CCIP</b> bombing cues.`,`Steering lines, release timing and solution cues.`,`Terrain-following FLIR overlays when using LANTIRN.`]},
+      {h:`Display modes (day/night, raster/stroke)`, pts:[`Modern I-HUD2 and Block 70/72 HUDs support <b>day/night switching</b> with <b>NVIS Class C</b> compatibility.`,`<b>Raster imagery</b> (FLIR video) with symbology overlays.`,`Higher brightness, a larger eye-motion box and a wide field of view.`]},
+      {h:`Reliability, power efficiency and maintainability (I-HUD2)`, pts:[`Lower power use.`,`Higher <b>MTBF</b> (Mean Time Between Failure).`,`Built-in automatic test and calibration.`,`Reduced lifecycle cost.`]}]},
+    {id:'9.6.05', title:`Integrated Targeting and Optical Systems (Sensor Pods)`, pts:[
+      `The notes describe how the HUD works with sensor pods:`],
+     groups:[
+      {h:`LANTIRN Navigation Pod`, pts:[`<b>Low Altitude Navigation and Targeting InfraRed for Night</b> – supports <b>low-altitude night attack and terrain following</b>. The HUD overlays FLIR imagery for pilot reference.`]},
+      {h:`Sniper XR Targeting Pod`, pts:[`Gives <b>mid-wave FLIR imaging, laser designation and high-resolution tracking</b> for precision-guided munitions. The HUD shows tracking data and crosshairs.`]},
+      {h:`Legion-ES IRST Pod`, pts:[`<b>Infrared Search and Track</b> – <b>passive air-to-air detection</b>. The HUD can show IRST cueing symbology such as track boxes.`]},
+      {h:`Data fusion and digital integration`, pts:[`With improved <b>Integrated Data Modems (IDMs)</b>, the F-16 HUD can display target coordinates sent from <b>Hermes 900 unmanned aerial vehicles, ground observers, UAVs and other aircraft</b>.`,`This is used in programs such as <b>Sure Strike</b> and <b>Gold Strike</b>.`]}]},
+    {id:'9.6.06', title:`Helmet-Mounted Cueing Systems (HMCS) and the HUD as a Primary Flight Instrument`, pts:[
+      `Some F-16 variants use helmet-mounted display / cueing systems: <b>JHMCS II</b>, <b>Thales Scorpion HMCS</b> and <b>Elbit SKYLENS</b>.`,
+      `They project targeting and missile cueing symbology <b>onto the pilot's visor</b>. This allows <b>off-boresight missile shots</b>: the pilot can lock on and fire at targets <b>simply by looking at them</b>.`,
+      `They <b>complement, but do not replace</b>, the HUD.`,
+      `According to official USAF manuals, the <b>HUD is approved for primary flight reference</b> during <b>night and instrument meteorological conditions (IMC)</b>. This shows its critical operational role.`]},
+    {id:'9.6.07', title:`Advanced Optical Considerations and Modernization`, groups:[
+      {h:`Canopy–HUD optical interactions`, pts:[
+        `Technical studies show several optical effects that influence sighting accuracy: <b>angular deviation caused by canopy curvature</b>; <b>boresight harmonization</b> challenges; and <b>symbology distortion</b> if the canopy/HUD alignment is wrong.`,
+        `These factors directly affect target acquisition accuracy.`]},
+      {h:`Advantages of wide-angle HUD upgrades (Block 70/72)`, pts:[`Higher resolution.`,`Better night performance.`,`Wider raster image compatibility (e.g. FLIR).`,`More situational awareness through a broader projection space.`]},
+      {h:`Reliability, power and mission readiness`, pts:[`Modern HUDs (e.g. I-HUD2) improve <b>system uptime, MTBF, power efficiency and built-in diagnostics</b>.`,`These upgrades keep the F-16 mission-capable, even decades after first production.`]},
+      {h:`Future trends`, pts:[`AI-enhanced target recognition.`,`More fusion of IRST, radar and FLIR imagery on the HUD.`,`A move to digital, solid-state HUD optical modules to replace legacy parts.`]}]}
+   ]}
+];
+
+const KEYVALS = [
+  [`ADF`,`Automatically and continuously displays the relative bearing to a ground-based Non-Directional Beacon (NDB)`],
+  [`ADF antennas`,`A loop antenna and a sense antenna`],
+  [`VOR`,`Magnetic bearing (radial) to or from a fixed ground station: 0 to 359 degrees`],
+  [`DME`,`Slant range (line of sight) distance – interrogator sends pulses and times the reply`],
+  [`DME test set`,`Do not operate with the test antenna less than 15 inches from the DME antenna`],
+  [`Antenna bolts and screws`,`Tighten by hand to the correct torque. Never use power or air tools`],
+  [`Removing an antenna`,`Lift only as far as needed to disconnect the cable. Do not pull the cable`],
+  [`GPS gives`,`Latitude, longitude, altitude, accurate time and ground speed`],
+  [`GPS antennas`,`Upper fuselage, for a clear line-of-sight to the satellites`],
+  [`Solvents`,`Hazardous: keep out of mouth, eyes and skin; do not breathe fumes; see the MSDS`],
+  [`ILS`,`Localizer = lateral guidance (runway centreline). Glideslope = vertical descent guidance`],
+  [`ILS figures`,`90 Hz and 150 Hz signals; 3° glideslope; localizer approach area 6 to 11 km`],
+  [`Marker beacon tones`,`Outer 400 Hz; Middle 1300 Hz; Inner 3000 Hz`],
+  [`Radio altimeter range`,`0 to 5,000 ft, height above the terrain directly below. Do not paint the antenna`],
+  [`Transponder reply`,`4-digit coded (squawk code) with the aircraft identifier and altitude`],
+  [`IFF interrogation / reply`,`1030 MHz / 1090 MHz (from the figure)`],
+  [`TCAS antennas`,`Two directional antennas: one top, one bottom of the fuselage`],
+  [`IFF limit`,`Cannot positively identify enemies – only confirms friendlies or "no valid friendly reply"`],
+  [`IFF modes used by civil aviation too`,`Mode 3/A (air traffic identity), Mode C (altitude), Mode S (selective interrogation)`],
+  [`HUD`,`Approved for primary flight reference at night and in IMC (USAF manuals)`]
+];
+
+/* Each section quiz has exactly 10 questions. Correct answer is first in each list (a:0); the app shuffles the order. */
+const QUESTIONS = {
+ 'AV.09.01':[
+  {q:`What does the ADF display?`,o:[`The relative bearing to a ground-based Non-Directional Beacon`,`The magnetic radial to or from a fixed VOR ground station`,`The slant range distance to a ground station of the DME`,`The vertical guidance to the runway during an approach`],a:0,e:`The ADF automatically and continuously displays the relative bearing to a ground-based Non-Directional Beacon (NDB).`},
+  {q:`Which antennas does the ADF system typically use?`,o:[`A loop antenna and a sense antenna`,`A blade antenna and a whip antenna`,`A glideslope antenna and a localizer antenna`,`A transmit antenna and a receive antenna`],a:0,e:`The ADF typically has a receiver with a loop antenna and a sense antenna.`},
+  {q:`The ADF relative bearing is the bearing of the station with respect to what?`,o:[`The aircraft heading`,`Magnetic north only`,`The runway centreline`,`The aircraft altitude`],a:0,e:`The ADF receiver calculates the relative bearing of the station with respect to the aircraft heading.`},
+  {q:`What does the VOR let an aircraft find?`,o:[`Its magnetic bearing (radial) to or from a fixed station`,`Its height above the terrain that is directly below it`,`Its distance to the nearest aircraft that is in flight`,`Its ground speed by using the signals from satellites`],a:0,e:`The VOR is a ground-based, short-range system that lets aircraft find their magnetic bearing (radial) to or from a fixed station.`},
+  {q:`What do the VOR ground stations transmit?`,o:[`An omnidirectional signal and a directional signal`,`A coded 4-digit squawk signal and an altitude signal`,`A pulse pair that is timed by the interrogator`,`A 90 Hz tone and a 150 Hz tone for the runway`],a:0,e:`Together, the omnidirectional and directional signals give magnetic radial information from 0 to 359 degrees.`},
+  {q:`What does the DME measure?`,o:[`Slant range (line of sight) distance to the ground station`,`Relative bearing to a Non-Directional Beacon on the ground`,`Height above sea level by using the air pressure`,`Magnetic heading of the aircraft by using the compass`],a:0,e:`The DME supplies the slant range (line of sight) distance between the aircraft and the ground station.`},
+  {q:`How does the DME interrogator work out the distance?`,o:[`It sends pulses to the ground station and measures the time delay of the reply`,`It receives a satellite signal and calculates the position by itself`,`It compares a reference signal with a variable signal from the station`,`It measures the strength of the signal from a Non-Directional Beacon`],a:0,e:`The DME interrogator transmits pulses to a ground station and measures the time delay of the reply to calculate slant range.`},
+  {q:`How close may the test antenna be to the DME antenna when the DME test set is operated?`,o:[`Not closer than 15 inches`,`Not closer than 1.5 inches`,`Not closer than 150 inches`,`As close as possible`],a:0,e:`Do not operate the DME test set when the test antenna is less than 15 inches from the DME antenna – the test set can be damaged.`},
+  {q:`How should antenna mounting bolts be tightened?`,o:[`By hand to the correct torque value`,`With a power tool set to a low speed`,`With an air tool, then checked by hand`,`Until the antenna cannot be moved by hand`],a:0,e:`Tighten manually to the correct torque. Power or air tools can damage the antenna surface.`},
+  {q:`How far should an antenna be lifted to disconnect its cable?`,o:[`Only as far as necessary, without pulling the cable`,`As far as it will go, to see the connector`,`Until the cable is tight, to test its strength`,`Enough to turn the antenna over for inspection`],a:0,e:`Lift the antenna only as far as necessary to disconnect the cable. Damage can occur if you pull the cable.`}
+ ],
+ 'AV.09.02':[
+  {q:`What does the GPS use to find the aircraft position?`,o:[`Navigation satellites`,`Ground-based beacons`,`Ground radar stations`,`Magnetic compasses`],a:0,e:`The GPS uses navigation satellites to give the aircraft position, velocity and timing data.`},
+  {q:`What type of data does the GPS give to the aircraft systems?`,o:[`Position, velocity and timing data`,`Bearing, slant range and altitude data`,`Weather, terrain and traffic data`,`Heading, attitude and airspeed data`],a:0,e:`The GPS gives position, velocity and timing data to onboard avionics systems and displays.`},
+  {q:`Which list is what the GPS calculates?`,o:[`Latitude, longitude, altitude, accurate time and ground speed`,`Magnetic radial, slant range, relative bearing and heading`,`Squawk code, identity, altitude and vertical rate`,`Precipitation, weather intensity and terrain returns`],a:0,e:`The GPS calculates latitude, longitude, altitude, accurate time and ground speed.`},
+  {q:`Where are GPS antennas typically installed?`,o:[`On the upper fuselage`,`On the lower fuselage`,`In the wheel well`,`Inside the flight deck`],a:0,e:`GPS antennas are typically installed on the upper fuselage, to keep a clear line-of-sight to the satellites.`},
+  {q:`Why are GPS antennas on the upper fuselage?`,o:[`To keep a clear line-of-sight to the satellites`,`To keep them away from the radio altimeter`,`To keep them cool in flight at high altitude`,`To keep them clear of the sealant on the skin`],a:0,e:`The upper fuselage gives a clear line-of-sight to the satellites.`},
+  {q:`How many GPS antennas does an aircraft have?`,o:[`One or more, depending on design and redundancy`,`Always exactly one, on the top of the fuselage`,`Always exactly two, one forward and one aft`,`Always exactly four, one on each side`],a:0,e:`Aircraft GPS systems may use one or more antennas, depending on system design and redundancy requirements.`},
+  {q:`What can too much force with the sealant removal tool damage?`,o:[`The airplane skin, the coaxial cable or the antenna`,`The satellite signal and the receiver circuits only`,`The paint finish and the sealant on the antenna only`,`The mounting bolts and the filler plate on the skin`],a:0,e:`Too much force can damage the airplane skin, the coaxial cable or the antenna.`},
+  {q:`How far may you move the GPS antenna when you remove it?`,o:[`The least distance needed to disconnect the coaxial connector`,`Far enough to see the whole of the base of the antenna`,`Far enough to place the antenna on top of the fuselage`,`Not at all – the cable must be cut first before it is moved`],a:0,e:`Move the antenna the least distance necessary to disconnect the coaxial connector. Pulling the cable with too much force can damage it.`},
+  {q:`What is the warning about solvents?`,o:[`Keep them out of your mouth, eyes and skin, and do not breathe the fumes`,`Use them only on the antenna surface, and never on the skin of the aircraft`,`Store them in the tool box, so that they are kept dry at all times`,`Mix them with water, so that they are safe to use on the antenna`],a:0,e:`Do not get solvents in your mouth, eyes or on your skin, and do not breathe the fumes.`},
+  {q:`Where do you find the proper handling procedures for solvents?`,o:[`The product MSDS and local requirements`,`The label that is fixed to the antenna cable`,`The ADF antenna maintenance tips in the notes`,`The GPS data that is shown on the display`],a:0,e:`Refer to the product Material Safety Data Sheets (MSDS) and local requirements for proper handling procedures.`}
+ ],
+ 'AV.09.03':[
+  {q:`What does the ILS give on approach?`,o:[`Lateral and vertical guidance to the runway`,`Distance and bearing to the nearest ground station`,`Height above the terrain that is directly below`,`Traffic advisories for other aircraft that are nearby`],a:0,e:`The ILS provides lateral and vertical guidance to the runway on approach.`},
+  {q:`What does the glideslope station give?`,o:[`Vertical descent guidance`,`Lateral guidance to the centreline`,`Distance to the runway threshold`,`Identification of the aircraft`],a:0,e:`The glideslope station transmits a signal that gives vertical descent guidance.`},
+  {q:`What does the localizer station give?`,o:[`Lateral guidance to line up with the runway centreline`,`Vertical guidance for the descent path to the runway`,`Height guidance from the radio altimeter on approach`,`Position information as the aircraft passes a marker`],a:0,e:`The localizer transmits a signal that gives lateral guidance, aligning the aircraft with the runway centreline.`},
+  {q:`Which list shows the ILS components in the notes?`,o:[`VHF navigation antenna, UHF glideslope antenna(s), receiver(s) and display interface`,`Loop antenna, sense antenna, receiver and a bearing display unit for the crew`,`Transmit antenna, receive antenna and a transceiver unit for the whole system`,`Directional antenna, a TCAS computer, a control panel and a transponder unit`],a:0,e:`ILS components: a VHF navigation antenna (for the localizer), UHF glideslope antenna(s), receiver(s) and a display interface.`},
+  {q:`What does the Marker Beacon System give when the aircraft flies over a marker transmitter?`,o:[`Visual and aural indications`,`A coded 4-digit squawk reply`,`A radar picture of the weather`,`A laser designation signal`],a:0,e:`The Marker Beacon System supplies visual and aural indications when the aircraft flies over marker beacon transmitters.`},
+  {q:`Where is the marker beacon information displayed, and where is the antenna?`,o:[`On the PFD; the antenna is on the bottom of the fuselage`,`On the ND; the antenna is on the top of the fuselage`,`On the PFD; the antenna is on the top of the fuselage`,`On the ND; the antenna is on the bottom of the fuselage`],a:0,e:`The information is shown on the Primary Flight Display (PFD). The marker beacon antenna is on the bottom of the fuselage.`},
+  {q:`Which marker beacon has a 400 Hz tone, according to the figure?`,o:[`The outer marker`,`The middle marker`,`The inner marker`,`None of them`],a:0,e:`From the figure: outer 400 Hz, middle 1300 Hz and inner 3000 Hz.`},
+  {q:`What does the radio altimeter measure, and over what range?`,o:[`Height above the terrain below, from 0 to 5,000 feet`,`Height above sea level, from 0 to 50,000 feet`,`Slant range to a ground station, from 0 to 5,000 nm`,`Height above the terrain below, from 0 to 500 feet`],a:0,e:`The radio altimeter measures the height above the terrain directly below the aircraft, over a range of 0 to 5,000 feet.`},
+  {q:`Where are the radio altimeter transmit and receive antennas?`,o:[`On the bottom of the fuselage`,`On the top of the fuselage of the aircraft`,`In the wing tips of the aircraft`,`In the vertical tail fin of the aircraft`],a:0,e:`Both the transmit antenna and the receive antenna are on the aircraft bottom fuselage.`},
+  {q:`What must you NOT do to the radio altimeter antenna?`,o:[`Paint on the antenna surface`,`Check the antenna cable`,`Clean the antenna with a cloth`,`Fit the antenna by hand`],a:0,e:`Do not paint on the radio altimeter antenna surfaces.`}
+ ],
+ 'AV.09.04':[
+  {q:`What does the ATC transponder reply with when it is interrogated?`,o:[`A 4-digit squawk code, with the aircraft identifier and altitude`,`A relative bearing and the slant range to the ground station`,`A picture of the precipitation that is ahead of the aircraft`,`A tone that shows which marker beacon was flown over`],a:0,e:`The transponder replies with 4-digit coded (squawk code) information including the aircraft identifier and altitude.`},
+  {q:`To which interrogations does the Mode S transponder reply?`,o:[`Ground stations and other aircraft systems such as TCAS`,`Ground stations only, and never other aircraft systems`,`Other aircraft systems only, and never ground stations`,`Satellites only, for the GPS position of the aircraft`],a:0,e:`The Mode S transponder replies to interrogation from ground stations and from other aircraft systems such as TCAS.`},
+  {q:`What does the Extended Squitter function do?`,o:[`Broadcasts flight data continuously and automatically`,`Replies only after an interrogation from a ground station`,`Sends the weather ahead to the display of the pilot`,`Alerts the crew with a visual and aural vertical command`],a:0,e:`Extended Squitter gives continuous, automatic broadcasts of critical flight data (GPS position, altitude, velocity and identification) to ground stations and other aircraft.`},
+  {q:`Which IFF modes are used by both military and civil aviation?`,o:[`Modes 3/A, C and S`,`Modes 1 and 2 only`,`Modes 1, 2 and C only`,`Mode 1 only`],a:0,e:`Mode 3/A (air traffic identity), Mode C (altitude reporting) and Mode S (selective interrogation) are used by both. Modes 1 and 2 are basic military identification.`},
+  {q:`Why must you take ESD precautions before touching the TCAS/ATC control panel?`,o:[`Electrostatic discharge can damage the panel`,`The panel carries a high voltage that can shock you`,`The panel can send a signal to a satellite`,`The panel is hot after it has been in use`],a:0,e:`Do not touch the TCAS/ATC control panel before the procedure for devices that are sensitive to electrostatic discharge – ESD can damage it.`},
+  {q:`What does TCAS give the flight crew?`,o:[`Independent airborne collision avoidance advisories`,`Lateral guidance to line up with the runway`,`The relative bearing to a ground-based beacon`,`The height above the terrain below the aircraft`],a:0,e:`TCAS provides independent airborne collision avoidance advisories, and coordinates avoidance manoeuvres with other suitably equipped aircraft.`},
+  {q:`How does TCAS find the traffic around the aircraft?`,o:[`It interrogates nearby transponders and uses the replies`,`It receives satellite signals and compares the positions`,`It scans a forward sector for reflections from the weather`,`It listens for the signals of a ground-based beacon`],a:0,e:`TCAS interrogates nearby transponders and uses the replies, with onboard processing, to find the relative position and altitude of traffic.`},
+  {q:`How many TCAS directional antennas are there, and where?`,o:[`Two – one on top and one on the bottom of the fuselage`,`One – fitted on the top of the fuselage only`,`Two – both fitted on the top of the fuselage`,`Four – two fitted on each side of the fuselage`],a:0,e:`There are two TCAS antennas: one on top of the fuselage and one on the bottom.`},
+  {q:`What is IFF mainly used for?`,o:[`To tell friendly platforms from unknown or potentially hostile ones`,`To measure the distance to the runway while on the approach`,`To show the weather and the terrain ahead of the aircraft in flight`,`To guide the aircraft along the path to the centreline of the runway`],a:0,e:`IFF is mainly a military identification system used to distinguish friendly platforms from unknown or potentially hostile ones.`},
+  {q:`What can IFF NOT do?`,o:[`Positively identify enemies`,`Confirm friendly forces`,`Reduce friendly-fire risk`,`Assist air traffic control`],a:0,e:`IFF cannot positively identify enemies – it only confirms friendlies or reports "no valid friendly reply".`}
+ ],
+ 'AV.09.05':[
+  {q:`What does the weather radar (WXR) mainly give?`,o:[`Visual indications of precipitation and weather intensity ahead of the aircraft`,`Lateral and vertical guidance on the approach to the runway of an airfield`,`Collision avoidance advisories for the traffic that is close to the aircraft`,`A 4-digit coded reply to the interrogation from an ATC ground station`],a:0,e:`The WXR mainly provides visual indications of precipitation and weather intensity ahead of the aircraft.`},
+  {q:`What does the weather radar transmit?`,o:[`Radio Frequency (RF) pulses`,`A continuous 1030 MHz signal`,`Coded squawk interrogations`,`Laser beams in the infrared`],a:0,e:`The WXR system transmits RF pulses and scans a forward sector.`},
+  {q:`What type of antenna does the weather radar use?`,o:[`A directional antenna that scans a forward sector`,`A loop antenna that turns to find the null`,`A flush antenna that is fitted on the upper fuselage`,`A blade antenna that is fitted on the lower fuselage`],a:0,e:`The system scans a forward sector with a directional antenna.`},
+  {q:`What reflects the transmitted pulses back to the aircraft?`,o:[`Precipitation`,`Satellites`,`Marker beacons`,`Transponders`],a:0,e:`Precipitation reflects the transmitted pulses back to the aircraft.`},
+  {q:`Where is the weather radar data displayed?`,o:[`On the Navigation Display (ND)`,`On the Primary Flight Display (PFD)`,`On the ATC control panel`,`On the Head-Up Display`],a:0,e:`The Weather Radar (WXR) data is displayed on the Navigation Display (ND).`},
+  {q:`In which situation may a weather radar show terrain returns?`,o:[`In limited operating modes`,`In every operating mode`,`Only when the aircraft is on the ground`,`Never – it cannot detect terrain`],a:0,e:`Some systems may also support limited terrain mapping, and terrain returns may be detected in limited operating modes.`},
+  {q:`Where does the weather radar look?`,o:[`Ahead of the aircraft, in a forward sector`,`Below the aircraft, straight down at the ground`,`Behind the aircraft, to look for the traffic`,`All around the aircraft, in a full circle`],a:0,e:`The WXR gives indications of weather ahead of the aircraft and scans a forward sector.`},
+  {q:`Which system, in this module, shows precipitation ahead of the aircraft?`,o:[`Weather radar (WXR)`,`Distance Measuring Equipment (DME)`,`Traffic Alert and Collision Avoidance System (TCAS)`,`Instrument Landing System (ILS)`],a:0,e:`The weather radar (WXR) is the system that gives visual indications of precipitation and weather intensity ahead.`},
+  {q:`Which statement about the weather radar is correct?`,o:[`It scans with a directional antenna and shows the returns on the ND`,`It receives signals from satellites and shows its returns on the PFD`,`It interrogates transponders and shows its returns on the control panel`,`It measures the slant range to a ground station and shows it on the HUD`],a:0,e:`The WXR transmits RF pulses, scans a forward sector with a directional antenna, and its data is shown on the Navigation Display.`},
+  {q:`What do the reflected pulses let the weather radar show?`,o:[`The weather intensity ahead of the aircraft`,`The altitude of the aircraft above sea level`,`The position of the nearest marker beacon`,`The identity of the aircraft that is ahead`],a:0,e:`The reflected pulses show precipitation and the weather intensity ahead of the aircraft.`}
+ ],
+ 'AV.09.06':[
+  {q:`What is the HUD?`,o:[`A primary flight and weapons cueing display that the pilot reads without looking down`,`A radar that scans the weather in a forward sector ahead of the aircraft in flight`,`A receiver that shows the relative bearing to a beacon that is on the ground`,`A computer that gives advisories to avoid the traffic that is close to the aircraft`],a:0,e:`The HUD is a primary flight and weapons cueing display that projects flight, targeting and weapon-aiming information onto a transparent combiner, so the pilot can aim without looking down.`},
+  {q:`What must be done to the HUD weapon-aiming reticle for accurate targeting?`,o:[`It must be precisely boresighted to the weapon system`,`It must be painted onto the canopy of the aircraft`,`It must be switched off during a night mission`,`It must be turned to point at magnetic north`],a:0,e:`The reticle must be precisely boresighted to the aircraft's weapon system.`},
+  {q:`What does the HUD show once radar tracking is established?`,o:[`Range, closure rate and tracking cues`,`Weather, terrain and precipitation returns`,`Squawk code, identity and altitude`,`Glideslope, localizer and marker beacon`],a:0,e:`When radar tracking is established, the HUD shows target and engagement data such as range, closure rate and tracking cues.`},
+  {q:`What does PIP stand for in HUD symbology?`,o:[`Predicted Impact Point`,`Primary Imaging Position`,`Pilot Identification Panel`,`Precision Inertial Platform`],a:0,e:`PIP is the Predicted Impact Point – an aiming cue to support accurate weapon delivery.`},
+  {q:`What can modern HUDs display to help at night and in poor visibility?`,o:[`FLIR imagery with symbology`,`Weather radar returns only`,`Marker beacon colours only`,`IFF mode codes only`],a:0,e:`Modern HUDs can display FLIR imagery with symbology, which helps optical sighting at night and in poor visibility.`},
+  {q:`What does the LANTIRN Navigation Pod support?`,o:[`Low-altitude night attack and terrain following`,`Infrared search and track against aircraft`,`Laser designation for precision-guided munitions`,`Off-boresight missile shots using the helmet`],a:0,e:`LANTIRN supports low-altitude night attack and terrain following. The HUD overlays FLIR imagery.`},
+  {q:`What does the Sniper XR Targeting Pod provide?`,o:[`Mid-wave FLIR imaging, laser designation and high-resolution tracking`,`Passive air-to-air detection by infrared search and track of the aircraft`,`Low-altitude navigation and terrain following at night, using FLIR video`,`Target coordinates that are sent to the aircraft from UAVs and ground observers`],a:0,e:`The Sniper XR gives mid-wave FLIR imaging, laser designation and high-resolution tracking for precision-guided munitions.`},
+  {q:`What does the Legion-ES IRST pod allow?`,o:[`Infrared search and track – passive air-to-air detection`,`Laser designation of a target on the ground for precision weapons`,`Low-altitude navigation and terrain following during a night attack`,`A display of the weather ahead of the aircraft in a forward sector`],a:0,e:`The Legion-ES IRST pod allows infrared search and track for passive air-to-air detection.`},
+  {q:`What do helmet-mounted cueing systems (HMCS) allow?`,o:[`Off-boresight missile shots – the pilot locks on by looking at the target`,`Replacement of the HUD, so that the HUD is no longer needed in the aircraft`,`Detection of the weather ahead of the aircraft by using the visor display`,`Automatic landing of the aircraft on the runway without any pilot input`],a:0,e:`HMCS project symbology onto the visor and allow off-boresight shots. They complement, but do not replace, the HUD.`},
+  {q:`For what is the HUD approved, according to the official USAF manuals?`,o:[`Primary flight reference at night and in IMC`,`A standby display on the ground only`,`A weather display for the crew on the ground`,`A training aid in a flight simulator`],a:0,e:`According to official USAF manuals, the HUD is approved for primary flight reference during night and instrument meteorological conditions (IMC).`}
+ ]
+};
+const FINAL_COUNT = 10;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: What is the function of the ADF system?`, a:`It automatically and continuously displays the relative bearing to a ground-based Non-Directional Beacon (NDB). The relative bearing is measured with respect to the aircraft heading.`},
+ {q:`Q2: What does the VOR system provide to the aircraft?`, a:`Magnetic bearing (radial) information, from 0 to 359 degrees, to or from a fixed ground station. It also supplies station audio and identifier signals to the speakers and headsets.`},
+ {q:`Q3: What does the DME system measure?`, a:`The slant range (line of sight) distance between the aircraft and the ground station. The interrogator sends pulses to the ground station and measures the time delay of the reply.`},
+ {q:`Q4: What type of data does GPS provide to aircraft systems?`, a:`Position, velocity and timing data: latitude, longitude, altitude, accurate time and ground speed.`},
+ {q:`Q5: What is the main function of the ILS?`, a:`To give lateral and vertical guidance to the runway on approach. The localizer gives lateral guidance (runway centreline), and the glideslope gives vertical descent guidance.`},
+ {q:`Q6: What does the Marker Beacon system indicate to the pilot?`, a:`Visual and aural indications when the aircraft flies over marker beacon transmitters, shown on the Primary Flight Display.`},
+ {q:`Q7: What triggers a transponder reply?`, a:`An interrogation – from an ATC ground station, or from other aircraft systems such as TCAS. The transponder then replies with a 4-digit squawk code, the aircraft identifier and altitude.`},
+ {q:`Q8: What is the main purpose of TCAS?`, a:`To give independent airborne collision avoidance advisories to the flight crew, with a traffic display and visual and aural vertical commands. It coordinates avoidance manoeuvres with other suitably equipped aircraft.`},
+ {q:`Q9: What is the purpose of the IFF system?`, a:`To tell friendly platforms from unknown or potentially hostile ones, reduce the risk of misidentification and friendly fire, and support command and control and air traffic control. It cannot positively identify enemies.`},
+ {q:`Q10: What type of information is displayed on the HUD?`, a:`Flight, targeting and weapon-aiming information on a transparent combiner: an aiming reticle, range, closure rate, tracking cues, predicted impact point, and (in non-attack modes) flight path, horizon, altitude and airspeed. Modern HUDs also show FLIR imagery.`}
+];
+const SUMMARY = [
+  `Covers the principles, operation, components and basic maintenance of aircraft navigation and related systems.`,
+  `Fundamental radio navigation: ADF gives the bearing to a station, VOR gives the magnetic radial, and DME gives the slant range.`,
+  `Satellite navigation: GPS and related systems give accurate global positioning.`,
+  `Altimetry and approach: the radio altimeter gives height above the terrain, and the ILS and marker beacons guide the approach.`,
+  `Surveillance and collision avoidance: the ATC transponder, TCAS and IFF support air traffic monitoring and safety.`,
+  `Weather and situational awareness: weather radar for detecting weather conditions. Advanced and visual systems such as the HUD support pilot situational awareness.`,
+  `Includes system components, signal principles, outputs and maintenance precautions throughout.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av09_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Each quiz has 10 questions. Pass mark is ${PASS_MARK}% (8 out of 10). You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+const FT_PER_NM=6076.12;
+const MARKERS={
+  om:['Outer marker (OM)','400 Hz tone – dashes. Blue.','About 4–7 NM from the runway threshold. Final approach fix for a non-precision approach.'],
+  mm:['Middle marker (MM)','1300 Hz tone – alternating dots and dashes. Orange (amber).','About 3,500 ft (1 km) from the threshold. CAT I decision height; the normal ILS missed approach point.'],
+  im:['Inner marker (IM)','3000 Hz tone – dots. White.','About 200–1,500 ft from the threshold. CAT II and CAT III decision heights.']
+};
+const TCAS_SYM={
+  ta:['Traffic Advisory (TA)','A yellow circle','Traffic at the same altitude (shown as 00 in the figure).'],
+  ra:['Resolution Advisory (RA)','A red square','Example in the figure: 700 feet above (+07) and descending. The crew gets visual and aural vertical commands.'],
+  nt:['Non-threat traffic – close proximity','A filled cyan diamond','Example in the figure: 1,000 feet below (−10).'],
+  nf:['Other non-threat traffic','A hollow (outline) cyan diamond','Example in the figure: 2,000 feet below (−20).'],
+  me:['Our aircraft','A white aircraft symbol at the centre','The selected display range is shown at the top right (12 nm in the figure).']
+};
+const IFFM={
+  m1:['Mode 1','Security identity – basic military identification.','Military'],
+  m2:['Mode 2','Personal identity (e.g. the aircraft tail number) – basic military identification.','Military'],
+  m3:['Mode 3/A','Air traffic identity.','Military and civil'],
+  mc:['Mode C','Altitude reporting.','Military and civil'],
+  ms:['Mode S','Selective interrogation.','Military and civil']
+};
+function renderTools(){
+  const opt=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v[0]}</option>`).join('');
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. They are for learning only – for real work always use the approved manuals and your instructor's directions.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>DME: slant range to ground distance</h3><div class="small">The DME shows slant range. Ground distance = √(slant range² − height²), with height (above the station) converted to nm (1 nm = 6,076 ft). The notes' figure: 13.0 nm slant at about 12,000 ft ≈ 12.8 nm over the ground.</div>
+     <label for="ds">DME slant range (nm)</label><input type="number" id="ds" step="any" min="0" placeholder="e.g. 13">
+     <label for="dh">Height above the station (ft)</label><input type="number" id="dh" step="any" min="0" placeholder="e.g. 12000">
+     <div class="result" id="r1" style="font-size:15px;line-height:1.6">Enter the slant range and the height.</div></div>
+   <div class="card tool"><h3>ADF bearing calculator</h3><div class="small">Magnetic bearing to the station = magnetic heading + relative bearing (the angles labelled in the notes' ADF figure). Use 0 to 359 degrees.</div>
+     <label for="ah">Magnetic heading (°)</label><input type="number" id="ah" step="any" min="0" max="360" placeholder="e.g. 090">
+     <label for="ar">ADF relative bearing (°)</label><input type="number" id="ar" step="any" min="0" max="360" placeholder="e.g. 270">
+     <div class="result" id="r2" style="font-size:15px;line-height:1.6">Enter both angles.</div></div>
+   <div class="card tool"><h3>DME test set distance check</h3><div class="small">Do not operate the DME test set when the test antenna is less than 15 inches from the DME antenna.</div>
+     <label for="td">Distance between the test antenna and the DME antenna</label><input type="number" id="td" step="any" min="0" placeholder="e.g. 20">
+     <label for="tu">Unit</label><select id="tu"><option value="1" selected>inches</option><option value="0.3937008">centimetres</option></select>
+     <div class="result" id="r3" style="font-size:15px;line-height:1.6">Enter a distance.</div></div>
+   <div class="card tool"><h3>Marker beacon finder</h3><div class="small">Details from the marker beacon figure in the notes.</div>
+     <label for="mk">Marker</label><select id="mk">${opt(MARKERS,'om')}</select>
+     <div class="result" id="r4" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>TCAS symbol finder</h3><div class="small">What does each symbol on the TCAS traffic display mean? (From the figure.)</div>
+     <label for="tc">Symbol</label><select id="tc">${opt(TCAS_SYM,'ta')}</select>
+     <div class="result" id="r5" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>IFF mode finder</h3>
+     <label for="im">Mode</label><select id="im">${opt(IFFM,'m3')}</select>
+     <div class="result" id="r6" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r7"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(6))):'–';
+  const r2=x=>(Math.round(x*100)/100).toFixed(2);
+  // DME
+  const dme=()=>{const s=num('ds'),h=num('dh'),o=$('#r1');
+    if(s===null||h===null||s<=0||h<0){o.textContent='Enter the slant range and the height.';return;}
+    const hn=h/FT_PER_NM;
+    if(hn>s){o.innerHTML=`<span style="color:var(--bad)">The height (${r2(hn)} nm) is greater than the slant range – check the values. The slant range cannot be shorter than the height.</span>`;return;}
+    const g=Math.sqrt(s*s-hn*hn);
+    o.innerHTML=`Ground distance ≈ <b>${r2(g)} nm</b><br><span style="font-weight:600;font-size:14px">Slant ${fmt(s)} nm; height ${fmt(h)} ft = ${r2(hn)} nm. The slant range is always a little longer than the ground distance (${r2(s-g)} nm longer here).</span>`;};
+  ['ds','dh'].forEach(i=>$('#'+i).oninput=dme);
+  // ADF
+  const pad=n=>String(Math.round(n)%360).padStart(3,'0');
+  const adf=()=>{const h=num('ah'),r=num('ar'),o=$('#r2');
+    if(h===null||r===null||h<0||r<0||h>360||r>360){o.textContent='Enter both angles (0 to 360 degrees).';return;}
+    const b=((h+r)%360+360)%360, rec=(b+180)%360;
+    o.innerHTML=`Magnetic bearing to the station: <b>${pad(b)}°</b><br><span style="font-weight:600;font-size:14px">${fmt(h)}° heading + ${fmt(r)}° relative = ${fmt(h+r)}°${h+r>=360?' (minus 360)':''}. The bearing from the station is the reciprocal: ${pad(rec)}°.</span>`;};
+  ['ah','ar'].forEach(i=>$('#'+i).oninput=adf);
+  // Test set
+  const ts=()=>{const d=num('td'),o=$('#r3');
+    if(d===null||d<0){o.textContent='Enter a distance.';return;}
+    const inch=d*parseFloat($('#tu').value);
+    o.innerHTML=inch<15?`<span style="color:var(--bad)">${fmt(inch)} in – TOO CLOSE. Do not operate the DME test set (less than 15 in). The test set can be damaged.</span>`:`<span style="color:var(--ok)">${fmt(inch)} in – acceptable (15 in or more).</span>`;};
+  $('#td').oninput=ts; $('#tu').onchange=ts;
+  const mk=()=>{const m=MARKERS[$('#mk').value];$('#r4').innerHTML=`<b>${m[0]}</b><br>${m[1]}<br>${m[2]}`;}; $('#mk').onchange=mk; mk();
+  const tc=()=>{const t=TCAS_SYM[$('#tc').value];$('#r5').innerHTML=`<b>${t[0]}</b> – ${t[1]}<br>${t[2]}`;}; $('#tc').onchange=tc; tc();
+  const im=()=>{const m=IFFM[$('#im').value];$('#r6').innerHTML=`<b>${m[0]}</b> – ${m[1]}<br>Used by: ${m[2]}`;}; $('#im').onchange=im; im();
+  const kv=()=>{$('#r7').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      const tt=tp.title.length>58?tp.title.slice(0,56)+'...':tp.title;
+      text(66,y,tp.id,9,true,GREY); text(104,y,tt,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
