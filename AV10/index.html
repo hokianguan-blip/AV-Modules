@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV.10 Engine Systems – Trainee Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
+  --ink:#1b2430; --mute:#5b6778; --line:#d9e1ec; --ok:#1b8a4b; --okbg:#e5f6ec; --bad:#c0262d; --badbg:#fdecec; --warn:#b36b00; --warnbg:#fff4de;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:5px solid var(--red)}
+.hwrap{max-width:1050px;margin:0 auto;padding:18px 20px 0}
+.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.title{display:flex;align-items:center;gap:14px;margin:6px 0 14px;flex-wrap:wrap}
+.badge{background:var(--red);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:18px;letter-spacing:.04em}
+h1{margin:0;font-size:24px;line-height:1.2}
+.sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;border-radius:10px 10px 0 0;font-family:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button.on{background:var(--bg);color:var(--navy)}
+main{max-width:1050px;margin:0 auto;padding:22px 20px 60px}
+h2{color:var(--navy);margin:0 0 6px;font-size:22px}
+h3{color:var(--navy);margin:0 0 6px;font-size:17px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.red{background:var(--red)} .btn.red:hover{background:#b30017}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.todo{background:#eef1f6;color:var(--mute)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+.bar{height:10px;background:#e6ecf4;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--red));width:0;transition:width .4s}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:32px;color:var(--navy)} .ring .num span{font-size:12px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+label.nm{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid #b9c5d6;border-radius:9px;width:100%;max-width:340px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8db4ea;outline-offset:1px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--navy);font-size:17px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .code{background:var(--navy);color:#fff;padding:3px 10px;border-radius:7px;font-size:14px}
+details.sec>summary .right{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.lo{background:var(--sky);margin:0 20px 12px;padding:10px 14px;border-radius:10px;font-size:14px;color:var(--navy2)}
+.topic{border-top:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+.topic.done{background:#f6fcf8}
+.topic .chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #9aa9bf;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin-top:2px;font-family:inherit;padding:0}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.topic h4 small{color:var(--red);font-weight:700;margin-right:6px}
+.topic h5{margin:12px 0 2px;color:var(--navy2);font-size:14px}
+.topic ul{margin:6px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.tip{background:var(--warnbg);border-left:4px solid #e0a100;padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.warnbox{background:var(--badbg);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px;margin-top:8px}
+.tblwrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy);color:#fff}
+table.t tr:nth-child(even) td{background:#f7f9fc}
+.cap{text-align:center;font-weight:700;font-size:14px;margin-top:6px;color:var(--navy)}
+.qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qtext{font-size:19px;font-weight:600;color:var(--navy);margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:var(--sky)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:10px;margin:6px 0 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:#14633a} .fb.no{background:var(--badbg);color:#8f1d22}
+.score{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.review .y{color:var(--ok);font-weight:700}.review .n{color:var(--bad);font-weight:700}
+.tool label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.result{background:var(--sky);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--navy);font-size:17px;min-height:44px}
+.formula{font-family:Consolas,monospace;background:#f1f4f9;padding:6px 10px;border-radius:7px;display:inline-block}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.cert{border:3px double var(--navy);border-radius:var(--radius);padding:28px;text-align:center;background:#fff}
+.cert .big{font-size:26px;font-weight:800;color:var(--navy)}
+.repwrap{overflow-x:auto}
+table.rep{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+table.rep th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{
+  header nav,.noprint,footer,.toast{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{box-shadow:none;break-inside:avoid}
+}
+@media (max-width:600px){h1{font-size:20px} .topic{padding:14px} .qtext{font-size:17px} nav button{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">ST Engineering · Maintenance Training Centre (MTC) · Military Aviation Maintenance Training (MAMT)</div>
+    <div class="title">
+      <span class="badge">AV.10</span>
+      <div><h1>Engine Systems</h1><div class="sub">Avionics Module · 8 hours · Trainee Progress Tracker &amp; Quiz</div></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Training aid based on course notes AV.10 (Issue 1, 14 May 2026, Rev 0). Always follow the approved maintenance manual and your instructor's directions. Your progress is saved on this device and browser only – use <b>Export</b> on the Progress Report page to keep a backup.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA (AV.10) ================= */
+const PASS_MARK = 80;
+const MODULE_ID = 'AV.10';
+const MODULE_NAME = 'AV.10 Engine Systems';
+const MODULE_HOURS = 8;
+const OUTCOMES = [
+  `Understand the basic operating principles of aircraft engine systems.`,
+  `Recognize the engine start and ignition methods used on aircraft.`,
+  `Understand the purpose and classification of engine indicating systems.`,
+  `Distinguish between primary, secondary, and electronic engine indications.`,
+  `Understand the role of fuel management systems in safe engine operation.`
+];
+
+const SECTIONS = [
+  {id:'AV.10.01', title:`Start and Ignition`,
+   lo:`Understand the basic principles of aircraft engine start systems, and recognise the typical sources used for engine starting, such as the APU, ground air or another engine.`,
+   topics:[
+    {id:'10.1.01', title:`Introduction: Electrical Power for Engines`, pts:[
+      `Aircraft engines have several systems that need electrical power.`,
+      `<b>Light aircraft</b> typically use <b>electrical starter motors</b>. <b>Larger aircraft</b> commonly use <b>air-driven starting systems</b> (controlled electrically) – with the air from ground support equipment – or <b>integrated starter-generators</b>, depending on design.`,
+      `Electrical starting systems on <b>piston</b> and <b>gas turbine</b> engines are very different. The trend towards the <b>all-electric aircraft</b> will see more aircraft types using electrical starting methods.`,
+      `The engine also needs electrical power for the <b>ignition system</b>.`,
+      `Engines also need <b>indicating systems</b> to operate and manage them: they measure and show <b>rotational speed, thrust, torque, temperature, fuel flow and oil pressure</b> (and more). Indications come from individual indicators or from electronic displays.`]},
+    {id:'10.1.02', title:`Turbine Engine Starting`, pts:[
+      `Starting a turbine engine needs a <b>higher-duty motor</b> than a piston engine. The motor must overcome <b>higher inertia</b> and reach <b>higher cranking speeds</b>.`,
+      `In a gas turbine, <b>compressed air is mixed with fuel and ignited</b>. The expanding gases <b>drive the turbine</b>, which powers the compressor and may produce thrust or shaft power, depending on the engine type.`,
+      `The notes' figure labels: air intake, nacelle, fan, <b>LP compressor (N1)</b>, <b>HP compressor (N2)</b>, combustion chamber, LP shaft, HP shaft, HP turbine, LP turbine, nozzle and exhaust air.`,
+      `The starter system must overcome <b>compressor inertia</b> and speed up the airflow until the <b>self-sustaining speed</b> is reached. A large volume of air has to be drawn through the engine, then accelerated and compressed.`,
+      `<b>Self-sustaining speed</b> is when the engine develops enough energy for <b>continuous operation without the starting device</b>.`,
+      `Some aircraft have a <b>combined starter-generator</b>: the shaft is <b>permanently coupled to the engine</b> through a gearbox drive. It works as both a <b>starter motor and an electrical generator</b>, controlled by the aircraft electrical system.`]},
+    {id:'10.1.03', title:`High-Energy Ignition Unit (HEIU)`, pts:[
+      `<b>High-energy ignition</b> is needed to start gas turbine engines. A <b>dual system</b> is normally installed for the main engines.`,
+      `The system has <b>two HEIUs and two igniter plugs per engine</b>.`,
+      `The ignition system may be on <b>continuously or intermittently</b> in adverse conditions such as <b>icing, heavy rain or turbulence</b>, to keep the flame stable.`,
+      `<b>In-flight start</b> uses the <b>wind-milling effect</b> of the engine, within the specified flight envelope of air speed and altitude.`,
+      `High voltages are needed for the igniter plugs, to cope with variations in atomised fuel over the range of atmospheric conditions. <b>Electrical energy is stored in the HEIU</b> and then <b>dissipated across the igniter plug</b>.`]},
+    {id:'10.1.04', title:`Igniter Plugs and Maintenance Warnings`, pts:[
+      `The end of the igniter plug has an <b>outer casing insulated from the centre electrode</b>. The end is coated with a <b>semi-conductive ceramic</b> material.`,
+      `The HEIU supplies <b>high-energy electrical pulses</b> that start <b>ionisation across the ceramic surface</b>, giving a high-intensity discharge. This is a <b>surface discharge, not a spark across an air gap</b>.`,
+      `The notes' figure labels: electrical connector, threaded section, wire locating holes, outer casing, semi-conductor coated ceramic and centre electrode.`],
+     warn:`Do not touch the ignition units for at least THREE MINUTES after you open the applicable circuit breakers. The ignition system uses very large voltages that can injure or kill you.<br>Ignition voltage is deadly. Do not touch igniter plugs or live portions of the ignition exciter or leads during operation.<br>Engine parts can stay hot for almost 1 HOUR after the engine is stopped. Do not touch hot parts without applicable gloves.`,
+     tip:`Try the Ignition safety timer in the Tools tab.`},
+    {id:'10.1.05', title:`Main Engine Start`, pts:[
+      `The main engines are normally started with <b>air-driven motors</b>. There are <b>three sources of air</b> for starting the main engines:`,
+      `– <b>Auxiliary Power Unit (APU)</b>`,
+      `– <b>Ground air supply cart</b>`,
+      `– <b>Another engine</b>`,
+      `The air distribution figure shows an isolation valve, ground connection, APU bleed valve, engine bleed air control valve, <b>engine start valve</b> with its air motor (M) driving the accessory gearbox (G/B), non-return valves, A/C pack valves and the wing anti-icing system.`,
+      `<b>Valves</b>, controlled manually or automatically, are operated by motors.`],
+     groups:[
+      {h:`Using the APU`, pts:[`With the APU running at normal speed, a switch on the <b>start control panel</b> opens the <b>APU bleed valve</b>.`,`Air goes through the <b>isolation valve</b> and the <b>engine bleed valve</b> to the <b>engine start valve</b>.`]},
+      {h:`Using a ground air supply cart`, pts:[`An <b>external connection</b> is made. Air goes through the engine bleed valve to the start valve – or through the isolation valve and engine bleed valve to the start valve.`]},
+      {h:`Using another engine (already running)`, pts:[`Air comes from <b>its bleed valve</b>, through the <b>isolation and bleed valves</b> of the engine to be started, to its start valve.`]}],
+     tip:`Try the Engine start air source finder in the Tools tab.`}
+   ]},
+  {id:'AV.10.02', title:`Indicating System`,
+   lo:`Understand the purpose of engine indicating systems in monitoring engine operation, and the basic transducers and quantity-indicating principles they use.`,
+   topics:[
+    {id:'10.2.01', title:`Indicating System Overview`, pts:[
+      `Engine indications can be divided into <b>primary</b> and <b>additional</b> systems. Some are specific to gas turbine, turboprop or piston engines, while others are common to all types.`,
+      `Measurements are made by a variety of <b>transducers</b>. A transducer <b>converts a physical parameter</b> (pressure, temperature, displacement) <b>into an electrical signal</b> for processing and display.`,
+      `Engine indications are usually shown on <b>integrated flight displays</b> or <b>engine indication systems</b> in the cockpit.`],
+     tables:[{cap:`Primary and additional engine indicators`, head:[`Group`,`Indicators (depending on aircraft type)`], rows:[
+       [`Primary`,`Speed · Temperature · Thrust · Fuel flow`],
+       [`Additional (secondary)`,`Oil temperature · Oil quantity · Oil pressure · Vibration`]]}]},
+    {id:'10.2.02', title:`DC Electrical Indicators`, pts:[
+      `A typical <b>direct current (DC) quantity indicating system</b> uses a <b>variable resistance transmitter</b> and a <b>current-indicating instrument</b>.`,
+      `The <b>tank unit</b> has either a <b>wire-wound resistor</b> or a segment of <b>composition resistance material</b>. A <b>float</b> moves a <b>wiper arm</b> across the resistive element, changing the resistance with the <b>fluid level</b> in the tank.`,
+      `The <b>ratiometer type</b> reduces the error that variations in <b>system voltage</b> would cause. Current flows through both coils and through both the fixed resistor and the tank unit.`,
+      `The notes show a <b>variable resistor and permanent magnet rotor indicator</b>, and a <b>mechanical float type gauge</b>.`]},
+    {id:'10.2.03', title:`Oil Quantity Transmitter (Reed Switch Type)`, pts:[
+      `This oil quantity transmitter is a <b>variable reed switch type resistor</b>. A <b>magnet in a float</b> operates the reed switches.`,
+      `The current to the indicator depends on <b>which resistors are activated in the probe</b>.`]},
+    {id:'10.2.04', title:`Capacitance Fuel Quantity Systems`, pts:[
+      `Capacitance systems measure fuel quantity from <b>changes in capacitance</b>. <b>Density compensation</b> may be used to improve accuracy.`,
+      `The system measures the capacitance between probe electrodes, which changes with the <b>dielectric</b> material (<b>air or fuel</b>).`,
+      `A <b>capacitor</b> stores electrical charge. It has two conductors called <b>plates</b>, separated by a <b>dielectric</b> (insulator).`,
+      `The capacitance depends on three variables: the <b>area of the plates</b>; the <b>distance between the plates</b> (the thickness of the dielectric); and the <b>dielectric constant</b> of the material between the plates.`,
+      `The probes are made of <b>two concentric metal tubes</b> that act as the plates. The <b>area and the separation are fixed</b>, so the <b>only variable is the material between them</b>.`,
+      `The notes show that a capacitor's current depends on <b>frequency</b> and on <b>capacitance</b> (a large capacity gives maximum current), and on the <b>liquid level</b>.`]},
+    {id:'10.2.05', title:`How the Capacitance Probe Works`, pts:[
+      `The probes are installed to <b>cross the tank from top to bottom</b>. When the tank is <b>empty</b>, the plates are separated by <b>air</b>, which has a dielectric constant of <b>one</b>.`,
+      `When the tank is <b>full</b>, the dielectric is <b>fuel</b>, with a constant of about <b>two</b>.`,
+      `Between full and empty, <b>part of the dielectric is air and part is fuel</b>, so the probe's capacitance <b>varies with the fuel level</b>.`,
+      `<b>Big advantage:</b> the probes can be <b>made to suit tanks of all sizes and shapes</b>, and all the probes in the aircraft can be connected, so the system adds their outputs to show the <b>total fuel on board</b>.`,
+      `The fuel's dielectric constant (about two) <b>varies with temperature</b>. So a <b>compensator</b> is built into the bottom of one of the tank units. It is <b>electrically in parallel with the probes</b> and compensates for changes in dielectric constant caused by fuel temperature.`,
+      `The notes' figure shows a quantity probe without and with a compensator (inner plate, outer plate, plates of the tank unit capacitor, plates of the compensator capacitor, protective cover).`],
+     tip:`Try the Capacitance probe fuel level tool in the Tools tab.`}
+   ]},
+  {id:'AV.10.03', title:`Primary Indicating Systems`,
+   lo:`Understand the primary engine parameters used to indicate engine power and condition – engine speed, temperature, engine pressure ratio and fuel flow – and recognise their importance in giving essential engine status.`,
+   topics:[
+    {id:'10.3.01', title:`Engine Speed (N1, N2, N3)`, pts:[
+      `Engine speed (<b>N1/N2</b>) is used as an <b>indirect indication of engine thrust</b> on many gas turbine engines. The <b>alternative method is EPR</b>.`,
+      `In gas turbines, the usual practice is to show a <b>percentage of maximum r.p.m.</b> rather than actual r.p.m.`,
+      `Typical gas turbine speeds are in the order of <b>8,000–12,000 r.p.m.</b>`,
+      `The notation for rotational speed is <b>N</b>. A gas turbine engine can have <b>up to three shafts (spools)</b>: low, intermediate and high-pressure (<b>LP, IP, HP</b>), or numbered <b>N1, N2 and N3</b>.`,
+      `The crew <b>monitors engine speed at all times</b>, especially during <b>start and take-off</b>, so the engine limits are not exceeded.`,
+      `The two principal types of engine speed transducer are the <b>tachometer</b> and the <b>variable reluctance</b> device.`]},
+    {id:'10.3.02', title:`Tachometer System`, pts:[
+      `The tachometer system is a small <b>three-phase AC generator</b> connected by a mechanical link to the <b>engine accessory gearbox</b>. It is found on <b>most general aviation aircraft</b>.`,
+      `The tachometer's output <b>increases with engine speed</b>; the output is rectified and connected to a moving coil meter.`,
+      `The generator's output goes to a <b>three-phase AC synchronous motor</b> in the indicator.`,
+      `The generator has a <b>permanent magnet</b> rotating inside <b>stator windings</b> wound in a <b>three-phase star</b> configuration. The three stator outputs connect to the stator windings of the motor.`,
+      `As the engine turns, the magnet <b>induces currents</b> in the stator windings. The three-phase output makes a <b>rotating field</b> in the motor stator windings.`,
+      `The notes' figure labels: flux coupling, synchronous motor field, indicator, spring, pointer yoke, interconnecting wire harness, generator field, and the drive from the engine accessory gearbox.`]},
+    {id:'10.3.03', title:`Variable Reluctance Sensor (N1 and N2)`, pts:[
+      `The <b>N1 variable reluctance transducer</b> is a <b>coil wound on a permanent magnet core</b>. It is found on <b>most gas turbine engines</b>.`,
+      `When a <b>blade tip passes the sensor</b>, the magnetic field is disturbed and a <b>voltage is induced</b> in the coil. As shaft speed increases, the blade tips pass faster. The output is a series of <b>voltage "spikes"</b>, <b>counted by a processor</b> to find the engine speed.`,
+      `Some engines have a <b>low permeability material</b> in a blade tip, to give a distinctive pulse each time that blade passes the sensor.`,
+      `The sensor is located in the <b>nacelle</b>. The signal goes to a processor and the indicator drive electronics, then to the <b>N1 indicator (% RPM)</b>.`,
+      `The <b>N2 transducer</b> is located in the <b>accessory gearbox</b>. A gearbox-driven <b>target wheel</b> has a <b>permanent magnet</b> on its edge. Each time it passes the sensor, the coil/core field is disturbed. The output goes to a processor that drives the N2 indicator.`]},
+    {id:'10.3.04', title:`Engine Temperature`, pts:[
+      `<b>Exhaust gas temperature</b> is a <b>primary</b> gas turbine indication. It is closely monitored at all times, especially during <b>start and take-off</b>, so limits are not exceeded.`,
+      `The transducer used is the <b>thermocouple</b>, because the turbine section runs at very high temperature – typically <b>1000°C</b>.`,
+      `The measurement type depends on where the probe is: each manufacturer has its own term.`],
+     tables:[{cap:`Names for engine temperature measurement`, head:[`Abbreviation`,`Meaning`], rows:[
+       [`TIT`,`Turbine inlet temperature`],
+       [`ITT`,`Inter-turbine temperature`],
+       [`TOT`,`Turbine outlet temperature`],
+       [`EGT`,`Exhaust gas temperature`],
+       [`TGT`,`Turbine gas temperature`],
+       [`JPT`,`Jet pipe temperature`]]}]},
+    {id:'10.3.05', title:`Averaging Temperature: Thermocouples`, pts:[
+      `On larger engines there can be a <b>range of temperatures in the exhaust zone</b>, because of gas turbulence.`,
+      `Some installations have a thermocouple with <b>two or even three hot junctions in the same outer tube</b>, to give an average temperature at different immersion distances.`,
+      `<b>Small</b> gas turbines are normally fitted with <b>several thermocouples</b>, to give an average temperature and some <b>redundancy</b> if one fails.`,
+      `<b>Larger</b> engines can have <b>up to 21 thermocouples</b>, connected <b>in parallel</b> to give an <b>average reading</b> of the exhaust gas temperature.`,
+      `The notes' figure shows 7 thermocouples around the nozzle, with the <b>Chromel (+)</b> and <b>Alumel (−)</b> wires, a harness, an amplifier and a cockpit EGT indicator (°C × 100).`]},
+    {id:'10.3.06', title:`Engine Pressure Ratio (EPR)`, pts:[
+      `EPR is a <b>primary</b> gas turbine indication, and one of <b>two methods of showing thrust</b> (the other is engine speed).`,
+      `The principle: <b>measure the exhaust and inlet pressures</b> and find the <b>ratio</b> between them.`,
+      `EPR probes are at the <b>inlet and the exhaust</b>. The inlet pressure probe is a <b>single device in the nacelle</b>. There can be <b>several exhaust probes</b> connected by a <b>manifold</b>.`,
+      `Pressures go through small-diameter pipes to the <b>EPR transducer</b>, which has <b>pressure sensor capsules</b>. The system <b>calculates the ratio electronically</b> for display.`,
+      `The output from the ratio sensor goes through a <b>linear variable differential transformer (LVDT)</b> to the indicator, as a <b>voltage</b>.`],
+     tip:`Try the EPR calculator in the Tools tab.`},
+    {id:'10.3.07', title:`Fuel Flow: Metering Vane`, pts:[
+      `Fuel flow is a <b>primary</b> engine indication. The transducers are in the <b>fuel delivery pipeline</b>.`,
+      `A typical type works on the <b>metering vane principle</b>. The vane is on a shaft that <b>rotates when fuel passes through</b> the transducer body. The chamber has enough clearance to let fuel pass with <b>minimal restriction</b>.`,
+      `The vane's rotation is <b>opposed by a spring</b>. The <b>angular position of the vane</b> is measured and shown by a <b>synchro system</b>.`,
+      `The metering vane gives an indication of <b>volume flow</b>, e.g. <b>gallons or litres of fuel per hour</b>.`,
+      `The notes' figure shows the fuel inlet, bypass valve, metering vane and fuel outlet to the combustors, and a fuel flow indicator in LB/H × 1000.`]},
+    {id:'10.3.08', title:`Fuel Flow: Impeller and Turbine`, pts:[
+      `A <b>turbine or impeller</b> is driven by the fuel flow. Its <b>rotational speed is proportional to the flow rate</b> and is measured to find the fuel flow.`,
+      `<b>Denser fuel gives the turbine more energy</b>, so this transducer measures <b>mass flow</b>.`,
+      `The turbine is connected to the indicator by a <b>synchro system</b>. Typical units of mass flow are <b>pounds or kilograms of fuel per hour</b>.`,
+      `The notes' figure shows the impeller motor (3-phase power supply), impeller, decoupling disk, turbine, calibrated restraining springs and synchro system.`],
+     tip:`Metering vane = volume flow (gallons or litres per hour). Impeller/turbine = mass flow (pounds or kilograms per hour).`}
+   ]},
+  {id:'AV.10.04', title:`Secondary Indicating Systems`,
+   lo:`Understand what makes up secondary engine indications, and recognise secondary parameters such as oil pressure, oil temperature, vibration and oil quantity.`,
+   topics:[
+    {id:'10.4.01', title:`Oil and Fuel Temperature`, pts:[
+      `Fluid temperatures on and around the engine need accurate measurement: <b>fuel, engine lubrication (lube) oil and hydraulic oil</b>. The typical range is between <b>−40 and +150°C</b>, depending on system design.`,
+      `<b>Hot lube oil</b>: its <b>viscosity reduces</b> and its lubrication gets worse. This leads to <b>engine wear</b> and eventual failure of bearings or other parts.`,
+      `<b>Cold lube oil</b>: its <b>viscosity increases</b>, which affects <b>starting</b>.`,
+      `<b>Hot fuel</b> can <b>vaporise</b>, causing fuel delivery problems and a possible risk of explosion. <b>Cold fuel</b> can form <b>ice</b>, which blocks filters.`,
+      `The flight deck indicator is a <b>moving coil meter in series with the resistance winding of a resistance temperature device (RTD)</b>. As temperature changes, resistance changes, and the pointer responds.`,
+      `The meter acts as an <b>ammeter</b>. The temperature–resistance relationship is <b>linear</b>, and (Ohm's law) current varies with resistance, so the meter can be <b>calibrated as a temperature indicator</b>. Modern systems compensate for <b>supply voltage variations</b>.`]},
+    {id:'10.4.02', title:`Oil Quantity Indicating System`, pts:[
+      `The oil indication subsystem monitors <b>pressure, temperature, quantity and oil filter condition</b>.`,
+      `The <b>EICAS secondary engine display</b> shows oil pressure, temperature and quantity. The EICAS performance and the Aircraft Electronic Propeller Control System (EPCS) <b>maintenance pages</b> also show them. The EICAS display and the status display show <b>fault messages</b>.`,
+      `The <b>oil quantity transmitter</b> measures the oil in the engine oil tank. It is a <b>float-type, magnetic reed switch</b> unit.`,
+      `The Airplane Information Management System (<b>AIMS</b>) supplies a <b>low voltage dc excitation signal</b>. As the float moves, the reed switches open and close. A <b>feedback signal in proportion to the oil quantity</b> goes to the AIMS, which changes it into oil quantity.`,
+      `The units are <b>litres</b>. Alerts are generated when values fall <b>below defined limits</b>.`,
+      `The notes' oil system schematic shows the oil quantity transmitter, oil pressure transmitters, pressure oil filter differential pressure switch, scavenge oil filter differential pressure switch, oil temperature thermocouples, the EEC, EDIU, ARINC 629 buses and the AIMS.`]},
+    {id:'10.4.03', title:`Oil Pressure Indicating System`, pts:[
+      `The oil pressure transmitters measure a <b>differential pressure</b>. Oil pressure sensors typically measure the pressure supplied to the <b>engine lubrication system</b>, to make sure the <b>bearings and gearboxes</b> are properly lubricated.`,
+      `The transmitter gets <b>excitation power</b> and sends a signal to the engine monitoring system.`,
+      `The units are <b>PSI</b>. The secondary engine display and the performance maintenance page show the oil pressure. The propulsion data limits maintenance page shows the limit values.`],
+     groups:[
+      {h:`Data limits for oil pressure`, pts:[
+        `<b>Low amber</b>.`,
+        `<b>Low redline</b>.`,
+        `The low amber limit <b>changes with N3 speed</b> and is <b>different on the ground and in flight</b>, so the height of the low amber band line on the secondary display changes.`,
+        `The EICAS shows the <b>ENG OIL PRESS L(R)</b> caution message when the oil pressure falls to the <b>low redline</b> limit. Engine shutdown prevents the message.`]}]},
+    {id:'10.4.04', title:`Engine Vibration: Transducers`, pts:[
+      `The vibration transducers use <b>piezoelectric crystals</b> to sense engine vibration and send it to the <b>remote charge converter</b>.`,
+      `There are <b>two vibration transducers on each engine</b>. The <b>intermediate case</b> transducer has <b>two channels</b>. The <b>LP turbine</b> transducer has <b>one channel</b>.`,
+      `The <b>accelerometers</b> make <b>electrical charge signals</b> that change in proportion to the vibration level.`,
+      `The <b>vibration junction box</b> receives the signals from the transducers and sends them to the <b>remote charge converter (RCC)</b>.`]},
+    {id:'10.4.05', title:`Remote Charge Converter (RCC)`, pts:[
+      `The RCC <b>amplifies the accelerometer charge signals</b> and <b>changes them into voltage signals</b>. It sends them to the <b>Airborne Vibration Monitoring (AVM) signal conditioner unit</b>.`,
+      `The RCC is in the <b>engine strut</b>. You get access through the <b>No. 2 side fairing panel</b>.`,
+      `The RCC has <b>self-test circuits</b> that continually monitor the <b>vibration amplitude and phase accuracy</b>.`]}
+   ]},
+  {id:'AV.10.05', title:`Electronic Indicating Systems`,
+   lo:`Understand the purpose and function of electronic engine indicating systems (EICAS and ECAM), and recognise how engine information is displayed and alerted to the flight crew electronically.`,
+   topics:[
+    {id:'10.5.01', title:`EICAS and ECAM: Overview`, pts:[
+      `Two formats of electronic indicating systems are widely used on modern transport and military aircraft: <b>EICAS</b> and <b>ECAM</b>.`,
+      `<b>EICAS</b> (Engine Indication and Crew Alerting System) is <b>Boeing-developed</b>. It gives all engine instrumentation and crew annunciations in an integrated format.`,
+      `<b>ECAM</b> (Electronic Centralized Aircraft Monitoring) is the system used on <b>Airbus</b> aircraft.`,
+      `They work to different philosophies: <b>EICAS = pilot interpretation</b>; <b>ECAM = procedural guidance</b>. But both <b>monitor aircraft systems and display relevant information</b> to the pilots, and both produce <b>warnings, cautions and advisory messages</b> that the crew must evaluate.`,
+      `<b>ECAM</b> may provide system actions or procedures. <b>EICAS</b> provides alerts that need the crew to refer to procedures.`,
+      `<b>EICAS</b> typically uses <b>upper and lower displays</b>; <b>ECAM</b> uses <b>primary and system displays</b>.`,
+      `They show <b>engine speed, temperature, thrust (EPR or N1), fuel flow and oil parameters</b>. They can also show graphics of aircraft systems: electrical, hydraulic, de-icing, environmental and control surface positions.`]},
+    {id:'10.5.02', title:`EICAS: Features and Primary Display`, pts:[
+      `<b>Features:</b> primary engine parameters displayed <b>full-time</b>; secondary parameters <b>as required</b>; <b>automatic monitoring</b> of systems; fault codes, fault history and self-test (lower display); <b>two computers</b> (interfaces, symbol generator, memory); a select panel, control switches, annunciation and a <b>standby display</b>.`,
+      `The integrated system <b>improves reliability</b> by removing traditional engine gauges, and <b>simplifies the flight deck</b> with fewer stand-alone indicators. A graphical presentation <b>reduces crew workload</b>.`,
+      `A typical EICAS has <b>two large high-resolution colour displays</b>, control panels, <b>two or three EICAS data concentrator units</b>, and interface and display control units.`,
+      `The <b>primary EICAS display</b> has a <b>fixed format</b> showing relevant crew alerts and engine data: <b>engine thrust (EPR)</b>, <b>rotational speed (N1)</b> and <b>exhaust gas temperature (EGT)</b>.`,
+      `If <b>N1 or EGT limits are exceeded</b>, their pointers and digital readouts change from <b>white to yellow, and eventually red</b>. The exceedance information is stored in <b>non-volatile memory (NVM)</b> for maintenance engineers to use when troubleshooting.`]},
+    {id:'10.5.03', title:`EICAS: Alert Levels and Secondary Display`, pts:[
+      `Messages are shown as part of the <b>Caution Alerting System (CAS)</b>, colour-coded by importance. Typical messages: low pressure in the fuel or hydraulic oil systems, doors not closed, and so on.`,
+      `Warnings are automatically colour-coded and prioritised, with an audible warning depending on message priority:`],
+     tables:[{cap:`EICAS message levels (from the notes)`, head:[`Level`,`Colour`,`Audio alert`,`Crew action`], rows:[
+       [`Warning`,`Red`,`Yes`,`Prompt action required`],
+       [`Caution`,`Yellow`,`Yes`,`Timely action required`],
+       [`Advisory`,`Yellow`,`No`,`Time-available attention required`]]}],
+     groups:[
+      {h:`The secondary EICAS display`, pts:[
+        `Shows a wide variety of options and serves as a <b>backup to the primary display</b>. Pages are selected with the EICAS control panel.`,
+        `Examples: <b>hydraulic systems pressure, flying controls position, cargo bay temperature, brake temperatures and tyre pressures</b>.`]},
+      {h:`Data and failures`, pts:[
+        `Data on the aircraft system data buses goes to <b>both EICAS displays and both multifunction displays</b>.`,
+        `A <b>data concentrator unit (DCU)</b> receives data in various formats: the high- and low-speed <b>ARINC 429 bus</b>, and analogue and discrete inputs from the engines and other aircraft systems.`,
+        `If <b>one display system fails</b>, the other shows the essential information in a <b>compacted format</b>: primary engine indications as before, secondary indications as <b>digital readings only</b>.`,
+        `If <b>both fail</b>, a <b>standby LED display</b> shows <b>EPR, N1 and EGT</b>.`]}],
+     tip:`Try the EICAS alert level finder in the Tools tab.`},
+    {id:'10.5.04', title:`ECAM`, pts:[
+      `ECAM is a <b>flight-phase-related</b> architecture. The displays are <b>automatically selected</b> for: <b>pre-flight, take-off, climb, cruise, descent and approach</b>.`,
+      `ECAM automatically shows <b>system status and checklists</b> on the right display for the flight phase, including brake temperatures, APU status and advisory messages.`,
+      `During pre-flight checks, the <b>right-hand display</b> shows a graphic of the aircraft, e.g. whether the <b>doors are open or closed</b>. The system <b>automatically changes to the pages needed for the next flight phase</b>.`,
+      `System warnings are prioritised from <b>level one to level three</b>. The warning hierarchy is similar to EICAS.`,
+      `<b>Both EICAS and ECAM reduce flight deck clutter</b> by integrating the many electro-mechanical instruments that used to monitor the engines and systems. <b>Reliability increases and pilot workload falls</b>.`]}
+   ]},
+  {id:'AV.10.06', title:`Fuel Management`,
+   lo:`Understand the basic principles of engine fuel management systems, and recognise the importance of proper fuel management for safe and efficient engine operation.`,
+   topics:[
+    {id:'10.6.01', title:`Fuel Management: Overview`, pts:[
+      `Fuel management is <b>essential for safe and reliable aircraft operation</b>. Its scope depends on the aircraft's size and type, and fuel reaches the engines in various ways.`,
+      `The system comprises <b>fuel quantity indication, distribution, refuelling, defuelling and fuel jettison</b>.`,
+      `On a typical <b>twin-engine passenger aircraft</b>, the fuel tanks are inside the aircraft structure (<b>integral fuel tanks</b>). <b>Fuel tank sensors</b> are placed throughout each tank and monitored by an <b>electronic control system</b>.`,
+      `<b>Capacitive fuel quantity systems</b> give accurate readings in <b>large and irregular-shaped tanks</b>.`]},
+    {id:'10.6.02', title:`Fuel Quantity Measurement and Indication`, pts:[
+      `Fuel quantity is monitored at the cockpit <b>ECAM / EICAS</b>. Fuel quantity gauges let the operator know <b>how much fuel remains</b> during operation.`,
+      `Systems range from <b>simple mechanical gauges</b> to modern <b>electrical and electronic</b> systems. The type depends on the aircraft size and the number and location of tanks.`,
+      `<b>Sight glasses and mechanical gauges</b> are <b>not suitable</b> where tanks are far from the cockpit. So <b>larger aircraft use electrical or electronic gauges</b>.`,
+      `On some aircraft, one gauge, called a <b>totalizer</b>, shows the <b>total fuel remaining in all tanks</b>.`,
+      `The <b>sight glass</b> is the simplest gauge: a glass or plastic tube at the same level as the tank. It works because <b>a liquid seeks its own level</b>.`],
+     groups:[
+      {h:`Checking the quantity in each tank on the ground`, pts:[
+        `<b>Float-operated, direct reading gauges</b> in the lower surface of the wing.`,
+        `<b>Under-wing bayonet gauges</b>: two types – the <b>drip gauge</b> and the <b>sight gauge</b>.`]}]},
+    {id:'10.6.03', title:`Digital Fuel Quantity Indicating System`, pts:[
+      `The digital system uses <b>capacitance probes</b>. It measures capacitance and, with <b>density compensation</b>, calculates fuel <b>quantity or mass</b>. There are two types of display: <b>analogue</b> and <b>digital</b>.`,
+      `<b>The indicator</b> has a power supply unit, a <b>probe driver</b>, an <b>A/D converter</b> and a <b>processor unit</b>. A combined digital read-out with an analogue pointer and scale gives a safe reading.`,
+      `The probe driver sends a drive signal to the tank probes and the compensator (e.g. an excitation frequency of <b>1 kHz</b>). The fuel quantity information comes back from the probes.`,
+      `The <b>compensator senses the dielectric constant</b> of the fuel, to calculate the fuel weight. The analogue signals are converted to digital by the A/D converter. The processor calculates the weight in <b>kg or lbs</b> to control the pointer and read-out.`,
+      `The <b>fuel quantity indication computer</b> gives the actual fuel quantity and temperature to the ECAM/EICAS display, and to the <b>Multi Tank Indicator</b> and <b>Fuel Quantity Pre-selector</b> used for refuelling.`,
+      `<b>Refuel valves close automatically</b> when the selected quantity is reached. The pre-selector is used for <b>automatic refuelling</b> from the refuel panel.`],
+     groups:[
+      {h:`Summary from the notes`, pts:[
+        `An <b>aircraft attitude signal</b> compensates for the effect of <b>pitch and roll</b> angles.`,
+        `A <b>set of capacitance probes</b> in each tank gives the fuel <b>level and temperature</b>.`,
+        `The <b>compensator</b> senses the <b>dielectric constant</b> of the fuel.`,
+        `A <b>densitometer</b> senses the <b>density</b> of the fuel, to find the fuel weight.`]}]},
+    {id:'10.6.04', title:`Fuel Feed and Distribution`, pts:[
+      `<b>General aviation aircraft</b> are normally fitted with an <b>engine-driven pump (EDP)</b>. The EDP supplies fuel in normal operation. <b>Boost pumps</b> give the <b>initial pressure and backup</b>.`,
+      `A simple fuel pump system has an <b>electrically driven boost pump motor</b> controlled by an on/off switch.`,
+      `On a <b>medium to large passenger aircraft</b>: <b>two booster pumps for each main tank</b>. The motor is on the tank bulkhead, and the pump is inside the tank.`,
+      `The <b>fuel distribution system</b> needs electrical power and is controlled by a panel in the flight compartment.`,
+      `<b>Fuel shut-off valves</b> are connected to the <b>battery bus</b> and controlled by the <b>engine start lever and fire handle</b>.`,
+      `The system normally has a way to <b>transfer fuel between tanks</b>. <b>Crossfeed valves</b> let fuel go from one tank to another engine when needed.`,
+      `Each boost pump is driven by a <b>115 V AC three-phase motor</b>, selected on/off at the control panel through a relay.`]},
+    {id:'10.6.05', title:`Fuel Transfer`, pts:[
+      `The fuel transfer system <b>moves fuel selectively between tanks</b>. <b>Electrically driven pumps and motorised valves</b> are controlled <b>manually by the crew or by an automatic control system</b>. The simple example in the notes is cross-feeding between the left and right tanks.`,
+      `On larger aircraft the system has <b>many motorised valves</b>. <b>Engine valves</b> are operated by the <b>start lever or fire handles</b>. The <b>left, centre and right refuel/defuel valves</b> are operated from an <b>under-wing panel</b>.`,
+      `<b>Bypass valves (BPV)</b> operate if an electrical pump's <b>fuel filter is blocked</b>. The BPV senses the <b>differential pressure</b> across the filter.`,
+      `Controls and indications are on an <b>overhead panel</b> or the <b>flight engineer's station</b>.`,
+      `An electrically operated <b>cross-feed valve</b> is <b>normally closed</b>, unless fuel is being transferred.`]},
+    {id:'10.6.06', title:`Refuelling and Defuelling`, pts:[
+      `A <b>refuelling control panel and pressure connections</b> are normally in one or both wing areas, so fuel goes directly into the main fuel system.`,
+      `A <b>bonding lead</b> is <b>always connected between the fuel bowser and the aircraft</b>, to reduce the risk of <b>static discharge</b>.`,
+      `Fuel is supplied <b>under pressure</b> through the refuelling connection. <b>Selective control of the motorised valves</b> lets specific tanks be filled.`,
+      `<b>Defuelling</b> is often needed <b>before maintenance, or if the aircraft is to be weighed</b>. The fuel goes from the aircraft into a suitable container, typically a <b>fuel bowser</b>, using <b>pumps or suction</b> through the defuel system.`],
+     warn:`Always connect the bonding lead between the fuel bowser and the aircraft.`},
+    {id:'10.6.07', title:`Fuel Jettison System`, pts:[
+      `The Fuel Jettison System (also called the <b>Dump System</b>) lets the aircraft weight be brought <b>below the maximum landing weight</b>, while keeping <b>enough fuel in reserve for the landing</b>.`,
+      `Dumping fuel is only done for <b>serious malfunctions or serious operational situations</b> that need <b>rapid weight reduction and a speedy landing</b>.`,
+      `The dump system is operated from the <b>flight deck</b>. Dumping is done by an <b>automatic close system</b>.`,
+      `Aircraft whose <b>landing weights are close to the maximum take-off weight</b> do <b>not</b> have a fuel jettison system.`],
+     groups:[
+      {h:`Jettison systems`, pts:[
+        `<b>Prevent high stress</b> during overweight landings.`,
+        `Make sure the aircraft is <b>light enough for a go-around if an engine fails</b>.`,
+        `Make it <b>impossible to empty all the tanks</b> during jettison – a <b>minimum of fuel is kept</b>, so the aircraft can reach the next airport.`]}]}
+   ]}
+];
+
+const KEYVALS = [
+  [`Self-sustaining speed`,`When the engine develops enough energy to run continuously without the starting device`],
+  [`HEIU system`,`Two HEIUs and two igniter plugs per engine (dual system)`],
+  [`Igniter plug discharge`,`A surface discharge across a semi-conductive ceramic – not a spark across an air gap`],
+  [`Ignition warning`,`Do not touch ignition units for at least 3 minutes after opening the circuit breakers`],
+  [`Hot engine parts`,`Can stay hot for almost 1 hour after the engine stops – use gloves`],
+  [`Air sources for main engine start`,`APU, ground air supply cart, or another (running) engine`],
+  [`Primary engine indications`,`Speed, temperature, thrust (EPR or N1) and fuel flow`],
+  [`Additional engine indications`,`Oil temperature, oil quantity, oil pressure, vibration`],
+  [`Gas turbine speeds`,`Typically 8,000–12,000 r.p.m., shown as a percentage of maximum`],
+  [`Engine speed transducers`,`Tachometer (3-phase AC generator) and variable reluctance sensor`],
+  [`Turbine section temperature`,`Typically about 1000°C – measured with a thermocouple`],
+  [`Thermocouples on large engines`,`Up to 21, connected in parallel to give an average`],
+  [`EPR`,`Exhaust pressure ÷ inlet pressure. One of two ways to indicate thrust (the other is engine speed)`],
+  [`Metering vane vs impeller fuel flow`,`Metering vane = volume flow; impeller/turbine = mass flow`],
+  [`Dielectric constant`,`Air = 1; fuel = about 2 (varies with temperature, so a compensator is used)`],
+  [`Oil/fuel temperature range`,`Typically −40 to +150°C`],
+  [`Vibration transducers`,`Two per engine (piezoelectric). Intermediate case = 2 channels; LP turbine = 1 channel`],
+  [`EICAS message levels`,`Warning = red + audio; Caution = yellow + audio; Advisory = yellow, no audio`],
+  [`EICAS vs ECAM`,`EICAS (Boeing) = pilot interpretation; ECAM (Airbus) = procedural guidance, flight-phase related`],
+  [`Refuelling safety`,`Always connect a bonding lead between the fuel bowser and the aircraft`]
+];
+
+/* Each section quiz has exactly 10 questions. Correct answer is first in each list (a:0); the app shuffles the order. */
+const QUESTIONS = {
+ 'AV.10.01':[
+  {q:`Which type of engine start system do larger aircraft commonly use?`,o:[`Air-driven starting, controlled electrically`,`A hand crank, turned by the crew`,`A spring motor, wound up before flight`,`A battery pack, fitted inside the engine`],a:0,e:`Larger aircraft commonly use air-driven starting systems (controlled electrically), with air from ground support equipment, or integrated starter-generators. Light aircraft typically use electrical starter motors.`},
+  {q:`Why does a turbine engine need a higher-duty starter motor than a piston engine?`,o:[`It must overcome higher inertia and reach higher cranking speeds`,`It has to turn the propeller against the air at low speed`,`It has to work the fuel pump while the engine is cold`,`It has to charge the aircraft battery while it is cranking`],a:0,e:`Starting a turbine engine needs a higher-duty motor, because it must overcome higher inertia and reach higher cranking speeds.`},
+  {q:`What is the self-sustaining speed of a gas turbine?`,o:[`The speed at which the engine runs continuously without the starting device`,`The highest speed that the engine is allowed to reach in flight`,`The speed at which the igniter plugs are switched on for the start`,`The speed at which the oil pressure reaches its normal operating value`],a:0,e:`Self-sustaining speed is when the engine develops sufficient energy to provide continuous operation without the starting device.`},
+  {q:`What is a combined starter-generator?`,o:[`A unit permanently coupled to the engine that works as a starter motor and a generator`,`A unit that is bolted on only for the start, and then removed again before the flight`,`A unit that makes the compressed air for the starting from the engine exhaust gases`,`A unit that stores the energy for the ignition and releases it across the plug`],a:0,e:`A starter-generator is permanently coupled to the engine through a gearbox drive and functions as both a starter motor and an electrical generator.`},
+  {q:`How many HEIUs and igniter plugs does a dual high-energy ignition system have per engine?`,o:[`Two HEIUs and two igniter plugs`,`One HEIU and one igniter plug`,`Two HEIUs and one igniter plug`,`One HEIU and two igniter plugs`],a:0,e:`The system has two HEIUs and two igniter plugs per engine.`},
+  {q:`How does an in-flight engine start work?`,o:[`It uses the wind-milling effect of the engine, within the flight envelope`,`It uses a ground air cart that is carried on board the aircraft in flight`,`It uses a hand crank that is fitted onto the accessory gearbox of the engine`,`It uses only the battery, with no air going through the engine at all`],a:0,e:`In-flight start uses the wind-milling effect of the engine within the specified flight envelope of air speed and altitude.`},
+  {q:`What kind of discharge does an igniter plug give?`,o:[`A surface discharge across a semi-conductive ceramic`,`A spark across an air gap between two electrodes`,`A steady arc between the casing and the nacelle`,`A glow from a heated wire at the centre of the plug`],a:0,e:`The HEIU's pulses start ionisation across the ceramic surface – a surface discharge, not a spark across an air gap.`},
+  {q:`How long must you wait before touching the ignition units after opening the circuit breakers?`,o:[`At least three minutes`,`At least three seconds`,`At least thirty minutes`,`There is no need to wait`],a:0,e:`Do not touch the ignition units for at least three minutes after you open the circuit breakers. The voltages can injure or kill you.`},
+  {q:`How long can engine parts stay hot after the engine is stopped?`,o:[`Almost 1 hour`,`About 1 minute`,`About 5 hours`,`About 1 day`],a:0,e:`Engine parts can stay hot for almost 1 hour. Do not touch hot parts without applicable gloves.`},
+  {q:`Which are the three sources of air for starting the main engines?`,o:[`The APU, a ground air supply cart and another engine`,`The APU, the cabin air pack and the wing anti-icing system`,`A ground air supply cart, the fuel tanks and the hydraulics`,`Another engine, the battery and the starter-generator`],a:0,e:`The three air sources are the auxiliary power unit (APU), a ground air supply cart and another (running) engine.`}
+ ],
+ 'AV.10.02':[
+  {q:`What are the two groups into which engine indications can be divided?`,o:[`Primary and additional (secondary)`,`Electrical and mechanical only`,`Ground and in-flight only`,`Analogue and digital only`],a:0,e:`Engine indications can be broadly divided into primary and additional systems.`},
+  {q:`Which of these are primary engine indicators?`,o:[`Speed, temperature, thrust and fuel flow`,`Oil temperature, oil quantity, oil pressure and vibration`,`Hydraulic pressure, brake temperature and tyre pressure`,`Altitude, airspeed, heading and attitude`],a:0,e:`Primary: speed, temperature, thrust and fuel flow. Additional: oil temperature, oil quantity, oil pressure and vibration.`},
+  {q:`What does a transducer do?`,o:[`Converts a physical parameter into an electrical signal for display`,`Converts an electrical signal into a physical movement of a valve`,`Stores electrical energy and releases it across the plug`,`Compresses air so that it can be used to start the engine`],a:0,e:`Transducers convert physical parameters (pressure, temperature, displacement) into electrical signals for processing and display.`},
+  {q:`How does the tank unit of a DC quantity indicating system change its resistance?`,o:[`A float moves a wiper arm across a resistive element`,`A heater warms a wire in the fuel as the level rises`,`A magnet turns a disc inside the sealed oil tank`,`A spring stretches as the weight of the fuel increases`],a:0,e:`A float moves a wiper arm across a resistive element, varying the resistance with the fluid level in the tank.`},
+  {q:`What does the ratiometer type of DC indicator reduce?`,o:[`The error caused by variations in system voltage`,`The weight of the indicator in the instrument panel`,`The time that the pointer takes to settle on a reading`,`The effect of vibration on the tank unit in flight`],a:0,e:`The ratiometer type minimises the error that would be caused by variations in system voltage.`},
+  {q:`How does the reed switch type oil quantity transmitter work?`,o:[`A magnet in a float operates reed switches, changing the resistance in the probe`,`A capacitor probe senses the change in the dielectric as the oil level moves`,`A thermocouple senses the temperature of the oil at several heights in the tank`,`A piezoelectric crystal senses the pressure of the oil at the bottom of the tank`],a:0,e:`It is a variable reed switch type resistor, operated by a magnet in a float. The current to the indicator depends on which resistors are activated in the probe.`},
+  {q:`On what three variables does the capacitance of a capacitor depend?`,o:[`Plate area, distance between the plates, and the dielectric constant`,`Plate area, supply voltage, and the temperature of the plates`,`Plate length, supply frequency, and the colour of the dielectric`,`Plate weight, distance to the tank, and the pressure of the fuel`],a:0,e:`The area of the plates, the distance between them (thickness of the dielectric), and the dielectric constant of the material between them.`},
+  {q:`In a capacitance fuel probe, what is the only variable?`,o:[`The material between the two concentric tubes`,`The length of the two concentric tubes`,`The distance between the two concentric tubes`,`The diameter of the two concentric tubes`],a:0,e:`The area of the plates and the separation are fixed, so the only variable is the material (air or fuel) which separates them.`},
+  {q:`What are the dielectric constants of air and of fuel?`,o:[`Air is about 1 and fuel is about 2`,`Air is about 2 and fuel is about 1`,`Air is about 0 and fuel is about 1`,`Both are about 2`],a:0,e:`Empty tank: air, dielectric constant 1. Full tank: fuel, approximately 2.`},
+  {q:`Why is a compensator built into the bottom of one of the tank units?`,o:[`To compensate for changes in the fuel's dielectric constant due to temperature`,`To compensate for the change in pitch and roll of the aircraft in flight`,`To compensate for the weight of the fuel in a tank of an irregular shape`,`To compensate for variations in the voltage of the aircraft supply`],a:0,e:`The compensator is electrically in parallel with the probes and compensates for variations in dielectric constant due to fuel temperature changes.`}
+ ],
+ 'AV.10.03':[
+  {q:`What does engine speed (N1/N2) indirectly indicate on many gas turbine engines?`,o:[`Engine thrust`,`Fuel quantity`,`Oil temperature`,`Vibration level`],a:0,e:`Engine speed is an indirect indication of engine thrust. The alternative method is EPR.`},
+  {q:`How is gas turbine engine speed usually displayed?`,o:[`As a percentage of maximum r.p.m.`,`As the actual r.p.m. in thousands`,`As a temperature in degrees Celsius`,`As a pressure in pounds per square inch`],a:0,e:`The usual practice is to display a percentage of maximum r.p.m. rather than actual r.p.m.`},
+  {q:`How many shafts (spools) can a gas turbine engine have, and what are the speeds called?`,o:[`Up to three – N1, N2 and N3`,`Always one only – called N`,`Up to two only – N1 and N2`,`Up to five – N1 to N5 in order`],a:0,e:`Up to three shafts: low, intermediate and high pressure (LP, IP, HP), or numerically N1, N2 and N3.`},
+  {q:`What are the two principal types of engine speed transducer?`,o:[`The tachometer and the variable reluctance device`,`The thermocouple and the resistance temperature device`,`The metering vane and the impeller transmitter`,`The piezoelectric accelerometer and the reed switch`],a:0,e:`The two principal types are the tachometer and the variable reluctance device.`},
+  {q:`What is a tachometer system?`,o:[`A small three-phase AC generator driven by the accessory gearbox`,`A coil wound on a permanent magnet that senses the blade tips`,`A pair of pressure sensors that measure the inlet and exhaust`,`A set of thermocouples that average the exhaust temperature`],a:0,e:`The tachometer system is a small three-phase AC generator connected by a mechanical link to the engine accessory gearbox. It is found on most general aviation aircraft.`},
+  {q:`How does a variable reluctance sensor sense the engine speed?`,o:[`Each passing blade tip disturbs the magnetic field and induces a voltage spike`,`The blade tips heat the sensor and change its electrical resistance as they pass`,`The blade tips press on the sensor and send out a pressure signal to the processor`,`The blade tips break a beam of light that is aimed across at the sensor`],a:0,e:`When the blade tip passes the sensor the magnetic field is disturbed, inducing a voltage spike. A processor counts the spikes to find the speed.`},
+  {q:`Where is the N2 speed transducer located?`,o:[`In the accessory gearbox`,`In the nacelle, near the fan blades`,`In the exhaust nozzle`,`In the fuel delivery pipeline`],a:0,e:`The N2 transducer is within the accessory gearbox, with a gearbox-driven target wheel. The N1 sensor is in the nacelle.`},
+  {q:`Which transducer measures the exhaust gas temperature?`,o:[`A thermocouple`,`A variable reluctance sensor`,`A piezoelectric accelerometer`,`A metering vane`],a:0,e:`The turbine section runs at about 1000°C, so the transducer used is the thermocouple.`},
+  {q:`What does EPR measure?`,o:[`The ratio between the exhaust and inlet pressures`,`The ratio between the high and low pressure shaft speeds`,`The difference between the oil pressure and fuel pressure`,`The ratio between the fuel flow and the engine thrust`],a:0,e:`EPR measures the exhaust and inlet pressures and derives a ratio. It is one of two methods used to indicate thrust.`},
+  {q:`What does a metering vane fuel flow transducer indicate, compared with an impeller type?`,o:[`Volume flow, while the impeller type measures mass flow`,`Mass flow, while the impeller type measures volume flow`,`Volume flow, and the impeller type does the same`,`Mass flow, and the impeller type does the same`],a:0,e:`The metering vane gives volume flow (gallons or litres per hour). The impeller/turbine gives mass flow (pounds or kilograms per hour), because denser fuel gives the turbine more energy.`}
+ ],
+ 'AV.10.04':[
+  {q:`What happens to lube oil that operates at high temperature?`,o:[`Its viscosity reduces, lubrication gets worse and engine wear increases`,`Its viscosity increases and the engine becomes harder to start up`,`It freezes and blocks the filters that are in the oil system`,`It vaporises and gives a risk of an explosion in the oil tank`],a:0,e:`At high temperature the viscosity reduces and lubrication performance decreases, leading to wear and eventual failure of bearings or other parts.`},
+  {q:`What happens to lube oil at low temperature?`,o:[`Its viscosity increases, which affects starting`,`Its viscosity falls, which improves the lubrication`,`It forms ice that blocks the filters`,`It vaporises and gives fuel delivery problems`],a:0,e:`At low temperature the viscosity of lube oil increases, which has an effect on starting.`},
+  {q:`What can happen to fuel at low temperature?`,o:[`Ice can form and block filters`,`The fuel can vaporise and explode`,`The viscosity of the fuel falls to zero`,`The fuel becomes less dense and floats`],a:0,e:`At low temperatures, ice can form leading to blocked filters. At high temperatures fuel can vaporise.`},
+  {q:`How does the flight deck oil temperature indicator work?`,o:[`A moving coil meter in series with a resistance temperature device`,`A pair of pressure sensors that are connected to a ratio transducer`,`A float that moves a wiper arm along a resistive element`,`A piezoelectric crystal that makes a charge in proportion to heat`],a:0,e:`The indicator is a moving coil meter in series with the resistance winding of an RTD. The meter acts as an ammeter, calibrated as a temperature indicator.`},
+  {q:`Which unit does the AIMS use to supply the oil quantity transmitter?`,o:[`A low voltage dc excitation signal`,`A 115 V AC three-phase supply`,`A high voltage pulse from the HEIU`,`A 1 kHz drive signal for a capacitance probe`],a:0,e:`The AIMS supplies a low voltage dc excitation signal to the oil quantity transmitter, and receives a feedback signal in proportion to the oil quantity.`},
+  {q:`In which units is oil quantity shown in the notes?`,o:[`Litres`,`Gallons per hour`,`Pounds per hour`,`PSI`],a:0,e:`Litres are the units for the oil quantity data. PSI are the units for the oil pressure data.`},
+  {q:`What do the oil pressure transmitters measure?`,o:[`A differential pressure`,`An absolute vacuum in the tank`,`A temperature in the oil sump`,`A flow rate in the scavenge line`],a:0,e:`The oil pressure transmitters measure a differential pressure, to ensure adequate bearing and gearbox lubrication.`},
+  {q:`When does the EICAS show the ENG OIL PRESS caution message?`,o:[`When the oil pressure falls to the low redline limit`,`When the oil pressure rises above the high amber limit`,`When the oil temperature falls to the low amber limit`,`When the oil quantity falls below the quantity limit`],a:0,e:`The EICAS shows the ENG OIL PRESS L(R) caution message when the oil pressure decreases to the low redline limit.`},
+  {q:`What do the engine vibration transducers use to sense vibration?`,o:[`Piezoelectric crystals`,`Permanent magnets and coils`,`Thermocouple wires and junctions`,`Reed switches and floats`],a:0,e:`The vibration transducers use piezoelectric crystals (accelerometers) that make electrical charge signals in proportion to the vibration level.`},
+  {q:`What does the Remote Charge Converter (RCC) do?`,o:[`Amplifies the accelerometer charge signals and changes them into voltage signals`,`Converts the voltage signal from the oil transmitter into a quantity in litres`,`Counts the voltage spikes from the blade tips to find the engine speed`,`Averages the signals from several thermocouples around the exhaust nozzle`],a:0,e:`The RCC amplifies the accelerometer charge signals and changes them into voltage signals for the Airborne Vibration Monitoring signal conditioner. It has self-test circuits.`}
+ ],
+ 'AV.10.05':[
+  {q:`What do EICAS and ECAM stand for?`,o:[`Engine Indication and Crew Alerting System; Electronic Centralized Aircraft Monitoring`,`Engine Instrument Control And Starting; Electrical Control And Monitoring system`,`Electronic Indicating and Control Alerting System; Engine Control And Management`,`Engine Inlet Control And Safety system; Electronic Cockpit And Monitoring system`],a:0,e:`EICAS = Engine Indication and Crew Alerting System (Boeing). ECAM = Electronic Centralized Aircraft Monitoring (Airbus).`},
+  {q:`How do the philosophies of EICAS and ECAM differ?`,o:[`EICAS is pilot interpretation; ECAM is procedural guidance`,`EICAS is procedural guidance; ECAM is pilot interpretation`,`EICAS is for military aircraft; ECAM is for civil aircraft`,`EICAS shows engine data only; ECAM shows no engine data`],a:0,e:`EICAS = pilot interpretation (alerts that need the crew to refer to procedures). ECAM = procedural guidance (may provide system actions or procedures).`},
+  {q:`What do both EICAS and ECAM produce for the crew?`,o:[`Warnings, cautions and advisory messages`,`Flight plans and route changes`,`Weather maps and terrain pictures`,`Fuel orders and loading figures`],a:0,e:`Both produce warnings, cautions and advisory messages that need to be evaluated by the crew.`},
+  {q:`What does the primary EICAS display show?`,o:[`Engine thrust (EPR), engine speed (N1) and exhaust gas temperature (EGT)`,`Hydraulic pressure, flying control position and brake temperatures for the aircraft`,`Oil pressure, oil temperature and oil quantity for each one of the two engines`,`Fuel quantity, fuel flow and fuel temperature in every one of the fuel tanks`],a:0,e:`The primary display has a fixed format showing relevant crew alerts and engine data: EPR, N1 and EGT.`},
+  {q:`What happens to the N1 or EGT pointers if the limits are exceeded?`,o:[`They change from white to yellow, and eventually red`,`They change from green to amber, and eventually white`,`They flash on and off, but keep the same colour`,`They disappear from the display until the engine is shut down`],a:0,e:`The pointers and digital readouts change from white to yellow, and eventually red. The exceedance is stored in non-volatile memory for maintenance engineers.`},
+  {q:`Where is the exceedance information stored for maintenance use?`,o:[`In non-volatile memory (NVM)`,`On a paper printout in the flight deck`,`In the oil quantity transmitter`,`In the remote charge converter`],a:0,e:`Exceedance information is stored in non-volatile memory (NVM) for access by maintenance engineers when troubleshooting.`},
+  {q:`How is an EICAS Warning message shown?`,o:[`Red, with an audio alert – prompt action required`,`Yellow, with an audio alert – timely action required`,`Yellow, with no audio alert – time available attention`,`White, with no audio alert – for information only`],a:0,e:`Warning = red + audio (prompt action). Caution = yellow + audio (timely action). Advisory = yellow, no audio (time-available attention).`},
+  {q:`How is an EICAS Advisory message shown?`,o:[`Yellow, with no audio alert`,`Red, with an audio alert`,`Yellow, with an audio alert`,`Red, with no audio alert`],a:0,e:`Advisory messages are yellow, with no audio alert; time-available attention is required.`},
+  {q:`What happens if one EICAS display system fails?`,o:[`The other shows the essential information in a compacted format`,`The whole system shuts down and the crew uses paper charts`,`The engine instruments are lost until the next landing`,`The primary display moves to the secondary system pages`],a:0,e:`The other system displays essential information in a compacted format: primary engine indications as before, and secondary indications as digital readings only. If both fail, a standby LED display shows EPR, N1 and EGT.`},
+  {q:`How is ECAM different in how it selects its displays?`,o:[`It is flight-phase related, and automatically selects pages for each phase of flight`,`It shows the same pages for the whole flight, with no automatic changes at all`,`It lets the pilot select the pages only by hand, using a separate control panel`,`It shows the pages in the order that the faults were first detected by the system`],a:0,e:`ECAM is flight-phase related: displays are automatically selected for pre-flight, take-off, climb, cruise, descent and approach.`}
+ ],
+ 'AV.10.06':[
+  {q:`Which functions does a fuel management system comprise?`,o:[`Fuel quantity indication, distribution, refuelling, defuelling and fuel jettison`,`Engine starting, ignition, vibration monitoring and oil cooling for the engines`,`Fuel burning, exhaust gas cooling, thrust reversing and noise control on the ground`,`Oil quantity indication, filtering, scavenging, heating and cooling of the oil`],a:0,e:`The system comprises fuel quantity indication, distribution, refuelling, defuelling and fuel jettison.`},
+  {q:`Why do larger aircraft use electrical or electronic fuel gauges?`,o:[`Sight glasses and mechanical gauges are not suitable when tanks are far from the cockpit`,`Mechanical gauges are always less accurate than electronic gauges in flight`,`Electronic gauges do not need any power supply from the aircraft battery`,`Electronic gauges are lighter than a sight glass on every type of aircraft`],a:0,e:`The sight glass and mechanical fuel gauges are not suitable where tanks are an appreciable distance from the cockpit.`},
+  {q:`What is a totalizer?`,o:[`One fuel gauge that shows the total fuel remaining in all tanks`,`A pump that moves the fuel between the left and right tanks`,`A valve that closes when the selected quantity is reached`,`A probe that senses the density of the fuel in one tank`],a:0,e:`On some aircraft one fuel gauge, called a totalizer, indicates the total amount of fuel remaining in all the tanks.`},
+  {q:`On what principle does a sight glass work?`,o:[`A liquid seeks its own level`,`A liquid changes the capacitance between two plates`,`A liquid pushes a float against a spring`,`A liquid changes the resistance of a heated wire`],a:0,e:`The sight glass is a tube at the same level as the tank, and works on the principle that a liquid seeks its own level.`},
+  {q:`What does the densitometer in the digital fuel quantity system sense?`,o:[`The density of the fuel, to find the fuel weight`,`The dielectric constant of the fuel in the tank`,`The temperature of the fuel in the pipeline`,`The pitch and roll angles of the aircraft`],a:0,e:`The densitometer senses the density of the fuel, for fuel weight determination. The compensator senses the dielectric constant.`},
+  {q:`Why is an aircraft attitude signal used in the digital fuel quantity system?`,o:[`To compensate for the effects of pitch and roll angles`,`To compensate for changes in the temperature of the fuel`,`To compensate for the density of the fuel in each tank`,`To compensate for the voltage of the aircraft supply`],a:0,e:`The aircraft attitude signal compensates for the influence of pitch and roll angles.`},
+  {q:`What happens when the selected quantity is reached during automatic refuelling?`,o:[`The refuel valves close automatically`,`The boost pumps start automatically`,`The crossfeed valve opens automatically`,`The jettison valves open automatically`],a:0,e:`Refuel valves close automatically when the selected fuel quantity is reached. The quantity pre-selector is used for automatic refuelling.`},
+  {q:`What do the engine-driven pump (EDP) and the boost pumps do on a general aviation aircraft?`,o:[`The EDP supplies fuel in normal operation; boost pumps give initial pressure and backup`,`The boost pumps supply fuel in normal operation; the EDP gives initial pressure and backup`,`Both pumps supply fuel only when the aircraft is on the ground`,`Both pumps move fuel between the tanks and never to the engine`],a:0,e:`General aviation aircraft normally have an engine-driven pump (EDP). The EDP supplies fuel in normal operation, while boost pumps provide initial pressure and backup.`},
+  {q:`What controls the fuel shut-off valves?`,o:[`The engine start lever and the fire handle`,`The fuel quantity pre-selector on the refuel panel`,`The bypass valve that senses the filter pressure`,`The densitometer in the wing tank`],a:0,e:`Fuel shut-off valves are connected to the battery bus and controlled by the engine start lever and the fire handle.`},
+  {q:`What must always be connected between the fuel bowser and the aircraft when refuelling?`,o:[`A bonding lead`,`A crossfeed valve`,`A bypass valve`,`A fire handle`],a:0,e:`A bonding lead is always connected between the fuel bowser and the aircraft to minimise the risk of static discharge.`}
+ ]
+};
+const FINAL_COUNT = 10;
+const KNOWLEDGE_CHECK = [
+ {q:`Q1: What is the primary purpose of an aircraft engine start system?`, a:`To turn the engine until it reaches self-sustaining speed – overcoming the inertia of the compressor and drawing, accelerating and compressing enough air – so that the engine can run continuously without the starting device. Main engines are normally started with air-driven motors, using air from the APU, a ground air supply cart, or another engine.`},
+ {q:`Q2: What is the purpose of an engine indicating system?`, a:`To measure and show the engine's operating parameters – speed, thrust, torque, temperature, fuel flow, oil pressure and more – so the crew can monitor and manage the engine. Transducers turn the physical parameters into electrical signals for display on individual indicators or electronic displays.`},
+ {q:`Q3: What are primary engine indications?`, a:`The main indications of engine power and condition: speed (N1/N2), temperature (EGT and its variants), thrust (EPR or N1) and fuel flow. The crew monitors them closely, especially during start and take-off, so engine limits are not exceeded.`},
+ {q:`Q4: What is the role of secondary engine indications?`, a:`To show additional information about the engine and its condition: oil temperature, oil quantity, oil pressure and vibration. They help the crew see problems such as overheated or low oil, and appear on the secondary display, shown as required.`},
+ {q:`Q5: What advantage do electronic indications provide?`, a:`EICAS and ECAM improve reliability by removing the traditional engine gauges, simplify the flight deck, reduce crew workload with a graphical presentation, and give colour-coded, prioritised warnings, cautions and advisories. They also store exceedances for maintenance.`},
+ {q:`Q6: What is the purpose of an engine fuel management system?`, a:`To manage the fuel safely and reliably: quantity indication, distribution to the engines, transfer between tanks, refuelling, defuelling and (where fitted) fuel jettison. It makes sure the engines get fuel, the crew knows how much is left, and the aircraft stays within its weight limits.`}
+];
+const SUMMARY = [
+  `Introduces the fundamentals of aircraft engine systems and operation.`,
+  `Explains engine start and ignition concepts, including air-driven start systems.`,
+  `Describes engine indicating systems and their role in engine monitoring.`,
+  `Differentiates between primary, secondary, and electronic indications.`,
+  `Covers fuel management principles essential for safe engine performance.`
+];
+
+
+/* ================= STATE ================= */
+const KEY='av10_tracker_v1';
+let mem=null;
+function blank(){return {name:'',topics:{},quiz:{},started:Date.now()};}
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){}
+  return blank();
+}
+let S=load();
+function save(){ mem=S; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2200);}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function secTopicsDone(sec){return sec.topics.filter(t=>S.topics[t.id]).length;}
+function quizPassed(id){return !!(S.quiz[id]&&S.quiz[id].passed);}
+function secDone(sec){return secTopicsDone(sec)===sec.topics.length && quizPassed(sec.id);}
+function totals(){
+  let done=0,total=0;
+  SECTIONS.forEach(s=>{done+=secTopicsDone(s);total+=s.topics.length;total+=1;if(quizPassed(s.id))done++;});
+  total+=1; if(quizPassed('FINAL'))done++;
+  return {done,total,pct:Math.round(done/total*100)};
+}
+function allDone(){return SECTIONS.every(secDone)&&quizPassed('FINAL');}
+function statusPill(q){
+  if(!q) return '<span class="pill todo">Not attempted</span>';
+  return q.passed?`<span class="pill ok">Passed · best ${q.best}%</span>`:`<span class="pill warn">Best ${q.best}% · retry</span>`;
+}
+
+/* ================= NAV ================= */
+let view='home';
+const TABS=[['home','Dashboard'],['learn','Learn'],['quiz','Quiz'],['tools','Tools'],['report','Progress Report']];
+function renderNav(){
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${view===t[0]?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function go(v,opt){view=v;quizState=null;renderNav();render(opt);window.scrollTo({top:0});}
+function render(opt){
+  ({home:renderHome,learn:renderLearn,quiz:renderQuizMenu,tools:renderTools,report:renderReport})[view](opt);
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const t=totals();
+  const C=2*Math.PI*62, off=C*(1-t.pct/100);
+  $('#app').innerHTML=`
+  <div class="card hero">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e6ecf4" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${t.pct===100?'#1b8a4b':'#d6001c'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+      <div class="num"><b>${t.pct}%</b><span>${t.done} of ${t.total} done</span></div></div>
+    <div style="flex:1;min-width:240px">
+      <h2>${S.name?'Welcome, '+esc(S.name):'Welcome, trainee'}</h2>
+      <p class="lead" style="margin-bottom:12px">Complete every topic, pass each section quiz (${PASS_MARK}%), then pass the Final Assessment to finish ${MODULE_ID}.</p>
+      ${S.name?'':`<label class="nm" for="nm">Enter your name to personalise your report</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nm" type="text" placeholder="Your full name"><button class="btn ghost" id="savenm">Save name</button></div>`}
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Module checklist</h2>
+  <p class="lead">Tick topics in the Learn tab as you finish them. Quizzes record automatically.</p>
+  <div class="grid g3">${SECTIONS.map(s=>{
+    const d=secTopicsDone(s),n=s.topics.length;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.id}</h3>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">In progress</span>'}</div>
+      <div style="font-weight:600;margin-bottom:10px">${s.title}</div>
+      <div class="small">Topics ${d}/${n}</div><div class="bar"><span style="width:${d/n*100}%"></span></div>
+      <div style="margin:10px 0 12px" class="small">Quiz: ${statusPill(S.quiz[s.id])}</div>
+      <button class="btn sm ghost" data-learn="${s.id}">Learn</button> <button class="btn sm" data-quiz="${s.id}">Quiz</button></div>`;}).join('')}
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h3>Final Assessment</h3><div class="small">${FINAL_COUNT} random questions from all ${SECTIONS.length} sections · pass mark ${PASS_MARK}%</div><div style="margin-top:6px">${statusPill(S.quiz.FINAL)}</div></div>
+    <button class="btn red" data-quiz="FINAL">Start Final Assessment</button>
+  </div>`;
+  if($('#savenm')) $('#savenm').onclick=()=>{const v=$('#nm').value.trim(); if(v){S.name=v;save();renderHome();toast('Name saved');}};
+  document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>go('learn',{open:b.dataset.learn}));
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+}
+
+/* ================= LEARN ================= */
+function tableHTML(tb){
+  return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
+}
+function topicHTML(t){
+  const done=!!S.topics[t.id];
+  let body='';
+  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.tables) body+=t.tables.map(tableHTML).join('');
+  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
+  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
+    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
+    ${body}
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+}
+function bindChecks(){
+  document.querySelectorAll('.chk').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.t; if(S.topics[id]) delete S.topics[id]; else S.topics[id]=Date.now(); save();
+      const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id)); const t=sec.topics.find(t=>t.id===id);
+      document.getElementById('tp-'+id).outerHTML=topicHTML(t); bindChecks();
+      document.getElementById('cnt-'+sec.id).textContent=`${secTopicsDone(sec)}/${sec.topics.length} done`;
+      if(S.topics[id]) toast(`${id} marked complete`);
+    };
+  });
+}
+function renderLearn(opt){
+  const open=opt&&opt.open;
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
+  SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
+    <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
+    <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
+    ${s.topics.map(topicHTML).join('')}
+    <div style="padding:14px 20px;border-top:1px solid var(--line)"><button class="btn" data-quiz="${s.id}">Take the ${s.id} quiz →</button></div>
+  </details>`).join('')+
+  `<h2 style="margin-top:26px">Summary</h2><div class="card"><ul style="margin:0;padding-left:20px">${SUMMARY.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <h2 style="margin-top:26px">Knowledge Check (self-check)</h2><p class="lead">Think of your answer first, then tap to reveal a model answer.</p>`+
+   KNOWLEDGE_CHECK.map((k,i)=>`<div class="card"><b>${k.q}</b><div style="margin-top:8px"><button class="btn sm ghost" data-rev="${i}">Show model answer</button></div><div id="rev-${i}" style="display:none;margin-top:10px" class="tip">${k.a}</div></div>`).join('');
+  bindChecks();
+  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>go('quiz',{start:b.dataset.quiz}));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const e=$('#rev-'+b.dataset.rev);const show=e.style.display==='none';e.style.display=show?'block':'none';b.textContent=show?'Hide model answer':'Show model answer';});
+  if(open){const el=document.getElementById('sec-'+open); if(el) el.scrollIntoView();}
+}
+
+/* ================= QUIZ ================= */
+let quizState=null;
+function renderQuizMenu(opt){
+  if(opt&&opt.start){return startQuiz(opt.start);}
+  $('#app').innerHTML=`<h2>Quiz</h2><p class="lead">Each quiz has 10 questions. Pass mark is ${PASS_MARK}% (8 out of 10). You can retry as many times as you like – your best score is kept.</p>
+  <div class="grid g2">${SECTIONS.map(s=>`<div class="card"><h3>${s.id} · ${s.title}</h3>
+    <div class="small" style="margin-bottom:8px">${QUESTIONS[s.id].length} questions</div>${statusPill(S.quiz[s.id])}
+    ${S.quiz[s.id]?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz[s.id].attempts} · Last: ${S.quiz[s.id].last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn" data-q="${s.id}">${S.quiz[s.id]?'Retry':'Start'} quiz</button></div></div>`).join('')}
+  <div class="card" style="border-color:var(--red)"><h3>Final Assessment</h3>
+    <div class="small" style="margin-bottom:8px">${FINAL_COUNT} random questions from ${SECTIONS[0].id} – ${SECTIONS[SECTIONS.length-1].id}</div>${statusPill(S.quiz.FINAL)}
+    ${S.quiz.FINAL?`<div class="small" style="margin-top:6px">Attempts: ${S.quiz.FINAL.attempts} · Last: ${S.quiz.FINAL.last}%</div>`:''}
+    <div style="margin-top:12px"><button class="btn red" data-q="FINAL">${S.quiz.FINAL?'Retry':'Start'} final</button></div></div></div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.q));
+}
+function startQuiz(id){
+  let pool = id==='FINAL' ? shuffle([].concat(...Object.values(QUESTIONS))).slice(0,FINAL_COUNT) : shuffle(QUESTIONS[id]);
+  const items=pool.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {q:q.q,e:q.e,opts,pick:null};
+  });
+  quizState={id,items,i:0};
+  view='quiz'; renderNav(); renderQuestion(); window.scrollTo({top:0});
+}
+function quizTitle(id){return id==='FINAL'?'Final Assessment':id+' · '+SECTIONS.find(s=>s.id===id).title;}
+function renderQuestion(){
+  const Q=quizState, it=Q.items[Q.i], answered=it.pick!==null;
+  $('#app').innerHTML=`<div class="card">
+    <div class="qhead"><b style="color:var(--navy)">${quizTitle(Q.id)}</b><span class="small">Question ${Q.i+1} of ${Q.items.length}</span></div>
+    <div class="bar"><span style="width:${(Q.i+(answered?1:0))/Q.items.length*100}%"></span></div>
+    <div class="qtext">${esc(it.q)}</div>
+    ${it.opts.map((o,k)=>{
+      let cls=''; if(answered){ if(o.ok) cls='right'; else if(k===it.pick) cls='wrong'; }
+      return `<button class="opt ${cls}" data-k="${k}" ${answered?'disabled':''}>${String.fromCharCode(65+k)}.&nbsp; ${esc(o.t)}</button>`;}).join('')}
+    ${answered?`<div class="fb ${it.opts[it.pick].ok?'ok':'no'}"><b>${it.opts[it.pick].ok?'Correct!':'Not quite.'}</b> ${esc(it.e)}</div>
+      <button class="btn red" id="nx">${Q.i<Q.items.length-1?'Next question →':'See my result'}</button>`:''}
+    <div style="margin-top:14px"><button class="btn sm ghost" id="quit">Quit quiz</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{it.pick=+b.dataset.k;renderQuestion();});
+  if($('#nx')) $('#nx').onclick=()=>{ if(Q.i<Q.items.length-1){Q.i++;renderQuestion();window.scrollTo({top:0});} else finishQuiz(); };
+  $('#quit').onclick=()=>{ if(confirm('Quit this quiz? Your answers will not be saved.')) go('quiz'); };
+}
+function finishQuiz(){
+  const Q=quizState; const right=Q.items.filter(i=>i.opts[i.pick].ok).length;
+  const pct=Math.round(right/Q.items.length*100); const pass=pct>=PASS_MARK;
+  const prev=S.quiz[Q.id]||{attempts:0,best:0,passed:false};
+  S.quiz[Q.id]={attempts:prev.attempts+1,best:Math.max(prev.best,pct),last:pct,passed:prev.passed||pass,date:Date.now(),lastRight:right,lastTotal:Q.items.length};
+  save();
+  const wrong=Q.items.filter(i=>!i.opts[i.pick].ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="small">${quizTitle(Q.id)}</div>
+    <div class="score" style="color:${pass?'var(--ok)':'var(--bad)'}">${pct}%</div>
+    <div style="font-size:18px;margin:6px 0">${right} of ${Q.items.length} correct · ${pass?'<b style="color:var(--ok)">PASS</b>':'<b style="color:var(--bad)">Not yet – pass mark '+PASS_MARK+'%</b>'}</div>
+    <p class="small">${pass?'Well done! This has been recorded in your progress.':'Review the questions below, revisit the topic in the Learn tab, then try again.'}</p>
+    <button class="btn red" id="again">Try again</button> <button class="btn ghost" id="hm">Dashboard</button></div>
+    ${wrong.length?`<div class="card"><h3>Review: questions to revisit (${wrong.length})</h3>${wrong.map(i=>`<div class="review"><div><b>${esc(i.q)}</b></div><div><span class="n">Your answer:</span> ${esc(i.opts[i.pick].t)}</div><div><span class="y">Correct answer:</span> ${esc(i.opts.find(o=>o.ok).t)}</div><div class="small">${esc(i.e)}</div></div>`).join('')}</div>`:'<div class="card"><b>Perfect score – no questions to review!</b></div>'}`;
+  $('#again').onclick=()=>startQuiz(Q.id); $('#hm').onclick=()=>go('home');
+  window.scrollTo({top:0});
+}
+
+/* ================= TOOLS ================= */
+const START_SRC={
+  apu:['APU (auxiliary power unit)','With the APU running at normal speed, a switch on the start control panel opens the APU bleed valve.','APU bleed valve → isolation valve → engine bleed valve → engine start valve'],
+  gnd:['Ground air supply cart','An external connection is made to the aircraft.','Ground connection → engine bleed valve → start valve (or through the isolation valve and engine bleed valve to the start valve)'],
+  eng:['Another engine (already running)','Air is supplied from the running engine\'s bleed valve.','Running engine bleed valve → isolation valve and bleed valve of the engine to be started → start valve']
+};
+const EICAS={
+  w:['Warning','#e8392e','Red','Yes – audio alert','Prompt action is required by the crew.'],
+  c:['Caution','#ffe94d','Yellow','Yes – audio alert','Timely action is required by the crew.'],
+  a:['Advisory','#ffe94d','Yellow','No audio alert','Time-available attention is required by the crew.']
+};
+const SENSORS=[
+  ['Engine speed N1 (fan / LP)','Variable reluctance sensor','Coil on a permanent magnet core in the nacelle; blade tips make voltage spikes that are counted'],
+  ['Engine speed N2 (HP)','Variable reluctance sensor','In the accessory gearbox; a gearbox-driven target wheel with a magnet disturbs the coil'],
+  ['Engine speed (general aviation)','Tachometer (three-phase AC generator)','Driven by the accessory gearbox; output increases with engine speed'],
+  ['Exhaust gas / turbine temperature','Thermocouple','Chromel (+) and Alumel (−); up to 21 in parallel give an average'],
+  ['Engine pressure ratio (EPR)','EPR transducer with an LVDT','Inlet probe (nacelle) and exhaust probes (manifold); ratio calculated electronically'],
+  ['Fuel flow – volume','Metering vane transducer','Vane rotation opposed by a spring, read by a synchro; gallons or litres per hour'],
+  ['Fuel flow – mass','Impeller / turbine transducer','Speed proportional to flow; denser fuel gives more energy; pounds or kilograms per hour'],
+  ['Oil / fuel temperature','Resistance temperature device (RTD)','Moving coil meter in series with the RTD; resistance changes with temperature'],
+  ['Oil quantity','Float-type magnetic reed switch transmitter','AIMS supplies dc excitation; feedback signal is in proportion to the oil quantity'],
+  ['Oil pressure','Differential pressure transmitter','Excitation power; low amber and low redline limits; ENG OIL PRESS caution at low redline'],
+  ['Engine vibration','Piezoelectric accelerometer','Two per engine; signals go via the junction box to the remote charge converter'],
+  ['Fuel quantity','Capacitance probe (two concentric tubes)','Air dielectric constant 1, fuel about 2; a compensator corrects for fuel temperature']
+];
+function renderTools(){
+  const opt=(o)=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+  $('#app').innerHTML=`<h2>Tools</h2><p class="lead">Quick practice aids based on the course notes. They are for learning only – for real work always use the approved manuals and your instructor's directions.</p>
+  <div class="grid g2">
+   <div class="card tool"><h3>EPR calculator</h3><div class="small">Engine Pressure Ratio = exhaust pressure ÷ inlet pressure (measured by the exhaust and inlet probes). Use the same unit for both.</div>
+     <label for="ee">Exhaust pressure</label><input type="number" id="ee" step="any" min="0" placeholder="e.g. 27">
+     <label for="ei">Inlet pressure</label><input type="number" id="ei" step="any" min="0" placeholder="e.g. 15">
+     <div class="result" id="r1" style="font-size:15px;line-height:1.6">Enter both pressures.</div></div>
+   <div class="card tool"><h3>Capacitance probe fuel level</h3><div class="small">Capacitance varies linearly with the fuel level: air has a dielectric constant of 1, fuel about 2. Enter the readings for an empty probe and a full probe, then the current reading. (A simple teaching model of the notes' probe principle.)</div>
+     <label for="ce">Reading with an empty probe (any unit)</label><input type="number" id="ce" step="any" min="0" placeholder="e.g. 100">
+     <label for="cf">Reading with a full probe (any unit)</label><input type="number" id="cf" step="any" min="0" placeholder="e.g. 200">
+     <label for="cr">Current reading</label><input type="number" id="cr" step="any" min="0" placeholder="e.g. 150">
+     <div class="result" id="r2" style="font-size:15px;line-height:1.6">Enter all three readings.</div></div>
+   <div class="card tool"><h3>Ignition safety timer</h3><div class="small">Do not touch the ignition units for at least THREE MINUTES after you open the applicable circuit breakers. Engine parts can stay hot for almost 1 HOUR after the engine is stopped.</div>
+     <label for="im">Minutes since the circuit breakers were opened</label><input type="number" id="im" step="any" min="0" placeholder="e.g. 2">
+     <label for="hm">Minutes since the engine was stopped</label><input type="number" id="hm" step="any" min="0" placeholder="e.g. 20">
+     <div class="result" id="r3" style="font-size:15px;line-height:1.7">Enter the minutes.</div></div>
+   <div class="card tool"><h3>Engine start air source finder</h3>
+     <label for="sa">Air source</label><select id="sa">${opt(START_SRC)}</select>
+     <div class="result" id="r4" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>EICAS alert level finder</h3>
+     <label for="ea">Message level</label><select id="ea">${opt(EICAS)}</select>
+     <div class="result" id="r5" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Which sensor measures it?</h3><div class="small">Pick an engine parameter to see the transducer used.</div>
+     <label for="sn">Parameter</label><select id="sn">${SENSORS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r6" style="font-size:15px;line-height:1.6;font-weight:600"></div></div>
+   <div class="card tool"><h3>Key values look-up</h3>
+     <label for="kv">Choose an item</label><select id="kv">${KEYVALS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select>
+     <div class="result" id="r7"></div></div>
+  </div>`;
+  const num=id=>{const v=parseFloat($('#'+id).value);return isNaN(v)?null:v;};
+  const fmt=x=>isFinite(x)?String(parseFloat(x.toPrecision(6))):'–';
+  // EPR
+  const epr=()=>{const e=num('ee'),i=num('ei'),o=$('#r1');
+    if(e===null||i===null||e<0||i<=0){o.textContent='Enter both pressures (the inlet pressure must be above zero).';return;}
+    o.innerHTML=`EPR = ${fmt(e)} ÷ ${fmt(i)} = <b>${(Math.round(e/i*100)/100).toFixed(2)}</b><br><span style="font-weight:600;font-size:14px">EPR is a primary gas turbine indication and one of the two ways to show thrust (the other is engine speed).</span>`;};
+  ['ee','ei'].forEach(x=>$('#'+x).oninput=epr);
+  // Capacitance
+  const cap=()=>{const e=num('ce'),f=num('cf'),r=num('cr'),o=$('#r2');
+    if(e===null||f===null||r===null||e<0||f<0||r<0){o.textContent='Enter all three readings.';return;}
+    if(f<=e){o.innerHTML=`<span style="color:var(--bad)">The full reading must be greater than the empty reading (a full tank, with fuel as the dielectric, has the larger capacitance).</span>`;return;}
+    if(r<e||r>f){o.innerHTML=`<span style="color:var(--bad)">The reading ${fmt(r)} is outside the empty–full range (${fmt(e)} to ${fmt(f)}). Check the probe.</span>`;return;}
+    const p=(r-e)/(f-e)*100;
+    o.innerHTML=`Tank is about <b>${fmt(Math.round(p*10)/10)}% full</b><br><span style="font-weight:600;font-size:14px">(${fmt(r)} − ${fmt(e)}) ÷ (${fmt(f)} − ${fmt(e)}). Between empty and full, part of the dielectric is air and part is fuel.</span>`;};
+  ['ce','cf','cr'].forEach(x=>$('#'+x).oninput=cap);
+  // Ignition timer
+  const ig=()=>{const a=num('im'),b=num('hm'),o=$('#r3');
+    if(a===null&&b===null){o.textContent='Enter the minutes.';return;}
+    const l=[];
+    if(a!==null&&a>=0) l.push(a>=3?`<span style="color:var(--ok)">Ignition units: ${fmt(a)} min – at least 3 minutes have passed.</span>`:`<span style="color:var(--bad)">Ignition units: ${fmt(a)} min – DO NOT TOUCH. Wait ${fmt(Math.round((3-a)*100)/100)} more minute(s) (3 minimum).</span>`);
+    if(b!==null&&b>=0) l.push(b>=60?`<span style="color:var(--ok)">Engine: ${fmt(b)} min since stopping – parts may now be cool, but still use caution.</span>`:`<span style="color:var(--bad)">Engine: ${fmt(b)} min – parts can still be HOT (almost 1 hour). Wear gloves.</span>`);
+    o.innerHTML=l.join('<br>')||'Enter the minutes.';};
+  ['im','hm'].forEach(x=>$('#'+x).oninput=ig);
+  const sa=()=>{const s=START_SRC[$('#sa').value];$('#r4').innerHTML=`<b>${s[0]}</b><br>${s[1]}<br>Path: ${s[2]}`;}; $('#sa').onchange=sa; sa();
+  const ea=()=>{const e=EICAS[$('#ea').value];$('#r5').innerHTML=`<span class="sw" style="background:${e[1]}"></span><b>${e[0]}</b> – ${e[2]}, ${e[3]}.<br>${e[4]}`;}; $('#ea').onchange=ea; ea();
+  const sn=()=>{const s=SENSORS[+$('#sn').value];$('#r6').innerHTML=`<b>${s[1]}</b><br>${s[2]}`;}; $('#sn').onchange=sn; sn();
+  const kv=()=>{$('#r7').textContent=KEYVALS[+$('#kv').value][1];}; $('#kv').onchange=kv; kv();
+}
+
+/* ================= PDF REPORT (built in-app, no print dialog needed) ================= */
+function pdfSafe(s){
+  s=String(s).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00B7/g,'|').replace(/\u2026/g,'...');
+  let o='';
+  for(const ch of s){const c=ch.charCodeAt(0); if(c<32) continue; o+= (c<=255)?ch:'?';}
+  return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfDate(t){const d=new Date(t);const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
+function buildReportPDF(){
+  const t=totals(), done=allDone(), pages=[]; let c=null;
+  const NAVY='#0b2545', RED='#d6001c', INK='#1b2430', GREY='#5b6778', GREEN='#1b8a4b';
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');};
+  const rect=(x,y,w,h,col)=>c.push(`${rgb(col)} rg ${x} ${y} ${w} ${h} re f`);
+  const box=(x,y,w,h,col)=>c.push(`${rgb(col)} RG 0.8 w ${x} ${y} ${w} ${h} re S`);
+  const line=(x1,y1,x2,y2,col,w)=>c.push(`${rgb(col)} RG ${w||0.5} w ${x1} ${y1} m ${x2} ${y2} l S`);
+  const text=(x,y,s,size,bold,col)=>c.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col||INK)} rg ${x} ${y} Td (${pdfSafe(s)}) Tj ET`);
+  const newPage=()=>{c=[];pages.push(c);};
+  const contHeader=()=>{rect(0,800,595,42,NAVY);rect(0,797,595,3,RED);text(40,815,MODULE_NAME+' - Trainee Progress Report (continued)',10,true,'#ffffff');};
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  newPage();
+  rect(0,742,595,100,NAVY); rect(0,738,595,4,RED);
+  text(40,818,'ST ENGINEERING  |  MTC  |  MAMT AVIONICS',8,false,'#cfe0f5');
+  text(40,788,MODULE_NAME,20,true,'#ffffff');
+  text(40,764,'Trainee Progress Report',12,false,'#cfe0f5');
+  text(40,712,'Trainee:',10,true,GREY); text(100,712,S.name||'-',11,true,INK);
+  text(340,712,'Report date:',10,true,GREY); text(410,712,pdfDate(Date.now()),10,false,INK);
+  text(40,694,'Overall progress:',10,true,GREY); text(135,694,`${t.pct}%  (${t.done} of ${t.total} items complete)`,10,false,INK);
+  text(340,694,'Last quiz activity:',10,true,GREY); text(435,694,lastDate?pdfDate(lastDate):'-',10,false,INK);
+  rect(40,670,515,10,'#e6ecf4'); if(t.pct>0) rect(40,670,515*t.pct/100,10,t.pct===100?GREEN:NAVY);
+  if(done){ rect(40,632,515,26,'#e5f6ec'); text(50,641,`MODULE COMPLETE - all topics done, all quizzes passed, Final Assessment ${S.quiz.FINAL.best}%`,10,true,'#14633a'); }
+  else { rect(40,632,515,26,'#fff4de'); text(50,641,'MODULE IN PROGRESS - not all topics and quizzes are complete yet',10,true,'#8a5200'); }
+  const cols=[46,300,352,424,490];
+  rect(40,598,515,22,NAVY);
+  ['Section','Topics','Quiz (best)','Attempts','Status'].forEach((h,i)=>text(cols[i],605,h,9,true,'#ffffff'));
+  let y=598;
+  const rows=SECTIONS.map(s=>{const q=S.quiz[s.id];return [s.id+'  '+s.title,`${secTopicsDone(s)}/${s.topics.length}`,q?q.best+'%':'-',String(q?q.attempts:0),secDone(s)?'Complete':'Open',secDone(s)];});
+  const f=S.quiz.FINAL; rows.push(['Final Assessment','-',f?f.best+'%':'-',String(f?f.attempts:0),quizPassed('FINAL')?'Passed':'Open',quizPassed('FINAL')]);
+  rows.forEach(r=>{
+    if(y<110){newPage();contHeader();y=790;}
+    y-=24; line(40,y,555,y,'#d9e1ec',0.6);
+    const nm=r[0].length>52?r[0].slice(0,50)+'...':r[0];
+    text(cols[0],y+8,nm,9,false,INK);
+    r.slice(1,4).forEach((v,i)=>text(cols[i+1],y+8,v,10,false,INK));
+    text(cols[4],y+8,r[4],10,true,r[5]?GREEN:GREY);
+  });
+  if(y<140){newPage();contHeader();y=790;}
+  y-=34; text(40,y,'Topic checklist',13,true,NAVY); line(40,y-6,555,y-6,RED,1.2); y-=10;
+  SECTIONS.forEach(s=>{
+    if(y<110){newPage();contHeader();y=770;}
+    y-=22; text(40,y,s.id+'  '+s.title,10,true,NAVY);
+    s.topics.forEach(tp=>{
+      if(y<80){newPage();contHeader();y=770;}
+      y-=16; const d=!!S.topics[tp.id];
+      if(d){ rect(48,y-1,9,9,GREEN); line(50,y+3,52.5,y,'#ffffff',1.3); line(52.5,y,56,y+7,'#ffffff',1.3); } else box(48,y-1,9,9,'#9aa9bf');
+      const tt=tp.title.length>58?tp.title.slice(0,56)+'...':tp.title;
+      text(66,y,tp.id,9,true,GREY); text(112,y,tt,10,false,d?INK:GREY);
+      text(440,y,d?'Completed':'Not yet completed',9,false,d?GREEN:'#9aa9bf');
+    });
+  });
+  const N=pages.length;
+  pages.forEach((pg,i)=>{
+    c=pg;
+    line(40,56,555,56,'#d9e1ec',0.8);
+    text(40,42,`Pass mark ${PASS_MARK}%. Self-recorded progress from the ${MODULE_NAME} Trainee Tracker (on the trainee's own device).`,8,false,GREY);
+    text(40,31,'Training aid only - always follow the approved maintenance manual and your instructor\'s directions.',8,false,GREY);
+    text(500,31,`Page ${i+1} of ${N}`,8,true,GREY);
+  });
+  const objs=[null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${N} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  pages.forEach((cs,i)=>{
+    const content=cs.join('\n');
+    objs[5+2*i]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`;
+    objs[6+2*i]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  const total=4+2*N;
+  let pdf='%PDF-1.4\n'; const off=[];
+  for(let i=1;i<=total;i++){off[i]=pdf.length; pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`;}
+  const xr=pdf.length;
+  pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
+}
+function downloadPDF(){
+  try{
+    const blob=buildReportPDF();
+    const fn=MODULE_ID.replace('.','')+'_Progress_Report_'+(S.name||'Trainee').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')+'.pdf';
+    if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,fn);return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast('PDF created: '+fn+' (check your Downloads folder)',4000);
+  }catch(e){ toast('Sorry, the PDF could not be created. Please use Print report instead.',4500); }
+}
+
+/* ================= REPORT ================= */
+function fmtDate(t){return t?new Date(t).toLocaleDateString('en-SG',{day:'2-digit',month:'short',year:'numeric'}):'–';}
+function renderReport(){
+  const t=totals(); const done=allDone();
+  const lastDate=Math.max(0,...Object.values(S.quiz).map(q=>q.date||0));
+  $('#app').innerHTML=`<h2>Progress Report</h2><p class="lead">Download your report as a PDF to give to your instructor, or export a backup file.</p>
+  <div class="card noprint"><label class="nm" for="nm2">Trainee name</label><input id="nm2" type="text" value="${esc(S.name)}" placeholder="Your full name"> <button class="btn sm" id="sv">Save</button></div>
+  ${done?`<div class="cert"><div class="small">ST Engineering · MTC · MAMT Avionics</div><div class="big">${MODULE_NAME}</div><p>Module completed by</p><div class="big" style="color:var(--red)">${esc(S.name||'(enter your name)')}</div><p class="small">All topics completed · all quizzes passed · Final Assessment ${S.quiz.FINAL.best}% · ${fmtDate(S.quiz.FINAL.date)}</p></div><br>`:''}
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>Trainee:</b> ${esc(S.name||'–')}</div><div><b>Overall:</b> ${t.pct}% (${t.done}/${t.total})</div><div><b>Report date:</b> ${fmtDate(Date.now())}</div></div>
+   <div class="bar" style="margin:12px 0"><span style="width:${t.pct}%"></span></div>
+   <div class="repwrap"><table class="rep"><tr><th>Section</th><th>Topics</th><th>Quiz (best)</th><th>Attempts</th><th>Status</th></tr>
+   ${SECTIONS.map(s=>{const q=S.quiz[s.id];return `<tr><td><b>${s.id}</b> ${s.title}</td><td>${secTopicsDone(s)}/${s.topics.length}</td><td>${q?q.best+'%':'–'}</td><td>${q?q.attempts:0}</td><td>${secDone(s)?'<span class="pill ok">Complete</span>':'<span class="pill todo">Open</span>'}</td></tr>`;}).join('')}
+   <tr><td><b>Final Assessment</b></td><td>–</td><td>${S.quiz.FINAL?S.quiz.FINAL.best+'%':'–'}</td><td>${S.quiz.FINAL?S.quiz.FINAL.attempts:0}</td><td>${quizPassed('FINAL')?'<span class="pill ok">Passed</span>':'<span class="pill todo">Open</span>'}</td></tr></table></div>
+   <p class="small" style="margin-bottom:0">Pass mark ${PASS_MARK}%. Last activity: ${fmtDate(lastDate)}. Self-recorded progress on this device.</p></div>
+  <div class="card noprint"><h3>Manage progress</h3>
+    <div class="actions">
+      <button class="btn red" id="pdf">Download PDF report</button>
+      <button class="btn ghost" id="pr">Print report</button>
+    </div>
+    <p class="small" style="margin:6px 0 14px">The PDF saves straight to your Downloads folder – no print window needed. If you add or change your name, press <b>Save</b> first.</p>
+    <div class="actions">
+      <button class="btn ghost" id="ex">Export backup (.json)</button>
+      <label class="btn ghost" style="margin:0">Import backup<input type="file" id="im" accept=".json,application/json" style="display:none"></label>
+      <button class="btn ghost" id="rs" style="color:var(--bad);border-color:var(--bad)">Reset all progress</button>
+    </div>
+    <p class="small" style="margin-bottom:0">Progress is stored in this browser only. Export a backup before clearing browser data or switching device.</p></div>`;
+  $('#sv').onclick=()=>{S.name=$('#nm2').value.trim();save();renderReport();toast('Name saved');};
+  $('#pdf').onclick=()=>{ const v=$('#nm2').value.trim(); if(v!==S.name){S.name=v;save();} downloadPDF(); };
+  $('#pr').onclick=()=>{ try{window.print();}catch(e){} toast('If no print window opened, please use "Download PDF report" instead.',4000); };
+  $('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=MODULE_ID.replace('.','')+'_progress_'+(S.name||'trainee').replace(/\s+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');};
+  $('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d!=='object'||!d.topics||!d.quiz)throw 0;S=Object.assign(blank(),d);save();renderReport();toast('Progress imported');}catch(x){alert('That file is not a valid '+MODULE_ID+' progress backup.');}};rd.readAsText(f);};
+  $('#rs').onclick=()=>{if(confirm('Reset ALL progress and scores? This cannot be undone.')){S=blank();save();go('home');toast('Progress reset');}};
+}
+
+/* ================= INIT ================= */
+renderNav(); render();
+</script>
+</body>
+</html>
