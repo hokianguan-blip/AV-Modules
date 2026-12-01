@@ -126,99 +126,369 @@ footer{max-width:1050px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:v
 /* ================= DATA ================= */
 const PASS_MARK = 80;
 const SECTIONS = [
-  {id:'AV.01.01', title:'Dimensions and Measurement Tools',
-   lo:'Identify common dimension and measurement tools – rulers, steel tapes, vernier callipers, feeler gauges and wire gauges – and state their purpose and measurement units (metric and imperial).',
-   topics:[
-    {id:'1.1.01', title:'Ruler', pts:[
-      'Engineering workshop rules are used for general measuring.',
-      'They are usually graduated in both imperial and metric units, and are classified by length.',
-      'Imperial units (inches, feet, pounds, gallons) are mainly used in the United States. Metric units (metres, kilograms, litres) are used in most other countries and are based on the decimal system.',
-      'Inch rules can be graduated in 1/8", 1/16", 1/32" and 1/64". Example: on a 1/8" scale, 4/8" = 1/2".'],
-     tip:'Always count the small divisions carefully and reduce the fraction. 4/8" is read as 1/2".'},
-    {id:'1.1.02', title:'Steel Tape', pts:[
-      'A steel tape is flexible.',
-      'It is mostly used for measuring long distances, e.g. in layout work.']},
-    {id:'1.1.03', title:'Vernier Calliper', pts:[
-      'Measures internal and external dimensions, and depth (e.g. the depth of a blind hole).',
-      'Accuracy: 0.001 inch or 0.02 mm.',
-      'Main rule is graduated on both sides: upper edge in millimetres, lower edge in inches.',
-      'Before use: close the jaws and check for zero error. If it is not zeroed, adjust as required.',
-      'After use: clean with a dry, clean cloth and return it to its proper case/box.'],
-     tip:'No zero check = no trust in the reading. Always close the jaws first.'},
-    {id:'1.1.04', title:'Feeler Gauges (Thickness Gauge)', pts:[
-      'Used to measure small clearances or gaps between components.',
-      'Made of a series of thin, flexible steel blades in graduated thicknesses – in most cases from 0.001" to 0.005".',
-      'Feeler gauges are classified by the length of the blades.']},
-    {id:'1.1.05', title:'Wire gauge', paras:[
-      '<b>SWG (Standard Wire Gauge)</b> and <b>AWG (American Wire Gauge)</b> are two different standardized systems used to measure the thickness (diameter) of wire and certain sheet metals.',
-      'In both systems, <b>a smaller gauge number means a thicker wire or sheet</b>.',
-      'The following table shows the standard wire gauge size.'],
-     table:true}
-   ]},
-  {id:'AV.01.02', title:'Dismantling and Assembly Tools',
-   lo:'Identify common dismantling and assembly tools – pliers, screwdrivers, spanners, ratchets, sockets and special tools – and describe their intended use and limitations.',
-   topics:[
-    {id:'1.2.01', title:'Pliers', pts:[
-      'Pliers come in many forms and sizes and are classified by type and overall length.',
-      'Combination pliers – holding sheet metal and small work, and cutting small-diameter wire.',
-      'Diagonals – used only for cutting and stripping electrical wire. Hold them so the cut piece moves away from you.',
-      'Flat nose – holding sheet metal and light work. Round nose – holding circular work.',
-      'Needle nose – placing and removing small items in narrow spaces; preferred for electrical and radio repair.',
-      'Safety wire twister – used for wire-locking operations. Camloc pliers – gripping camloc fasteners to install or remove them.'],
-     warn:'Pliers are NOT a substitute for spanners. Never use them to tighten or slacken nuts or bolts.'},
-    {id:'1.2.02', title:'Screwdriver', pts:[
-      'Used to turn screws. One end has a wooden or plastic handle; the other end is shaped to fit the slot in the screw or bolt head.',
-      'Classified by the length of the blade.',
-      'Two groups: common (blade) screwdrivers, and cruciform screwdrivers (Phillips, and Reed & Prince).',
-      'The Phillips type is the most commonly used in Service.']},
-    {id:'1.2.03', title:'Spanner (Wrench)', pts:[
-      'Fits over hexagonal bolts or nuts to tighten or loosen them. Select the correct size to avoid damaging the bolt head or nut.',
-      'Set / open-end – fits one size per opening (single-ended = one size, double-ended = two sizes).',
-      'Ring / close-end – gives full enclosure of the hexagon head or nut.',
-      'Box / tube – also gives full enclosure; useful where access to the bolt head or nut is limited.',
-      'Adjustable – fits various sizes, but tends to work loose and can damage the hardware.'],
-     tip:'Correct size first. A wrong-size spanner rounds off the head.'},
-    {id:'1.2.04', title:'Ratchet and Socket', pts:[
-      'Used for the installation and removal of bolts and nuts.',
-      'The ratchet drive must be compatible with the socket drive – e.g. a 1/4" drive ratchet needs a 1/4" drive socket.',
-      'Accessories include extension bars and step-up / step-down adaptors.']},
-    {id:'1.2.05', title:'Johnson Bar Screw Extractor', pts:[
-      'A high-quality tool for removing stubborn screws – including Phillips, Tri-Wing and Hi-Torque types – without damaging the aircraft skin.']},
-    {id:'1.2.06', title:'EZ Grip Friction Drop', pts:[
-      'A friction-enhancing compound used to remove worn, damaged or corroded screws and bolts.',
-      'It increases the grip between the tool and the fastener without damaging surfaces or leaving problematic residues.',
-      'Each drop of the aircraft-grade solution contains thousands of hardened aluminium cubes in a non-toxic carrying agent, forming a temporary bridge between tool and fastener head.']}
-   ]},
-  {id:'AV.01.03', title:'Calculate and Set Torque Wrench Values',
-   lo:'Explain the purpose of torque control, identify types of torque wrenches, and describe the importance of calibration and torque tables.',
-   topics:[
-    {id:'1.3.01', title:'Torque Wrenches', pts:[
-      'Why torque matters: every nut, bolt, stud and screw must be tightened to the proper torque so the structure develops its designed strength and the risk of fatigue failure is greatly reduced.',
-      'Three common types: flexible beam, rigid frame and ratchet type.',
-      'Flexible beam and rigid frame: read the torque visually on a dial or scale on the handle.',
-      'Ratchet type: unlock the grip, set the value on the micrometre-type scale, relock the grip, fit the socket, then pull clockwise with a smooth, steady motion. At the set value the handle "breaks" and moves freely for a short distance.',
-      'A fast or jerky pull gives an improper torque.',
-      'Torque wrenches must be tested at least once a month, or more often if necessary.'],
-     warn:'Do not use a handle extension on a flexible beam type torque wrench at any time.'},
-    {id:'1.3.02', title:'Torque Tables', pts:[
-      'Use the standard torque table as a guide when no specific torque value is called out in the maintenance procedure.',
-      'To get foot-pounds, divide inch-pounds by 12.',
-      'Do not lubricate nuts or bolts unless they are corrosion-resistant steel parts or you are specifically instructed to.',
-      'Tighten by rotating the nut if possible. If you must turn the bolt head, use the high side of the torque range. Never exceed the maximum allowable torque.',
-      'Use maximum ranges only when the materials joined are thick, wide and strong enough to resist breaking or warping.',
-      'For corrosion-resisting steel nuts, use the values given for shear-type nuts.']},
-    {id:'1.3.03', title:'Calibration of Torque Wrenches', pts:[
-      'Equipment accuracy can change with use and time, so it needs periodic recalibration or checking – before a significant change in accuracy is likely to have occurred.',
-      'Calibration must be traceable to national measurement standards.',
-      'When using an external calibration service, obtain a valid certificate from a laboratory that demonstrates competence, measurement capability and traceability.',
-      'Maintenance and calibration typically include periodic cleaning, servicing, calibration and safety checks.']},
-    {id:'1.3.04', title:'Torque Wrench Adaptors and Extensions', pts:[
-      'Any drive-end extension changes the dial reading needed to achieve the actual torque in the torque tables.',
-      'When a drive-end extension is used, the wrench reading must be calculated with the formula in the handbook supplied with the torque wrench.',
-      'Apply force to the handle (or handle extension) perpendicular to the handle and in its plane.',
-      'When the task is complete, set the torque wrench to its minimum value to prevent over-tensioning stress on the internal spring.'],
-     tip:'Try the Torque Extension Calculator in the Tools tab.'}
-   ]}
+  {
+    "id": "AV.01.01",
+    "title": "Dimensions and Measurement Tools",
+    "lo": "Identify common dimension and measurement tools – rulers, steel tapes, vernier callipers, feeler gauges and wire gauges – and state their purpose and measurement units (metric and imperial).",
+    "topics": [
+      {
+        "id": "1.1.01",
+        "title": "Ruler",
+        "purpose": "Used for general linear measurement.",
+        "pts": [
+          "Identify the measurement system before taking a reading.",
+          "Metric measurements are normally read in millimetres.",
+          "Imperial measurements are normally read in inches.",
+          "Position the ruler correctly against the item being measured.",
+          "Read the graduation carefully before recording the measurement."
+        ],
+        "warn": "Always identify the unit of measurement before recording or using a measurement.",
+        "recall": {
+          "q": "Which two measurement systems may be found on an engineering workshop ruler?",
+          "options": [
+            "Metric and electrical",
+            "Metric and imperial",
+            "Imperial and torque",
+            "Metric and pressure"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.1.02",
+        "title": "Steel Tape",
+        "purpose": "Used to measure longer distances than a standard workshop ruler.",
+        "pts": [
+          "A steel tape is flexible and suitable for layout work.",
+          "Check whether the tape is graduated in metric, imperial, or both systems.",
+          "Keep the tape straight and aligned with the item being measured.",
+          "Read the graduation carefully before recording the measurement."
+        ],
+        "warn": "Control the tape during retraction; do not allow it to snap back suddenly.",
+        "recall": {
+          "q": "Which tool is most suitable for measuring a relatively long distance?",
+          "options": [
+            "Feeler gauge",
+            "Steel tape",
+            "Wire gauge",
+            "Torque wrench"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.1.03",
+        "title": "Vernier Calliper",
+        "purpose": "Used to measure internal dimensions, external dimensions and depth.",
+        "pts": [
+          "The stated accuracy is 0.001 inch or 0.02 mm.",
+          "The main rule has metric and imperial graduations.",
+          "Close the jaws and check for zero error before use.",
+          "Keep the measuring surfaces clean.",
+          "After use, clean the calliper and return it to its case or box."
+        ],
+        "warn": "No zero check means the measurement cannot be trusted.",
+        "recall": {
+          "q": "What should be checked before using a vernier calliper?",
+          "options": [
+            "Battery level",
+            "Zero error",
+            "Torque value",
+            "Wire gauge number"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.1.04",
+        "title": "Feeler Gauges (Thickness Gauge)",
+        "purpose": "Used to measure small clearances or gaps between components.",
+        "pts": [
+          "A feeler gauge contains thin, flexible steel blades.",
+          "Each blade has a known graduated thickness.",
+          "Select the blade or blade combination for the required clearance.",
+          "Feeler gauges are classified by blade length."
+        ],
+        "warn": "Keep the blades clean and do not force a blade into a gap.",
+        "recall": {
+          "q": "What does a feeler gauge measure?",
+          "options": [
+            "Wire diameter",
+            "Long distances",
+            "Small clearances or gaps",
+            "Fastener torque"
+          ],
+          "answer": 2
+        }
+      },
+      {
+        "id": "1.1.05",
+        "title": "Wire Gauge",
+        "purpose": "Used to identify the diameter or thickness of wire and certain sheet metals.",
+        "pts": [
+          "SWG means Standard Wire Gauge.",
+          "AWG means American Wire Gauge.",
+          "SWG and AWG are different standardised systems.",
+          "In both systems, a smaller gauge number generally indicates a thicker wire or sheet.",
+          "Use the applicable gauge system and table for the task."
+        ],
+        "warn": "Confirm whether the specification uses SWG or AWG before selecting wire.",
+        "table": true,
+        "recall": {
+          "q": "In SWG or AWG, what generally happens as the gauge number becomes smaller?",
+          "options": [
+            "The wire becomes thinner",
+            "The wire becomes thicker",
+            "The wire becomes longer",
+            "The wire becomes softer"
+          ],
+          "answer": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "AV.01.02",
+    "title": "Dismantling and Assembly Tools",
+    "lo": "Identify common dismantling and assembly tools – pliers, screwdrivers, spanners, ratchets, sockets and special tools – and describe their intended use and limitations.",
+    "topics": [
+      {
+        "id": "1.2.01",
+        "title": "Pliers",
+        "purpose": "Used for gripping, holding, bending, cutting or positioning work, depending on the plier type.",
+        "pts": [
+          "Combination pliers hold sheet metal and small work and can cut small-diameter wire.",
+          "Diagonals cut and strip electrical wire.",
+          "Flat-nose and round-nose pliers suit different work shapes.",
+          "Needle-nose pliers place or remove small items in narrow spaces.",
+          "Safety-wire twisters support wire-locking operations; Camloc pliers grip Camloc fasteners."
+        ],
+        "warn": "Pliers are not a substitute for spanners. Never use them to tighten or loosen nuts or bolts.",
+        "recall": {
+          "q": "Which pliers are preferred for placing or removing small items in narrow spaces?",
+          "options": [
+            "Combination pliers",
+            "Needle-nose pliers",
+            "Camloc pliers",
+            "Round-nose pliers"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.2.02",
+        "title": "Screwdriver",
+        "purpose": "Used to turn screws with a tip that matches the fastener recess or slot.",
+        "pts": [
+          "Select the correct screwdriver type and size for the screw.",
+          "Common or blade screwdrivers fit slotted fasteners.",
+          "Cruciform types include Phillips and Reed & Prince.",
+          "The Phillips type is commonly used in service.",
+          "Keep the tip in good condition to reduce fastener damage."
+        ],
+        "warn": "Do not use a screwdriver as a chisel, punch or pry bar.",
+        "recall": {
+          "q": "Which cruciform screwdriver type is stated as the most commonly used in service?",
+          "options": [
+            "Common blade",
+            "Phillips",
+            "Hex",
+            "Torx"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.2.03",
+        "title": "Spanner (Wrench)",
+        "purpose": "Used to tighten or loosen hexagonal bolts and nuts.",
+        "pts": [
+          "Select the correct size to avoid damaging the bolt head or nut.",
+          "Open-end spanners contact two flats of the fastener.",
+          "Ring or closed-end spanners fully enclose the fastener head.",
+          "Box or tube spanners help where access is limited.",
+          "Adjustable spanners fit different sizes but may loosen and damage hardware."
+        ],
+        "warn": "Use the correct-size spanner first; a poor fit can round the fastener head.",
+        "recall": {
+          "q": "Which spanner fully encloses a fastener and is useful where access is limited?",
+          "options": [
+            "Open-end spanner",
+            "Adjustable spanner",
+            "Box or tube spanner",
+            "Single-ended spanner"
+          ],
+          "answer": 2
+        }
+      },
+      {
+        "id": "1.2.04",
+        "title": "Ratchet and Socket",
+        "purpose": "Used to install and remove bolts and nuts efficiently.",
+        "pts": [
+          "Match the ratchet drive size to the socket drive size.",
+          "A 1/4-inch drive ratchet requires a 1/4-inch drive socket.",
+          "Extension bars help reach recessed fasteners.",
+          "Step-up and step-down adaptors connect different drive sizes when appropriate.",
+          "Check that the socket is fully seated before applying force."
+        ],
+        "warn": "Do not use an incompatible or damaged socket and drive combination.",
+        "recall": {
+          "q": "Which socket matches a 1/4-inch drive ratchet?",
+          "options": [
+            "1/2-inch drive socket",
+            "3/8-inch drive socket",
+            "1/4-inch drive socket",
+            "Any drive size"
+          ],
+          "answer": 2
+        }
+      },
+      {
+        "id": "1.2.05",
+        "title": "Johnson Bar Screw Extractor",
+        "purpose": "Used to remove stubborn screws while reducing the risk of damage to the surrounding aircraft skin.",
+        "pts": [
+          "Suitable for stubborn fasteners such as Phillips, Tri-Wing and Hi-Torque screws.",
+          "Select the correct bit for the fastener type.",
+          "Keep the tool aligned with the screw head.",
+          "Apply controlled force to prevent slipping and surface damage."
+        ],
+        "warn": "Protect the surrounding aircraft surface and stop if the tool begins to slip.",
+        "recall": {
+          "q": "What is the Johnson Bar screw extractor primarily used for?",
+          "options": [
+            "Measuring torque",
+            "Removing stubborn screws",
+            "Cutting safety wire",
+            "Measuring small gaps"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.2.06",
+        "title": "EZ Grip Friction Drop",
+        "purpose": "Used to increase grip between a tool and a worn, damaged or corroded fastener.",
+        "pts": [
+          "The compound increases friction at the tool-to-fastener interface.",
+          "It helps when a screwdriver or bit has poor grip in the fastener head.",
+          "Use only the amount required for the task.",
+          "Follow the product instructions and clean the area after use when required."
+        ],
+        "warn": "EZ Grip improves friction; it does not replace correct tool selection or damaged-fastener procedures.",
+        "recall": {
+          "q": "What is the main purpose of EZ Grip Friction Drop?",
+          "options": [
+            "Lubricate the fastener",
+            "Increase tool-to-fastener grip",
+            "Measure screw diameter",
+            "Lock the fastener permanently"
+          ],
+          "answer": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "AV.01.03",
+    "title": "Calculate and Set Torque Wrench Values",
+    "lo": "Explain the purpose of torque control, identify types of torque wrenches, and describe the importance of calibration and torque tables.",
+    "topics": [
+      {
+        "id": "1.3.01",
+        "title": "Torque Wrenches",
+        "purpose": "Used to apply a controlled amount of torque to a fastener.",
+        "pts": [
+          "Correct torque helps the structure develop its designed strength.",
+          "Common types include flexible beam, rigid frame and ratchet types.",
+          "Set and lock a ratchet-type torque wrench before use.",
+          "Apply force smoothly and steadily until the set value is reached.",
+          "Torque wrenches require periodic testing or calibration."
+        ],
+        "warn": "Never guess a torque value. Use the applicable approved maintenance data and the correct wrench range.",
+        "recall": {
+          "q": "How should force be applied when using a torque wrench?",
+          "options": [
+            "Fast and jerky",
+            "Smooth and steady",
+            "With a pipe extension",
+            "In any convenient direction"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.3.02",
+        "title": "Torque Tables",
+        "purpose": "Used to obtain an applicable standard torque when a specific maintenance instruction does not state one.",
+        "pts": [
+          "Use a specific maintenance-procedure torque value when one is provided.",
+          "To convert inch-pounds to foot-pounds, divide by 12.",
+          "Do not lubricate fasteners unless specified or applicable to corrosion-resistant steel parts.",
+          "Tighten by rotating the nut where possible.",
+          "Never exceed the maximum allowable torque."
+        ],
+        "warn": "Aircraft-specific approved maintenance data takes precedence over a general torque table.",
+        "recall": {
+          "q": "How do you convert inch-pounds to foot-pounds?",
+          "options": [
+            "Multiply by 12",
+            "Divide by 12",
+            "Add 12",
+            "Divide by 10"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.3.03",
+        "title": "Calibration of Torque Wrenches",
+        "purpose": "Used to confirm that the torque wrench remains accurate and traceable.",
+        "pts": [
+          "Accuracy can change through use, time, handling or damage.",
+          "Torque wrenches require periodic calibration or checking.",
+          "Calibration must be traceable to national measurement standards.",
+          "External calibration should include a valid certificate from a competent laboratory.",
+          "Follow the organisation's calibration status and due-date controls."
+        ],
+        "warn": "Do not use a torque wrench that is overdue for calibration, damaged or of uncertain status.",
+        "recall": {
+          "q": "Torque-wrench calibration must be traceable to what?",
+          "options": [
+            "A trainee record",
+            "National measurement standards",
+            "A previous torque value",
+            "The tool-box inventory"
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "1.3.04",
+        "title": "Torque Wrench Adaptors and Extensions",
+        "purpose": "Used to apply torque where an adaptor or drive-end extension is required.",
+        "pts": [
+          "A drive-end extension changes the wrench setting required for the desired fastener torque.",
+          "Calculate the required setting using the applicable formula or wrench handbook.",
+          "Use consistent units for wrench length and extension length.",
+          "Apply force perpendicular to the handle and in its plane.",
+          "After use, return an adjustable torque wrench to its minimum setting."
+        ],
+        "warn": "Do not assume the indicated wrench value equals fastener torque when a drive-end extension is fitted.",
+        "recall": {
+          "q": "What must be done when a drive-end extension is fitted to a torque wrench?",
+          "options": [
+            "Ignore the extension",
+            "Calculate the required wrench setting",
+            "Double the specified torque",
+            "Use the maximum wrench setting"
+          ],
+          "answer": 1
+        }
+      }
+    ]
+  }
 ];
 const fmtMM=v=>Number.isInteger(v)?v.toFixed(1):String(v);
 const SWG = [[4,6.0],[5,5.5],[6,4.8],[7,4.5],[8,4.0],[9,3.6],[10,3.3],[11,3.0],[12,2.7],[13,2.4],[14,2.1],[15,1.9],[16,1.65],[17,1.45],[18,1.25],[19,1.05],[20,0.95],[21,0.85],[22,0.72],[23,0.62],[24,0.58]];
@@ -354,18 +624,73 @@ function renderHome(){
 function topicHTML(t){
   const done=!!S.topics[t.id];
   let body='';
-  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  if(t.purpose) body+=`<div class="lo"><b>Purpose:</b> ${t.purpose}</div>`;
+  if(t.pts) body+=`<h4 style="margin:14px 0 6px">Key Points</h4><ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
   if(t.paras) body+=t.paras.map(p=>`<p class="pt">${p}</p>`).join('');
   if(t.table){
     body+=`<div class="tblwrap"><table class="t"><tr><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th></tr>`+
       [0,1,2,3,4,5,6].map(r=>`<tr>`+[0,1,2].map(c=>{const x=SWG[c*7+r];return `<td>${x[0]}</td><td>${fmtMM(x[1])}</td>`;}).join('')+`</tr>`).join('')+`</table></div><div class="cap">Standard Wire Gauge Table</div>`;
   }
+if(t.warn) body+=`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`;
+  if(t.recall){
+  body+=`
+    <div class="card" style="margin-top:12px">
+      <h4 style="margin:0 0 10px">🧠 Quick Check</h4>
+
+      <p><b>${t.recall.q}</b></p>
+
+      ${t.recall.options.map((opt,i)=>`
+        <label style="display:block;margin:7px 0">
+          <input type="radio" name="recall-${t.id}" value="${i}">
+          ${String.fromCharCode(65+i)}. ${opt}
+        </label>
+      `).join('')}
+
+      <button class="btn"
+              style="margin-top:8px"
+              onclick="checkRecall('${t.id}')">
+        Check Answer
+      </button>
+
+      <div id="recall-${t.id}"
+           class="small"
+           style="margin-top:8px"></div>
+    </div>`;
+}
+  
   return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
     <button class="chk" data-t="${t.id}" aria-label="Mark ${t.title} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
     <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
     ${body}
-    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
+    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}</div></div>`;
 }
+function checkRecall(id){
+  const sec = SECTIONS.find(s =>
+    s.topics.some(t => t.id === id)
+  );
+
+  const topic = sec.topics.find(t => t.id === id);
+
+  const selected =
+    document.querySelector(`input[name="recall-${id}"]:checked`);
+
+  const feedback =
+    document.getElementById(`recall-${id}`);
+
+  if(!selected){
+    feedback.innerHTML = 'Please select an answer first.';
+    return;
+  }
+
+  if(Number(selected.value) === topic.recall.answer){
+    feedback.innerHTML =
+      '<b style="color:#137333">✅ Correct.</b> You have identified the correct answer.';
+  } else {
+    feedback.innerHTML =
+      '<b style="color:#b3261e">❌ Not quite.</b> Review the key points above and try again.';
+  }
+}
+  
 function bindChecks(){
   document.querySelectorAll('.chk').forEach(b=>{
     b.onclick=()=>{
@@ -379,8 +704,8 @@ function bindChecks(){
 }
 function renderLearn(opt){
   const open=opt&&opt.open;
-  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
-  `<div class="card"><h3>Introduction</h3><p style="margin:0">Each tool is designed for a specific use. <b>Never misuse a tool</b> – use it only for its designed purpose and in the correct manner. After use, clean it and return it to its proper place. Tools in AV.01 are grouped as: dimension and measurement tools, marking-out tools, cutting tools, and assembly and disassembly tools.</p></div>`+
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Review the key points, complete each Quick Check, then mark the topic complete.</p>`+
+  `<div class="card"><h3>Revision &amp; Active Recall</h3><p style="margin:0">This interactive section complements the full AV.01 course notes. Review each topic's purpose and key points, read the critical reminder, answer the Quick Check, then mark the topic complete. Always follow approved maintenance data and instructor directions.</p></div>`+
   SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
     <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
     <div class="lo"><b>Learning objective:</b> ${s.lo}</div>
