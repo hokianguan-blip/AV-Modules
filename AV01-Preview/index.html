@@ -129,12 +129,26 @@ const SECTIONS = [
   {id:'AV.01.01', title:'Dimensions and Measurement Tools',
    lo:'Identify common dimension and measurement tools – rulers, steel tapes, vernier callipers, feeler gauges and wire gauges – and state their purpose and measurement units (metric and imperial).',
    topics:[
-    {id:'1.1.01', title:'Ruler', pts:[
-      'Engineering workshop rules are used for general measuring.',
-      'They are usually graduated in both imperial and metric units, and are classified by length.',
-      'Imperial units (inches, feet, pounds, gallons) are mainly used in the United States. Metric units (metres, kilograms, litres) are used in most other countries and are based on the decimal system.',
-      'Inch rules can be graduated in 1/8", 1/16", 1/32" and 1/64". Example: on a 1/8" scale, 4/8" = 1/2".'],
-     tip:'Always count the small divisions carefully and reduce the fraction. 4/8" is read as 1/2".'},
+    {id:'1.1.01', title:'Ruler',
+ purpose:'Used for general linear measurement.',
+ pts:[
+   'Identify the measurement system before taking a reading.',
+   'Metric measurements are normally read in millimetres.',
+   'Imperial measurements are normally read in inches.',
+   'Position the ruler correctly against the item being measured.',
+   'Read the graduation carefully before recording the measurement.'
+ ],
+ warn:'Always identify the unit of measurement before recording or using a measurement.',
+ recall:{
+   q:'Which two measurement systems may be found on an engineering workshop ruler?',
+   options:[
+     'Metric and electrical',
+     'Metric and imperial',
+     'Imperial and torque',
+     'Metric and pressure'
+   ],
+   answer:1
+ }},
     {id:'1.1.02', title:'Steel Tape', pts:[
       'A steel tape is flexible.',
       'It is mostly used for measuring long distances, e.g. in layout work.']},
@@ -354,18 +368,72 @@ function renderHome(){
 function topicHTML(t){
   const done=!!S.topics[t.id];
   let body='';
+  if(t.purpose) body+=`<div class="lo"><b>Purpose:</b> ${t.purpose}</div>`;
   if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
   if(t.paras) body+=t.paras.map(p=>`<p class="pt">${p}</p>`).join('');
   if(t.table){
     body+=`<div class="tblwrap"><table class="t"><tr><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th><th>SWG No:</th><th>Size in mm</th></tr>`+
       [0,1,2,3,4,5,6].map(r=>`<tr>`+[0,1,2].map(c=>{const x=SWG[c*7+r];return `<td>${x[0]}</td><td>${fmtMM(x[1])}</td>`;}).join('')+`</tr>`).join('')+`</table></div><div class="cap">Standard Wire Gauge Table</div>`;
   }
+if(t.recall){
+  body+=`
+    <div class="card" style="margin-top:12px">
+      <h4 style="margin:0 0 10px">🧠 Quick Check</h4>
+
+      <p><b>${t.recall.q}</b></p>
+
+      ${t.recall.options.map((opt,i)=>`
+        <label style="display:block;margin:7px 0">
+          <input type="radio" name="recall-${t.id}" value="${i}">
+          ${String.fromCharCode(65+i)}. ${opt}
+        </label>
+      `).join('')}
+
+      <button class="btn"
+              style="margin-top:8px"
+              onclick="checkRecall('${t.id}')">
+        Check Answer
+      </button>
+
+      <div id="recall-${t.id}"
+           class="small"
+           style="margin-top:8px"></div>
+    </div>`;
+}
+  
   return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
     <button class="chk" data-t="${t.id}" aria-label="Mark ${t.title} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
     <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
     ${body}
     ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
 }
+function checkRecall(id){
+  const sec = SECTIONS.find(s =>
+    s.topics.some(t => t.id === id)
+  );
+
+  const topic = sec.topics.find(t => t.id === id);
+
+  const selected =
+    document.querySelector(`input[name="recall-${id}"]:checked`);
+
+  const feedback =
+    document.getElementById(`recall-${id}`);
+
+  if(!selected){
+    feedback.innerHTML = 'Please select an answer first.';
+    return;
+  }
+
+  if(Number(selected.value) === topic.recall.answer){
+    feedback.innerHTML =
+      '<b style="color:#137333">✅ Correct.</b> You have identified the correct answer.';
+  } else {
+    feedback.innerHTML =
+      '<b style="color:#b3261e">❌ Not quite.</b> Review the key points above and try again.';
+  }
+}
+  
 function bindChecks(){
   document.querySelectorAll('.chk').forEach(b=>{
     b.onclick=()=>{
