@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AV.10 Engine Systems – Trainee Tracker</title>
+<title>AV.10 Active-Recall Preview – Engine Systems</title>
 <style>
 :root{
   --navy:#0b2545; --navy2:#13315c; --red:#d6001c; --sky:#e8f0fa; --bg:#f3f6fa;
@@ -513,6 +513,14 @@ const QUESTIONS = {
   {q:`What must always be connected between the fuel bowser and the aircraft when refuelling?`,o:[`A bonding lead`,`A crossfeed valve`,`A bypass valve`,`A fire handle`],a:0,e:`A bonding lead is always connected between the fuel bowser and the aircraft to minimise the risk of static discharge.`}
  ]
 };
+
+/* ===== ACTIVE-RECALL LEARN ENRICHMENT ===== */
+function arPlain(v){return String(v||'').replace(/<[^>]*>/g,'').replace(/^[–-]\s*/,'').replace(/\s+/g,' ').trim();}
+function arPoints(t){const a=[];(t.pts||[]).forEach(x=>a.push(x));(t.groups||[]).forEach(g=>(g.pts||[]).forEach(x=>a.push(x)));(t.tables||[]).forEach(tb=>(tb.rows||[]).forEach(r=>a.push(r.join(': '))));return a.map(arPlain).filter(x=>x.length>16);}
+function sectionPurpose(sec,t){const lead={'AV.10.01':'Understand engine starting, ignition and safety principles for ','AV.10.02':'Understand engine indicating transducers and quantity-indication principles for ','AV.10.03':'Understand primary engine power and condition indications for ','AV.10.04':'Understand secondary engine-health indications for ','AV.10.05':'Understand integrated electronic engine indication and crew alerting for ','AV.10.06':'Understand aircraft fuel quantity, distribution and management principles for '};return (lead[sec.id]||'Review the essential engine-system principles for ')+t.title+'.';}
+function enrichLearnTopics(){SECTIONS.forEach(sec=>{const pool=QUESTIONS[sec.id]||[];sec.topics.forEach((t,i)=>{const pts=arPoints(t);t.purpose=sectionPurpose(sec,t);t.keyPoints=pts.slice(0,5);t.remember=arPlain(t.warn||t.tip||'Follow approved maintenance data, engine-system safety precautions and instructor directions.');const q=pool[i%Math.max(pool.length,1)];if(q)t.recall={q:q.q,options:q.o,answer:q.a,explanation:q.e};});});}
+enrichLearnTopics();
+
 const FINAL_COUNT = 10;
 const KNOWLEDGE_CHECK = [
  {q:`Q1: What is the primary purpose of an aircraft engine start system?`, a:`To turn the engine until it reaches self-sustaining speed – overcoming the inertia of the compressor and drawing, accelerating and compressing enough air – so that the engine can run continuously without the starting device. Main engines are normally started with air-driven motors, using air from the APU, a ground air supply cart, or another engine.`},
@@ -612,18 +620,9 @@ function renderHome(){
 function tableHTML(tb){
   return `<div class="tblwrap"><table class="t"><tr>${tb.head.map(h=>`<th>${h}</th>`).join('')}</tr>${tb.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>${tb.cap?`<div class="cap">${tb.cap}</div>`:''}`;
 }
-function topicHTML(t){
-  const done=!!S.topics[t.id];
-  let body='';
-  if(t.pts) body+=`<ul>${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
-  if(t.tables) body+=t.tables.map(tableHTML).join('');
-  if(t.groups) body+=t.groups.map(g=>`<h5>${g.h}</h5><ul>${g.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');
-  return `<div class="topic ${done?'done':''}" id="tp-${t.id}">
-    <button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button>
-    <div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>
-    ${body}
-    ${t.tip?`<div class="tip"><b>Tip:</b> ${t.tip}</div>`:''}${t.warn?`<div class="warnbox"><b>Remember:</b> ${t.warn}</div>`:''}</div></div>`;
-}
+function topicHTML(t){const done=!!S.topics[t.id];let body='';if(t.purpose)body+=`<div class="lo" style="margin:0 0 12px"><b>Purpose:</b> ${t.purpose}</div>`;if(t.keyPoints&&t.keyPoints.length)body+=`<h4 style="margin:14px 0 6px">Key Points</h4><ul>${t.keyPoints.map(p=>`<li>${p}</li>`).join('')}</ul>`;if(t.remember)body+=`<div class="warnbox"><b>Remember:</b> ${t.remember}</div>`;if(t.recall)body+=`<div class="card" style="margin-top:12px"><h4 style="margin:0 0 10px">🧠 Quick Check</h4><p><b>${t.recall.q}</b></p>${t.recall.options.map((o,i)=>`<label style="display:block;margin:7px 0"><input type="radio" name="recall-${t.id}" value="${i}"> ${String.fromCharCode(65+i)}. ${o}</label>`).join('')}<button class="btn" style="margin-top:8px" onclick="checkRecall('${t.id}')">Check Answer</button><div id="recall-${t.id}" class="small" style="margin-top:8px"></div></div>`;return `<div class="topic ${done?'done':''}" id="tp-${t.id}"><button class="chk" data-t="${t.id}" aria-label="Mark ${esc(t.title)} complete" aria-pressed="${done}" title="Mark complete">${done?'✓':''}</button><div style="flex:1;min-width:0"><h4><small>${t.id}</small>${t.title}</h4>${body}</div></div>`;}
+function checkRecall(id){const sec=SECTIONS.find(s=>s.topics.some(t=>t.id===id));const topic=sec&&sec.topics.find(t=>t.id===id);const selected=document.querySelector(`input[name="recall-${id}"]:checked`);const fb=document.getElementById(`recall-${id}`);if(!selected){fb.innerHTML='Please select an answer first.';return;}if(Number(selected.value)===topic.recall.answer)fb.innerHTML='<b style="color:#137333">✅ Correct.</b> '+topic.recall.explanation;else fb.innerHTML='<b style="color:#b3261e">❌ Not quite.</b> Review the Key Points above and try again.';}
+
 function bindChecks(){
   document.querySelectorAll('.chk').forEach(b=>{
     b.onclick=()=>{
@@ -637,7 +636,7 @@ function bindChecks(){
 }
 function renderLearn(opt){
   const open=opt&&opt.open;
-  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Read each topic, then tick the box on the left when you understand it.</p>`+
+  $('#app').innerHTML=`<h2>Learn</h2><p class="lead">Review the Purpose and Key Points, read the Remember note, answer the Quick Check, then mark the topic complete.</p>`+
   `<div class="card"><h3>Learning outcomes</h3><p style="margin:0 0 6px">By the end of this module (${MODULE_HOURS} hours), trainees will be able to:</p><ul style="margin:0;padding-left:20px">${OUTCOMES.map(o=>`<li>${o}</li>`).join('')}</ul></div>`+
   SECTIONS.map((s,i)=>`<details class="sec" id="sec-${s.id}" ${(open?open===s.id:i===0)?'open':''}>
     <summary><span class="code">${s.id}</span>${s.title}<span class="right" id="cnt-${s.id}">${secTopicsDone(s)}/${s.topics.length} done</span></summary>
